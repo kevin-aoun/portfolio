@@ -20,55 +20,80 @@ export const person = {
 // The opening screen, over the transistor.
 export const open = {
   title: 'AI doesn’t belong everywhere.',
-  text: 'I find where it saves you time and money, and I build it.',
+  text: 'I help startups and small companies find where it saves them time and money, then I build it.',
+  go: 'See which one is you',
 };
 
-// The offer: three situations a client may be in, then what Kevin does about each.
+// The offer, as a flowchart: three situations in the buyer's own words, each with what Kevin does about it, then
+// one question and its three answers. `icon` names a drawing in src/render.js (ICONS).
 export const offer = {
   title: 'Which one are you?',
   options: [
-    { you: 'Your team can code, but needs the AI blueprint.', me: 'I tell you where AI is worth it, where it isn’t, and what to use.' },
-    { you: 'You need the blueprint and someone to build it.', me: 'I do both, through to production.' },
-    { you: 'You already run AI and the bill is too high.', me: 'I find what to cut. Last time: 37% off hosting.' },
+    { icon: 'bill', you: '“Our AI bill jumped and nobody can say why.”', me: 'I find which feature is eating the money and what you can cut without making the product worse. Last time that was 37% off the hosting.' },
+    { icon: 'route', you: '“Everyone says we need AI. Nobody can say for what.”', me: 'I sit with the people who do the work, then write you a plan: what to build, what it costs, and what to leave alone. Your developers take it from there.' },
+    { icon: 'hammer', you: '“One job keeps eating our week and we want it gone.”', me: 'Same plan as number 2, except I also build it, and I stay until your team can run it without me.' },
   ],
-  cta: 'If this is you:',
-  no: 'Want AI everywhere? Don’t call me.',
-  look: 'Just looking? Keep scrolling. You’ll probably enjoy the animations.',
-  places: 'Where I’ve worked before',
+  ask: 'Is one of these you?',
+  // In this order on a wide screen; on a phone the yes comes first. The yes is the call.
+  ends: [
+    { id: 'no', label: 'Not really', text: 'Keep scrolling. You’ll probably enjoy the animations.' },
+    { id: 'yes', label: 'Yes, that’s us' },
+    { id: 'all', label: 'We want AI everywhere', text: 'Don’t call me.' },
+  ],
 };
 
-// Where Kevin has worked: each mark is drawn in one colour, the palette's ink (src/styles/story.css). `ratio` is
-// width over height. Never call these clients.
-export const places = [
-  { name: 'Gaya', logo: 'logos/gaya.webp', ratio: 1.96 },
-  { name: 'inmind.ai', logo: 'logos/inmind.svg', ratio: 3.91 },
-  { name: 'BMW Group', logo: 'logos/bmw.svg', ratio: 1 },
-];
+// Where Kevin has worked, over the finished board. Each mark is drawn in one colour, the palette's ink
+// (src/styles/story.css); `ratio` is width over height. Never call these clients.
+export const work = {
+  title: 'Where I’ve worked before',
+  places: [
+    { name: 'Gaya', logo: 'logos/gaya.webp', ratio: 1.96, line: 'Insurance quotes go in through agents I built. The manual part takes a third of the time it used to.' },
+    { name: 'inmind.ai', logo: 'logos/inmind.svg', ratio: 3.91, line: 'Took 37% off what clients were paying to host their AI.' },
+    { name: 'BMW Group', logo: 'logos/bmw.svg', ratio: 1, line: 'Built a pipeline on a local language model. It handles more than 25,000 queries a day.' },
+  ],
+  note: 'Most of this is under NDA, so there are no screenshots. Ask me how I decided things, that part I can talk about.',
+};
 
-// The story's beats with words. `side` is where the text sits; the subject takes the other side.
-export const beats = [
-  { id: 'logic', side: 'right', title: 'First, what to build', text: 'At Gaya I sit with insurance carriers and brokers and turn messy workflows into a plan, most important first.' },
-  // Said over the finished board, once the chip has built itself.
-  { id: 'build', side: 'left', title: 'Then I build it', text: 'Agents that submit insurance quotes: manual handling time cut by 3x. A local LLM pipeline at BMW: 25k+ queries a day.' },
-];
-
-// The chip calculator. Its numbers are src/data/chips.json, written with the workbook by scripts/business-case.py.
+// The chip calculator. Its numbers are src/data/chips.json, written with the workbook by scripts/business-case.py;
+// the law firm is the workbook's invented company, and so is the sample plan's (public/sample-plan/).
 export const chip = {
-  title: 'Which chip do you need?',
+  title: 'I can’t show you a client’s numbers, so I made up a company.',
+  text: 'A law firm, 500 people, wants its own private AI. Change the buttons and see what it needs.',
   file: 'gpu-business-case.xlsx',
-  note: 'A sample. Rented day and night, at list prices from December 2026.',
+  sheet: 'Open the sample spreadsheet',
+  plan: 'Open a sample plan',
+  planHref: '/sample-plan/',
+  note: 'Rented day and night, at list prices from December 2026.',
 };
 
-// What happens after the call; the robot assembles one stage per step (arms, torso, legs, head).
-export const steps = {
-  title: 'If you hire me',
-  list: [
-    { name: 'We talk.', text: 'You tell me what’s slow or expensive. If AI isn’t the answer, I’ll say so.' },
-    { name: 'You get the blueprint.', text: 'Where AI is worth it, where it isn’t, and what it costs.' },
-    { name: 'I build it.', text: 'With your team, or for them.' },
-    { name: 'It’s yours.', text: 'I stay until your team can run it.' },
+// After the call: one map for all three offers. Each box comes on with one stage of the robot (`at`: arms, torso,
+// legs, head, body); `lanes` badges the offers it belongs to, and boxes with none are shared; `wide` spans the map. `took` is how long
+// that lane takes up to there.
+export const together = {
+  title: 'Let’s say we work together',
+  boxes: [
+    { id: 'm1', at: 0, wide: true, text: 'We talk for half an hour. It’s free, and if I’m not the right person I’ll say so before we hang up.' },
+    { id: 'm2', at: 1, wide: true, text: 'You get one page from me with the work, the price and the dates.' },
+    { id: 'a1', at: 2, lanes: [1], text: 'You send last month’s invoice and the usage logs.' },
+    { id: 'b1', at: 2, lanes: [2, 3], text: 'I spend about an hour with each person who does the work today.' },
+    { id: 'a2', at: 3, text: 'I track down where the money goes and try cheaper options on your own examples, so you can see whether quality holds.' },
+    { id: 'b2', at: 3, text: 'You get the plan. It says what to build first, what it will cost, and what I’d leave alone.', took: '2 to 3 weeks' },
+    { id: 'a3', at: 4, text: 'You get the spreadsheet. Your team makes the changes, or I do.', took: '1 to 2 weeks' },
+    { id: 'b3', at: 4, lanes: [2], text: 'Your team builds it.' },
+    { id: 'b4', at: 4, lanes: [3], text: 'I build the first one, and stay until your team can run it.', took: '3 to 8 weeks' },
   ],
-  last: 'I care about what I build and who I build it for.',
+  // Which box each arrow leaves from and goes to.
+  arrows: [['m1', 'm2'], ['m2', 'a1'], ['m2', 'b1'], ['a1', 'a2'], ['a2', 'a3'], ['b1', 'b2'], ['b2', 'b3'], ['b2', 'b4']],
+  last: 'You can stop after any box and keep what you have.',
+};
+
+// How Kevin thinks, near the end. `story` is his own words, paragraph by paragraph, and `photo` a file in public/;
+// either one left empty is simply not shown.
+export const think = {
+  title: 'How I think',
+  line: 'I care about what I build and who I build it for.',
+  story: [],
+  photo: '',
 };
 
 // Said under the Token IDs view in the contact form.

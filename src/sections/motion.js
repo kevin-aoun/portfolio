@@ -13,7 +13,7 @@ function once(el, play) {
 
 // [a group, its parts]: each group comes in when it is first seen, its parts a beat apart.
 const GROUPS = [
-  ['.sec h2', ''], ['.pj-list', '.pj-row'], ['.pj-stage', ''], ['.ct-lead', ''], ['.composer', ':scope > *'], ['.ct-links', 'li'], ['.foot', 'p'],
+  ['.sec h2', ''], ['.pj-list', '.pj-row'], ['.pj-stage', ''], ['.th-words', ':scope > *'], ['.th-photo', ''], ['.ct-lead', ''], ['.composer', ':scope > *'], ['.ct-links', 'li'], ['.foot', 'p'],
 ];
 
 export function initSections({ reduced = false } = {}) {

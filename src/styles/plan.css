@@ -1,0 +1,12 @@
+/* The sample plan: one column, read like a letter, in the opening's palette. */
+body { background: var(--bg); min-height: 100svh; }
+.plan { max-width: 40rem; margin: 0 auto; padding: clamp(32px, 6vw, 72px) var(--margin) clamp(64px, 8vw, 112px); }
+.plan-back { font-weight: 500; }
+.plan-back a { text-decoration: none; }
+.plan h1 { margin-top: clamp(32px, 5vw, 56px); font-family: var(--display-face); font-weight: var(--display-weight); font-size: var(--step-head); line-height: 1; letter-spacing: var(--display-tracking); }
+.plan-made { margin-top: 20px; padding: 16px 20px; border-radius: var(--radius-panel); background: var(--bg-2); }
+.plan h2 { margin-top: 40px; margin-bottom: 8px; font-size: var(--step-lead); font-weight: 600; line-height: 1.25; }
+.plan p, .plan li { text-wrap: pretty; }
+.plan-dates { display: grid; gap: 10px; }
+.plan-dates span { display: block; font-weight: 500; }
+.plan-end { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 48px; }

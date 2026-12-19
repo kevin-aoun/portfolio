@@ -15,18 +15,18 @@ const inOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 function schedule() {
   // The opening is on screen from the start, over the transistor; then the offer, its parts one by one.
   const s = [{ kind: 'hold', key: 'open', len: 26, single: true, panel: '#open', first: true }];
-  s.push({ kind: 'move', len: 44 }, { kind: 'hold', key: 'offer', len: 130, single: true, panel: '#offer', steps: [0, 22, 44, 62, 74] });
-  // What to build first, at the logic gate; from there the chip builds itself in one quick pull-out, without words,
-  // until the finished board, where the build panel comes up.
-  s.push({ kind: 'move', len: 90 }, { kind: 'hold', key: 'logic', len: 62, panel: '#beat-logic', callouts: 'logic' });
+  s.push({ kind: 'move', len: 44 }, { kind: 'hold', key: 'offer', len: 130, single: true, panel: '#offer', steps: [0, 20, 40, 60, 74] });
+  // The logic gate, with only its parts named; from there the chip builds itself in one quick pull-out, without
+  // words, until the finished board, where the places Kevin has worked come up.
+  s.push({ kind: 'move', len: 90 }, { kind: 'hold', key: 'logic', len: 40, callouts: 'logic' });
   for (const [key, len] of [['core', 3], ['die', 3], ['package', 14]]) s.push({ kind: 'move', len: 22, flow: true }, { kind: 'hold', key, len });
-  s.push({ kind: 'move', len: 24, flow: true }, { kind: 'hold', key: 'board', len: 62, panel: '#beat-build' });
+  s.push({ kind: 'move', len: 24, flow: true }, { kind: 'hold', key: 'board', len: 62, panel: '#work' });
   // The board drops away and the chip becomes the calculator.
   s.push({ kind: 'move', len: 60 }, { kind: 'hold', key: 'chip', len: 84, panel: '#chip' });
-  // The robot assembles around the chip, one step of the work per stage (arms, torso, legs, then the chip into its
-  // head), and lights up on the last line. One panel stays up for all of it; `on` brings on that stage's part.
-  s.push({ kind: 'move', len: 66 }, { kind: 'hold', key: 'arm', len: 36, panel: '#steps', final: true });
-  for (const [key, move, len] of [['torso', 20, 30], ['legs', 20, 30], ['brain', 26, 34], ['body', 30, 46]]) s.push({ kind: 'move', len: move }, { kind: 'hold', key, len, on: '#steps' });
+  // The robot assembles around the chip, a row of the map per stage (arms, torso, legs, then the chip into its
+  // head), and lights up on the last one. One panel stays up for all of it; `on` brings on that stage's parts.
+  s.push({ kind: 'move', len: 66 }, { kind: 'hold', key: 'arm', len: 36, panel: '#together', final: true });
+  for (const [key, move, len] of [['torso', 20, 30], ['legs', 20, 30], ['brain', 26, 34], ['body', 30, 46]]) s.push({ kind: 'move', len: move }, { kind: 'hold', key, len, on: '#together' });
   return s;
 }
 
@@ -75,7 +75,7 @@ export function initStory(stage, { reduced }) {
     // Parts that come on one at a time (data-step): each at its place in the story; CSS does the moving.
     const parts = [...el.querySelectorAll('[data-step]')];
     const at = g.steps ? g.steps.map((d) => g.h0 - 14 + d) : [g, ...segs.filter((x) => x.on === g.panel)].map((x) => x.h0);
-    const steps = parts.map((el, i) => ({ el, at: reduced ? -1 : at[i] }));
+    const steps = parts.map((el, i) => ({ el, at: reduced ? -1 : at[el.dataset.step ? +el.dataset.step : i] }));
     // The opening is there before any scroll, so it only has a way out.
     if (g.first) {
       const tl = createTimeline({ autoplay: false, defaults: { ease: 'inQuad' } });
@@ -148,8 +148,8 @@ export function initStory(stage, { reduced }) {
     if (pn.live && (!part || part.el.classList.contains('on'))) return;
     go(part ? Math.max(pn.in1, part.at) + 2 : (pn.g.h0 + pn.g.h1) / 2, 'instant');
   }));
-  // "What I do" in the bar: the offer, once all of it is up.
-  document.querySelector('.bar-do').addEventListener('click', (e) => { e.preventDefault(); const pn = panels.find((x) => x.g.key === 'offer'); go(pn.g.h0 + 72, reduced ? 'instant' : 'smooth'); });
+  // "What I do" in the bar and the opening's button: the offer, once all of it is up.
+  document.querySelectorAll('.bar-do, .open-go').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const pn = panels.find((x) => x.g.key === 'offer'); go(pn.g.h0 + 72, reduced ? 'instant' : 'smooth'); }));
 
   // --- everything, as a function of where the reader is ---
   const scalebar = story.querySelector('.scalebar');
@@ -158,7 +158,6 @@ export function initStory(stage, { reduced }) {
   function apply(p) {
     const x = fromScroll(p * length);
     S.k = keyAt(x);
-    let call = null;
     for (const pn of panels) {
       let t;
       if (x <= pn.in0) t = 0;
@@ -170,15 +169,14 @@ export function initStory(stage, { reduced }) {
       if (on !== pn.live) { pn.live = on; pn.el.classList.toggle('live', on); }
       if (on || pn.t !== t) seek(pn, t);
       if (on) {
-        // The newest part is the current one; those before it stay, quieter where the panel wants that.
-        const n = pn.steps.findLastIndex((st) => x >= st.at);
-        if (n !== pn.n) { pn.n = n; pn.steps.forEach((st, i) => { st.el.classList.toggle('on', i <= n); st.el.classList.toggle('now', i === n); }); }
+        // The newest parts are the current ones; those before them stay, quieter where the panel wants that.
+        const n = Math.max(-Infinity, ...pn.steps.filter((st) => x >= st.at).map((st) => st.at));
+        if (n !== pn.n) { pn.n = n; pn.steps.forEach((st) => { st.el.classList.toggle('on', st.at <= n); st.el.classList.toggle('now', st.at === n); }); }
       }
-      if (pn.g.callouts && x >= pn.in1 && x <= pn.out0) call = pn;
     }
-    const beat = call?.g.callouts ?? null;
-    // Labels keep clear of the panel only while it is up.
-    if (beat !== callBeat) { callBeat = beat; stage?.setPanelRect(call?.live ? call.el.getBoundingClientRect() : null); stage?.setCallouts(beat); }
+    // A hold's part labels, for as long as it holds (they have the screen to themselves).
+    const beat = segs.find((g) => g.callouts && x >= g.h0 && x <= g.h1)?.callouts ?? null;
+    if (beat !== callBeat) { callBeat = beat; stage?.setCallouts(beat); }
     // The scale bar belongs to the zoom: on from the transistor out to the board, off for the rest.
     // On phones the labels need the top of the screen, so the bar steps aside while they are up.
     const sb = x > zoomFrom && x < zoomEnd && !(callBeat && phoneQ.matches);
@@ -217,7 +215,6 @@ export function initStory(stage, { reduced }) {
     rebuild() {
       if (observer.target) observer.refresh(); // the observer only takes its target on the next frame
       bands();
-      if (callBeat) { const pn = panels.find((x) => x.g.callouts === callBeat); stage?.setPanelRect(pn?.el.getBoundingClientRect() ?? null); }
     },
   };
 }

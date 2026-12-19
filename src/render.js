@@ -1,9 +1,9 @@
 // Renders the content into static HTML at build time (see vite.config.js), so the page reads fully
 // without JavaScript; main.js adds the 3D stage and the motion on top.
-import { person, open, offer, places, certifications, beats, chip, steps } from './content.js';
+import { person, open, offer, work, chip, together } from './content.js';
 import { answer, MODELS, PEOPLE, START } from './calc.js';
 import { MARK_PATH } from './footer/mark.js';
-export { projectsSection, contactSection, footer } from './sections/render.js';
+export { projectsSection, thinkSection, contactSection, footer } from './sections/render.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ext = (href) => (href.startsWith('http') ? ' target="_blank" rel="noopener"' : '');
@@ -18,14 +18,9 @@ export const header = () => `
   <button class="theme" type="button" aria-label="Switch to light theme">${sun}${moon}</button>
 </header>`;
 
-// One panel per beat. The panels live in the sticky stage and are moved by the scroll timeline;
-// without JavaScript they simply stack and read in order.
-const beatPanel = (b) => `
-<article class="panel beat-panel" id="beat-${b.id}" data-side="${b.side}">
-  <h2 class="ptitle">${esc(b.title)}</h2>
-  <p class="ptext">${esc(b.text)}</p>
-</article>`;
-
+// The panels live in the sticky stage and are moved by the scroll timeline; without JavaScript they simply stack
+// and read in order. Parts marked data-step come on one after another with the scroll (story.js), those with the
+// same number together.
 const call = () => `<a class="btn btn-cta" href="${person.call}"${ext(person.call)}>Book a call</a>`;
 
 const openPanel = () => `
@@ -33,34 +28,48 @@ const openPanel = () => `
   <p class="open-name">${esc(person.name)}, ${esc(person.role)}</p>
   <h1 class="open-title">${esc(open.title)}</h1>
   <p class="open-text">${esc(open.text)}</p>
-  <p class="open-call">${call()}</p>
+  <p class="open-call"><a class="btn btn-cta open-go" href="#offer">${esc(open.go)}&nbsp;<span aria-hidden="true">&#8595;</span></a></p>
 </article>`;
 
-// The parts marked data-step come on one after another with the scroll (story.js).
-const badge = (c) => {
-  const img = `<img src="${c.badge}" alt="${esc(`${c.name}, ${c.issuer}`)}" width="56" height="56" decoding="async">`;
-  return `<li>${c.href ? `<a href="${c.href}"${ext(c.href)}>${img}</a>` : img}</li>`;
+// The offer's icons: 12 × 12 pixels each, drawn in the palette's ink like the rest of the page.
+const ICONS = {
+  bill: ['..XXXXXXXX..', '..X......X..', '..X.XXXX.X..', '..X......X..', '..X.XX...X..', '..X......X..', '..X.XXXX.X..', '..X......X..', '..X...XX.X..', '..X......X..', '..X.XX.X.X..', '..XX.XX.XX..'],
+  route: ['......XXXXX.', '......XXXXX.', '......XXXXX.', '......X.....', '......X.....', '...XXXX.....', '...X........', '...X........', '...XXXXX....', '.......X....', '..XXXXXX....', '..X.........'],
+  hammer: ['.XXXXXXX....', 'XXXXXXXXX...', 'XXXXXXXXXX..', 'XXXXXXXXX...', '....XX......', '....XX......', '....XX......', '....XX......', '....XX......', '....XX......', '....XX......', '....XX......'],
 };
+const pixels = (name) => `<svg class="px" viewBox="0 0 12 12" aria-hidden="true">${ICONS[name].flatMap((r, y) => [...r].map((c, x) => (c === 'X' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : ''))).join('')}</svg>`;
+
+// The offer as a flowchart: the three cards lead to one question, the question to three answers (flow.js draws
+// the arrows between the ids in data-arrows).
+const offerArrows = [...offer.options.map((_, i) => [`o${i + 1}`, 'ask']), ...offer.ends.map((e) => ['ask', `end-${e.id}`])];
 const offerPanel = () => `
 <article class="panel offer-panel" id="offer" data-side="center">
   <h2 class="ptitle">${esc(offer.title)}</h2>
-  <ol class="offers">${offer.options.map((o) => `
-    <li data-step><strong>${esc(o.you)}</strong> <span>${esc(o.me)}</span></li>`).join('')}
-  </ol>
-  <div class="offer-foot">
-  <div class="offer-act" data-step>
-    <p class="offer-call"><span>${esc(offer.cta)}</span> ${call()}</p>
-    <p class="offer-no"><strong>${esc(offer.no)}</strong> ${esc(offer.look)}</p>
-  </div>
-  <div class="proof" data-step>
-    <p class="proof-label" id="places">${esc(offer.places)}</p>
-    <ul class="places" aria-labelledby="places">${places.map((p) => `<li role="img" aria-label="${esc(p.name)}" style="--logo:url('/${p.logo}');--ratio:${p.ratio}"></li>`).join('')}</ul>
-    <ul class="badges" aria-label="Certifications">${certifications.map(badge).join('')}</ul>
-  </div>
+  <div class="flow" data-arrows='${JSON.stringify(offerArrows)}'>
+    <svg class="arrows" aria-hidden="true"></svg>
+    <ol class="offers">${offer.options.map((o, i) => `
+      <li id="o${i + 1}" data-step="${i}"><span class="offer-n" aria-hidden="true">${i + 1}</span>${pixels(o.icon)}<h3>${esc(o.you)}</h3><p>${esc(o.me)}</p></li>`).join('')}
+    </ol>
+    <div class="verdict">
+      <p class="ask" id="ask" data-step="3">${esc(offer.ask)}</p>
+      <ul class="ends" data-step="4">${offer.ends.map((e) => `
+        <li id="end-${e.id}"><span>${esc(e.label)}</span>${e.text ? `<strong>${esc(e.text)}</strong>` : call()}</li>`).join('')}
+      </ul>
+    </div>
   </div>
 </article>`;
 
-// The chip calculator: two rows of choices and one answer (calc.js), then the whole workbook.
+// Over the finished board: each place's mark, large, with one line of what came of it.
+const workPanel = () => `
+<article class="panel work-panel" id="work" data-side="left">
+  <h2 class="ptitle">${esc(work.title)}</h2>
+  <ul class="jobs">${work.places.map((p) => `
+    <li><span class="job-logo" role="img" aria-label="${esc(p.name)}" style="--logo:url('/${p.logo}');--ratio:${p.ratio}"></span><p>${esc(p.line)}</p></li>`).join('')}
+  </ul>
+  <p class="work-note">${esc(work.note)}</p>
+</article>`;
+
+// The chip calculator: two rows of choices and one answer (calc.js), then the sample files.
 const choice = (name, legend, list, at) => `
   <fieldset class="pick"><legend>${legend}</legend><div>${list.map((x, i) => `<label><input type="radio" name="${name}" value="${i}"${i === at ? ' checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div></fieldset>`;
 const chipPanel = () => {
@@ -68,21 +77,28 @@ const chipPanel = () => {
   return `
 <article class="panel chip-panel" id="chip" data-side="right">
   <h2 class="ptitle">${esc(chip.title)}</h2>
-  ${choice('chip-model', 'AI model', MODELS, START[0])}
+  <p class="ptext">${esc(chip.text)}</p>
+  ${choice('chip-model', 'Size of the AI model', MODELS, START[0])}
   ${choice('chip-people', 'People using it', PEOPLE.map((n) => n.toLocaleString('en-US')), START[1])}
   <p class="chip-answer" role="status"><strong data-c="chip">${esc(a.chip)}</strong> <span data-c="cost">${esc(a.cost)}</span> <span class="chip-range" data-c="range">${esc(a.range)}</span></p>
-  <p class="chip-file"><a class="btn" href="/${chip.file}" download>Get the full Excel</a></p>
+  <p class="chip-files"><a class="btn btn-solid" href="/${chip.file}" download>${esc(chip.sheet)}</a> <a class="btn" href="${chip.planHref}">${esc(chip.plan)}</a></p>
   <p class="chip-note">${esc(chip.note)}</p>
 </article>`;
 };
 
-const stepsPanel = () => `
-<article class="panel steps-panel" id="steps" data-side="left">
-  <h2 class="ptitle">${esc(steps.title)}</h2>
-  <ol class="steps">${steps.list.map((s) => `
-    <li data-step><strong>${esc(s.name)}</strong> <span>${esc(s.text)}</span></li>`).join('')}
-  </ol>
-  <div class="steps-end" data-step><p>${esc(steps.last)}</p>${call()}</div>
+// After the call: one map for the three offers, a row of boxes coming on with each of the robot's stages. On a wide
+// screen the rows dissolve into the map's grid (story.css); on a phone each row shows on its own.
+const lanes = (l) => (l ? `<span class="lanes"><span class="sr-only">${l.length > 1 ? `Offers ${l.join(' and ')}` : `Offer ${l[0]}`}: </span>${l.map((n) => `<b aria-hidden="true">${n}</b>`).join('')}</span>` : '');
+const togetherPanel = () => `
+<article class="panel together-panel" id="together" data-side="left">
+  <h2 class="ptitle">${esc(together.title)}</h2>
+  <div class="flow map" data-arrows='${JSON.stringify(together.arrows)}'>
+    <svg class="arrows" aria-hidden="true"></svg>
+    <ol class="boxes">${[...new Set(together.boxes.map((b) => b.at))].map((at) => `
+      <li class="row" data-step="${at}">${together.boxes.filter((b) => b.at === at).map((b) => `<p class="box" id="${b.id}"${b.wide ? ' data-wide' : ''}>${lanes(b.lanes)}${esc(b.text)}${b.took ? `<span class="took">${esc(b.took)}</span>` : ''}</p>`).join('')}</li>`).join('')}
+    </ol>
+  </div>
+  <p class="map-last" data-step="4">${esc(together.last)}</p>
 </article>`;
 
 export const story = () => `
@@ -96,9 +112,9 @@ export const story = () => `
     <div class="panels">
       ${openPanel()}
       ${offerPanel()}
-      ${beats.map(beatPanel).join('')}
+      ${workPanel()}
       ${chipPanel()}
-      ${stepsPanel()}
+      ${togetherPanel()}
     </div>
   </div>
   <div class="track" aria-hidden="true"></div>

@@ -15,5 +15,6 @@ function staticContent() {
 
 export default defineConfig({
   plugins: [staticContent()],
-  build: { target: 'es2022', assetsInlineLimit: 0 },
+  // The page, and the sample plan its chip calculator opens.
+  build: { target: 'es2022', assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'sample-plan/index.html'] } },
 });

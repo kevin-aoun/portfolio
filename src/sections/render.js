@@ -1,7 +1,7 @@
 // Projects, contact and the footer, rendered to static HTML at build time (vite.config.js)
 // and by the bench in dev/sections.html. Their look lives in styles/sections.css, their motion in motion.js.
 import { fieldMarkup } from '../footer/field.js';
-import { person, projects, idNote } from '../content.js';
+import { person, projects, idNote, think, certifications } from '../content.js';
 import { tokenMarkup, tokenSwitch } from '../tokens.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -76,6 +76,26 @@ export const projectsSection = () => `
         ? `\n      <a class="${cls}" href="${p.href}"${ext(p.href)} tabindex="-1">${body}<p class="pj-repo">${esc(p.href.replace(/^https:\/\//, ''))}</p></a>`
         : `\n      <div class="${cls}">${body}</div>`;
     }).join('')}
+    </div>
+  </div>
+</section>`;
+
+// ---- How I think: Kevin's own words, his photo when there is one, and the certificates, small.
+const badge = (c) => {
+  const img = `<img src="/${c.badge}" alt="${esc(`${c.name}, ${c.issuer}`)}" width="56" height="56" loading="lazy" decoding="async">`;
+  return `<li>${c.href ? `<a href="${c.href}"${ext(c.href)}>${img}</a>` : img}</li>`;
+};
+const issuers = certifications.map((c) => c.issuer);
+const certified = `Certified by ${issuers.slice(0, -1).join(', ')} and ${issuers.at(-1)}`;
+export const thinkSection = () => `
+<section class="sec sec-think" id="think" data-pal="wine" aria-labelledby="think-title">
+  <h2 id="think-title">${esc(think.title)}</h2>
+  <div class="th">
+    ${think.photo ? `<img class="th-photo" src="/${think.photo}" alt="${esc(person.name)}" loading="lazy" decoding="async">` : ''}
+    <div class="th-words">
+      <p class="th-line">${esc(think.line)}</p>${think.story.map((t) => `
+      <p>${esc(t)}</p>`).join('')}
+      <div class="th-certs"><ul class="badges" aria-label="Certifications">${certifications.map(badge).join('')}</ul><p>${esc(certified)}</p></div>
     </div>
   </div>
 </section>`;

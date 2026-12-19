@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample plan, for a made-up law firm · Kevin Aoun</title>
+  <meta name="description" content="What a plan from Kevin Aoun looks like, written for a company that doesn’t exist.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+    })();
+  </script>
+  <script type="module" src="/src/plan.js"></script>
+</head>
+<!-- The sample plan behind the chip calculator's "Open a sample plan" (src/content.js, chip). The firm is the
+     workbook's invented one, and its costs are the workbook's default case (1 × H200); the rest is made up and says so. -->
+<body data-pal="rust">
+  <main class="plan">
+    <p class="plan-back"><a href="/">Kevin Aoun</a></p>
+    <h1>Sample plan</h1>
+    <p class="plan-made">I can’t share a client’s plan, so I wrote this one for a company I made up: a law firm with 500 people. The costs come from the <a href="/gpu-business-case.xlsx" download>sample spreadsheet</a>. Everything else is invented too.</p>
+
+    <h2>What they asked</h2>
+    <p>The partners want an AI assistant that runs on the firm’s own machines, so client files never leave the building. Nobody could agree on what it should do first.</p>
+
+    <h2>What I found</h2>
+    <p>I spent an hour each with eight people: two partners, three associates, two paralegals and the one person who runs IT. Most of their week goes on reading. The associates lose about a day a week pulling dates, amounts and odd clauses out of contracts before anyone can give advice.</p>
+
+    <h2>Build first</h2>
+    <p>Contract summaries. An associate drops in a contract and gets back the parties, the dates, the money and anything unusual, each one linked to the page it came from. A lawyer still reads the contract. This tells them where to look.</p>
+
+    <h2>Leave alone for now</h2>
+    <p>Anything a client would see before a lawyer checks it. Drafting advice. The billing system, which works fine.</p>
+
+    <h2>What it costs to run</h2>
+    <p>One H200, rented, for a medium-sized model and 500 people: about $3,862 a month. If one of my guesses about how they’ll use it is wrong, that moves to somewhere between $1,587 and $5,020. The spreadsheet shows which guess matters most.</p>
+
+    <h2>Dates</h2>
+    <ol class="plan-dates">
+      <li><span>Weeks 1 and 2</span>The interviews, and this plan.</li>
+      <li><span>Weeks 3 to 6</span>I build the summaries. Two associates test them on old, closed files.</li>
+      <li><span>Week 7</span>The litigation team uses it every day. I stay on call.</li>
+      <li><span>Week 8</span>Their IT person runs it without me.</li>
+    </ol>
+
+    <h2>How we’ll know it works</h2>
+    <p>The associates time a contract before and after, on the same kind of contract. If it doesn’t save each of them a few hours a week, we stop there, and they keep the plan.</p>
+
+    <p class="plan-end"><a class="btn btn-cta" href="https://cal.com/kevin-aoun" target="_blank" rel="noopener">Book a call</a> <a class="btn" href="/">Back to the page</a></p>
+  </main>
+</body>
+</html>

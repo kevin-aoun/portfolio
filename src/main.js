@@ -13,6 +13,7 @@ import { initField } from './footer/field.js';
 import { bindTokenSwitches } from './tokens.js';
 import { initBrush } from './brush.js';
 import { initCalc } from './calc.js';
+import { initFlows } from './flow.js';
 import { initPalettes, followBlocks } from './palettes.js';
 
 const root = document.documentElement;
@@ -48,6 +49,7 @@ async function boot() {
   }
   initCalc((n, size) => stage?.setChips(n, size));
   story = initStory(stage, { reduced });
+  initFlows();
   edges = followBlocks();
   keepPlace();
   document.fonts?.ready.then(() => story.rebuild());

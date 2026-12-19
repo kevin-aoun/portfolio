@@ -535,7 +535,7 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
   const labels = L.labels;
   const subjects = { logic: [L.group, L.box] };
   let tagEls = [], tagsRoot = null, leaders = null, scalebar = null, barBottom = 64;
-  let callBeat = null, assign = null, panelRect = null, shown = [], lastSvg = '', lastBar = '';
+  let callBeat = null, assign = null, shown = [], lastSvg = '', lastBar = '';
   function mountOverlays(root, svg, bar) {
     tagsRoot = root; leaders = svg; scalebar = bar;
     tagsRoot.innerHTML = '';
@@ -573,11 +573,6 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
       }
       const m = phone ? 14 : 28;
       const safe = { x0: m, y0: barBottom + 14, x1: W - m, y1: H - (phone ? 12 : 72) };
-      if (panelRect) {
-        if (phone) safe.y1 = Math.min(safe.y1, panelRect.top - 14);
-        else if (panelRect.left > W / 2) safe.x1 = Math.min(safe.x1, panelRect.left - 32);
-        else safe.x0 = Math.max(safe.x0, panelRect.right + 32);
-      }
       const r = layoutCallouts(items, { x0, y0, x1, y1 }, safe, { gap: phone ? 22 : 36, assign: assign?.beat === active && assign.n === items.length ? assign.lanes : null });
       if (!assign || assign.beat !== active || assign.n !== items.length) assign = { beat: active, n: items.length, lanes: r.assign };
       placed = r.placed;
@@ -756,7 +751,6 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     setKeys(list) { order = list.filter((k) => KEYS[k]); bakeKeys(); },
     resize() { resize(); bakeKeys(); }, applyTheme, start, stop, mountOverlays,
     setCallouts(beat) { if (beat !== callBeat) { callBeat = beat; assign = null; } },
-    setPanelRect(r) { panelRect = r; },
     // Palettes: the drawing in a template's dark and light colour ([dark, light], hex), and the next one wiping in
     // over it as f goes from 0 to 1. Without one the drawing keeps the theme's own colours.
     setDuo(a, b = a, f = 0) {

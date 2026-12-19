@@ -135,3 +135,19 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .sec { padding-top: var(--gap-section); }
 .sec::before, .foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--grain); mix-blend-mode: overlay; opacity: 0.6; pointer-events: none; }
 
+
+/* ---- How I think: Kevin's words, beside his photo once there is one; the certificates small, under them. */
+.th { display: grid; grid-template-columns: minmax(0, 34em); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.th:has(.th-photo) { grid-template-columns: clamp(180px, 22vw, 300px) minmax(0, 34em); }
+.th-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-panel); }
+.th-words p { font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.4375rem); line-height: 1.45; text-wrap: pretty; }
+.th-words p + p { margin-top: 18px; }
+.th-certs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: clamp(24px, 3vw, 36px); }
+.th-certs p { font-size: var(--step-small); color: var(--muted); }
+.badges { display: flex; gap: 12px; }
+.badges a { display: block; }
+.badges img { width: 56px; height: 56px; object-fit: contain; }
+@media (max-width: 720px) {
+  .th:has(.th-photo) { grid-template-columns: minmax(0, 1fr); }
+  .th-photo { width: 180px; }
+}
