@@ -1,9 +1,7 @@
 // Scroll choreography with anime.js. One timeline, synced to the story's scroll, drives a single
 // progress value; everything on stage is a function of it: the camera keys, the panels that alternate
-// sides, the name, the marquee and the memory chart. Scrolling back plays it in reverse.
+// sides, and the parts of them that come on one after another. Scrolling back plays it in reverse.
 import { createTimeline, onScroll, stagger, splitText, utils } from 'animejs';
-import { body } from './content.js';
-import { initGraphs } from './graphs/motion.js';
 import { palettes } from './palettes.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -15,23 +13,20 @@ const inOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 // the screen; a 'hold' keeps it on one side while that beat's panel is up. A 'flow' move is not eased, so
 // the chip builds itself in one continuous pull-out instead of stopping at every scale.
 function schedule() {
-  const s = [{ kind: 'hold', key: 'hero', len: 70, single: true }];
-  // The name, with the transistor beside it.
-  s.push({ kind: 'move', len: 60 }, { kind: 'hold', key: 'hello', len: 150, panel: '#hello', single: true, hello: true });
-  // Four make a decision; from there the camera keeps pulling out while the chip builds itself, without words,
+  // The opening is on screen from the start, over the transistor; then the offer, its parts one by one.
+  const s = [{ kind: 'hold', key: 'open', len: 26, single: true, panel: '#open', first: true }];
+  s.push({ kind: 'move', len: 44 }, { kind: 'hold', key: 'offer', len: 130, single: true, panel: '#offer', steps: [0, 22, 44, 62, 74] });
+  // What to build first, at the logic gate; from there the chip builds itself in one quick pull-out, without words,
   // until the finished board, where the build panel comes up.
-  s.push({ kind: 'move', len: 190 }, { kind: 'hold', key: 'logic', len: 96, panel: '#beat-logic', callouts: 'logic' });
-  // The build is one quick pull-out: barely a beat at the core and the die, a short one while the package closes.
-  for (const [key, len] of [['core', 6], ['die', 6], ['package', 30]]) s.push({ kind: 'move', len: 44, flow: true }, { kind: 'hold', key, len });
-  s.push({ kind: 'move', len: 44, flow: true }, { kind: 'hold', key: 'board', len: 96, panel: '#beat-build' });
-  // "Now it can talk": the chip powers on under one long line read right to left.
-  s.push({ kind: 'move', len: 96 }, { kind: 'hold', key: 'boot', len: 320, panel: '#beat-boot', marquee: true });
-  // The robot assembles around the chip without words (arms, torso, legs, then the chip into its head); its
-  // one line comes as it lights up.
-  for (const [key, move, len] of [['arm', 110, 110], ['torso', 64, 100], ['legs', 64, 100], ['brain', 72, 130]]) s.push({ kind: 'move', len: move }, { kind: 'hold', key, len });
-  s.push({ kind: 'move', len: 80 }, { kind: 'hold', key: 'body', len: 120, panel: `#beat-${body.id}` });
-  // Into the chip in its head: what fills its memory is Kevin's stack. The last panel stays up.
-  s.push({ kind: 'move', len: 150 }, { kind: 'hold', key: 'memory', len: 165, panel: '#graph-memory', graph: 'memory', final: true });
+  s.push({ kind: 'move', len: 90 }, { kind: 'hold', key: 'logic', len: 62, panel: '#beat-logic', callouts: 'logic' });
+  for (const [key, len] of [['core', 3], ['die', 3], ['package', 14]]) s.push({ kind: 'move', len: 22, flow: true }, { kind: 'hold', key, len });
+  s.push({ kind: 'move', len: 24, flow: true }, { kind: 'hold', key: 'board', len: 62, panel: '#beat-build' });
+  // The board drops away and the chip becomes the calculator.
+  s.push({ kind: 'move', len: 60 }, { kind: 'hold', key: 'chip', len: 84, panel: '#chip' });
+  // The robot assembles around the chip, one step of the work per stage (arms, torso, legs, then the chip into its
+  // head), and lights up on the last line. One panel stays up for all of it; `on` brings on that stage's part.
+  s.push({ kind: 'move', len: 66 }, { kind: 'hold', key: 'arm', len: 36, panel: '#steps', final: true });
+  for (const [key, move, len] of [['torso', 20, 30], ['legs', 20, 30], ['brain', 26, 34], ['body', 30, 46]]) s.push({ kind: 'move', len: move }, { kind: 'hold', key, len, on: '#steps' });
   return s;
 }
 
@@ -39,8 +34,7 @@ export function initStory(stage, { reduced }) {
   const story = document.querySelector('.story');
   const track = story.querySelector('.track');
   const exact = reduced || new URLSearchParams(location.search).has('shot');
-  const S = stage?.S ?? { k: 0, tokens: 0, prefill: 0, util: 0, hbm: 0, flow: 0, packet: 1, memFill: 0, memWeights: 0 };
-  const graphs = initGraphs({ reduced });
+  const S = stage?.S ?? { k: 0 };
   // The scroll hint goes for good once the visitor scrolls, or arrives mid-page.
   const hint = story.querySelector('.scroll-hint');
   const away = () => { if (scrollY > 8) { hint.classList.add('gone'); removeEventListener('scroll', away); } };
@@ -74,16 +68,19 @@ export function initStory(stage, { reduced }) {
   }
 
   // --- panels: words rise out of clip masks on the way in and leave upwards on the way out ---
-  let marquee = null;
   for (const g of segs) {
     if (!g.panel) continue;
     const el = story.querySelector(g.panel);
     if (!el) continue;
-    // "Now it can talk": one large line read right to left as it scrolls past; no in/out choreography.
-    if (g.marquee) {
-      const line = el.querySelector('.marquee');
-      marquee = { el, line, g, words: reduced ? [] : splitText(line, { words: { class: 'word' } }).words, offs: [], width: 0 };
-      panels.push({ el, tl: createTimeline({ autoplay: false }), g, t: -1, live: false, in0: g.h0 - 8, in1: g.h0 - 7, out0: g.h1 + 6, out1: g.h1 + 7 });
+    // Parts that come on one at a time (data-step): each at its place in the story; CSS does the moving.
+    const parts = [...el.querySelectorAll('[data-step]')];
+    const at = g.steps ? g.steps.map((d) => g.h0 - 14 + d) : [g, ...segs.filter((x) => x.on === g.panel)].map((x) => x.h0);
+    const steps = parts.map((el, i) => ({ el, at: reduced ? -1 : at[i] }));
+    // The opening is there before any scroll, so it only has a way out.
+    if (g.first) {
+      const tl = createTimeline({ autoplay: false, defaults: { ease: 'inQuad' } });
+      tl.add([...el.children], { opacity: [1, 0], y: reduced ? 0 : [0, -24], duration: 460 }, 1000).add({}, { duration: 1 }, 2000);
+      panels.push({ el, tl, g, steps, t: -1, live: false, in0: -2, in1: -1, out0: g.h1 - 14, out1: g.h1 + 12 });
       continue;
     }
     const side = el.dataset.side;
@@ -91,8 +88,7 @@ export function initStory(stage, { reduced }) {
     const title = el.querySelector('.ptitle'), text = el.querySelector('.ptext');
     const tw = title ? splitText(title, { words: { wrap: 'clip' } }).words : [];
     const pw = text ? splitText(text, { words: { wrap: 'clip' } }).words : [];
-    const name = el.querySelector('.tokname');
-    const rest = [...el.children].filter((c) => c !== title && c !== text && c !== name && !c.classList.contains('sr-only'));
+    const rest = [...el.children].filter((c) => c !== title && c !== text && !c.matches('[data-step]') && !c.querySelector('[data-step]'));
     const dx = side === 'left' ? -28 : side === 'right' ? 28 : 0;
     if (reduced) {
       tl.add(el, { opacity: [0, 1], duration: 1000, ease: 'linear' }, 0);
@@ -100,24 +96,23 @@ export function initStory(stage, { reduced }) {
     } else {
       if (tw.length) { utils.set(tw, { y: '110%' }); tl.add(tw, { y: ['110%', '0%'], duration: 760, delay: stagger(55) }, 0); }
       if (pw.length) { utils.set(pw, { y: '110%' }); tl.add(pw, { y: ['110%', '0%'], duration: 640, delay: stagger(9) }, 160); }
-      if (rest.length) { utils.set(rest, { opacity: 0, x: dx }); tl.add(rest, { opacity: [0, 1], x: [dx, 0], duration: 700, delay: stagger(70) }, g.final || name ? 560 : 260); }
+      if (rest.length) { utils.set(rest, { opacity: 0, x: dx }); tl.add(rest, { opacity: [0, 1], x: [dx, 0], duration: 700, delay: stagger(70) }, 260); }
       if (!g.final) {
         if (tw.length) tl.add(tw, { y: ['0%', '-110%'], duration: 520, delay: stagger(30), ease: 'inQuad' }, 1050);
         if (pw.length) tl.add(pw, { y: ['0%', '-110%'], duration: 460, delay: stagger(4), ease: 'inQuad' }, 1080);
         if (rest.length) tl.add(rest, { opacity: [1, 0], x: [0, -dx * 0.5], duration: 420, ease: 'inQuad' }, 1100);
-        if (name) tl.add(name, { opacity: [1, 0], y: ['0%', '-24%'], duration: 460, ease: 'inQuad' }, 1050);
+        if (parts.length) tl.add([...new Set(parts.map((x) => x.parentElement))], { opacity: [1, 0], duration: 420, ease: 'inQuad' }, 1100); // their holders, so it never fights the parts' own fade
       }
       tl.add({}, { duration: 1 }, 2000); // pin the timeline's length so seeks map 1:1
     }
     // The panel arrives as the subject settles and leaves before the camera moves on.
-    const outAt = g.panelOut ? g.h0 + g.panelOut * (g.h1 - g.h0) : g.h1;
-    panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 22, in1: g.h0 + (g.final || g.hello ? 70 : 20), out0: outAt - 22, out1: outAt + 10 });
+    panels.push({ el, tl, g, steps, t: -1, live: false, in0: g.h0 - 22, in1: g.h0 + 20, out0: g.h1 - 22, out1: g.h1 + 10 });
   }
   // Around each panel's words the story slows down: a short band as they settle and another as they start to
-  // leave, where the scroll moves the story at a third of its pace, so a scroll that overshoots has room to come
+  // leave, where the scroll moves the story at half its pace, so a scroll that overshoots has room to come
   // back before the words are gone. Bands are in the story's svh; the track is the story plus what they add.
-  const RATE = 1 / 3;
-  const slow = panels.filter((pn) => !pn.g.marquee).flatMap((pn) => [[pn.in1 - 10, pn.in1 + 8], ...(pn.g.final ? [] : [[pn.out0 - 8, pn.out0 + 10]])])
+  const RATE = 1 / 2;
+  const slow = panels.flatMap((pn) => [...(pn.g.first ? [] : [[pn.in1 - 10, pn.in1 + 8]]), ...(pn.g.final ? [] : [[pn.out0 - 8, pn.out0 + 10]])])
     .sort((a, b) => a[0] - b[0]).reduce((m, b) => { const l = m[m.length - 1]; if (l && b[0] <= l[1]) l[1] = Math.max(l[1], b[1]); else m.push([...b]); return m; }, []);
   const toScroll = (x) => x + slow.reduce((a, [b0, b1]) => a + (Math.min(Math.max(x, b0), b1) - b0) * (1 / RATE - 1), 0);
   const fromScroll = (y) => {
@@ -143,46 +138,27 @@ export function initStory(stage, { reduced }) {
     for (let x = 0; x <= total; x += 0.5) console.assert(Math.abs(fromScroll(toScroll(x)) - x) < 1e-6, 'slow bands: scroll and story disagree at', x);
   }
   const seek = (pn, t) => { if (t !== pn.t) { pn.t = t; pn.tl.seek(t); } };
-  // Where each card's top sits, so a phone on its side can frame the subject in the space above it.
-  const bands = () => stage?.setBands(Object.fromEntries(panels.map((pn) => [pn.g.key, pn.el.offsetTop])));
+  // Where each card's top sits, so a phone can frame the subject in the space above it.
+  const bands = () => stage?.setBands(Object.fromEntries(panels.flatMap((pn) => [pn.g, ...segs.filter((x) => x.on === pn.g.panel)].map((g) => [g.key, pn.el.offsetTop]))));
   bands();
   // Keyboard users: tabbing into a panel that is off stage brings the story to it.
-  panels.forEach((pn) => pn.el.addEventListener('focusin', () => {
-    if (pn.live) return;
-    const top = story.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + (toScroll((pn.g.h0 + pn.g.h1) / 2) / 100) * innerHeight, behavior: 'instant' });
+  const go = (x, behavior) => scrollTo({ top: story.getBoundingClientRect().top + scrollY + (toScroll(x) / 100) * innerHeight, behavior });
+  panels.forEach((pn) => pn.el.addEventListener('focusin', (e) => {
+    const part = pn.steps.find((st) => st.el.contains(e.target));
+    if (pn.live && (!part || part.el.classList.contains('on'))) return;
+    go(part ? Math.max(pn.in1, part.at) + 2 : (pn.g.h0 + pn.g.h1) / 2, 'instant');
   }));
-
-  // --- the name: each token's block sweeps in, its ID counts up ---
-  const hello = story.querySelector('#hello');
-  const ntoks = [...hello.querySelectorAll('.ntok')];
-  const nids = ntoks.map((t) => { const el = t.querySelector('.nid'); return { el, id: Number(el.textContent) }; });
-  const helloTl = createTimeline({ autoplay: false, defaults: { ease: 'outExpo' } });
-  if (!reduced) {
-    const bgs = ntoks.map((t) => t.querySelector('.nbg')), nts = ntoks.map((t) => t.querySelector('.nt'));
-    utils.set(bgs, { scaleX: 0 }); utils.set(nts, { opacity: 0, y: '30%' });
-    helloTl.add(nts, { opacity: [0, 1], y: ['30%', '0%'], duration: 600, delay: stagger(130) }, 0)
-      .add(bgs, { scaleX: [0, 1], duration: 520, delay: stagger(130) }, 120);
-  }
-  helloTl.add({}, { duration: 1 }, 1000);
-  function name(q) {
-    helloTl.seek(clamp(q / 0.55) * 1000);
-    // Each ID arrives with its own token: no row of zeros waiting for the name.
-    nids.forEach((n, i) => {
-      const v = reduced ? 1 : clamp((q - 0.08 - i * 0.07) / 0.3);
-      n.el.textContent = String(Math.round(n.id * v));
-      n.el.style.opacity = String(clamp(v * 3));
-    });
-  }
+  // "What I do" in the bar: the offer, once all of it is up.
+  document.querySelector('.bar-do').addEventListener('click', (e) => { e.preventDefault(); const pn = panels.find((x) => x.g.key === 'offer'); go(pn.g.h0 + 72, reduced ? 'instant' : 'smooth'); });
 
   // --- everything, as a function of where the reader is ---
   const scalebar = story.querySelector('.scalebar');
-  const zoomFrom = segs.find((g) => g.key === 'hello').h1 - 10, zoomEnd = segs.find((g) => g.key === 'boot').h0 - 30;
-  let callBeat = null, lastGraphQ = {};
+  const zoomFrom = segs.find((g) => g.key === 'offer').h1, zoomEnd = segs.find((g) => g.key === 'chip').h0 - 30;
+  let callBeat = null;
   function apply(p) {
     const x = fromScroll(p * length);
     S.k = keyAt(x);
-    let call = null, live = null;
+    let call = null;
     for (const pn of panels) {
       let t;
       if (x <= pn.in0) t = 0;
@@ -193,27 +169,13 @@ export function initStory(stage, { reduced }) {
       const on = t > 0 && t < 2000;
       if (on !== pn.live) { pn.live = on; pn.el.classList.toggle('live', on); }
       if (on || pn.t !== t) seek(pn, t);
-      const q = clamp((x - pn.g.h0) / (pn.g.h1 - pn.g.h0));
-      if (on) live = pn;
-      if (pn.g.callouts && x >= pn.in1 && x <= pn.out0) call = pn;
-      if (pn.g.graph && lastGraphQ[pn.g.graph] !== q) { lastGraphQ[pn.g.graph] = q; graphs.setProgress(pn.g.graph, q); }
-      if (pn.g.hello) name(clamp((x - pn.in0) / (pn.g.h1 - pn.in0)));
-      if (pn.g.marquee && marquee.words.length && (on || pn.t !== -2)) {
-        pn.t = on ? 0 : -2;
-        const m = marquee, W = innerWidth;
-        const qq = clamp((x - (pn.g.h0 - 8)) / (pn.g.h1 - pn.g.h0 + 16));
-        const tx = W * 0.92 - qq * (W + m.width);
-        m.line.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
-        const readX = W * 0.42 - tx;
-        m.words.forEach((w, i) => { const r = m.offs[i] < readX; if (r !== w._read) { w._read = r; w.classList.toggle('read', r); } });
+      if (on) {
+        // The newest part is the current one; those before it stay, quieter where the panel wants that.
+        const n = pn.steps.findLastIndex((st) => x >= st.at);
+        if (n !== pn.n) { pn.n = n; pn.steps.forEach((st, i) => { st.el.classList.toggle('on', i <= n); st.el.classList.toggle('now', i === n); }); }
       }
+      if (pn.g.callouts && x >= pn.in1 && x <= pn.out0) call = pn;
     }
-    // What the GPU shows: the memory chart's state while it is up, idle otherwise.
-    const gp = live?.g.graph ? graphs.stageState(live.g.graph, clamp((x - live.g.h0) / (live.g.h1 - live.g.h0))) : null;
-    S.util = gp?.util ?? 0; S.hbm = gp?.hbm ?? 0; S.flow = gp?.flow ?? 0;
-    S.packet = gp?.packet ?? 1; S.memFill = gp?.memFill ?? 0; S.memWeights = gp?.memWeights ?? 0;
-    // A chart counts its prefills; each change flashes every SM once.
-    if (gp?.prefill != null && gp.prefill !== lastPrefill) { if (lastPrefill != null) S.prefill++; lastPrefill = gp.prefill; }
     const beat = call?.g.callouts ?? null;
     // Labels keep clear of the panel only while it is up.
     if (beat !== callBeat) { callBeat = beat; stage?.setPanelRect(call?.live ? call.el.getBoundingClientRect() : null); stage?.setCallouts(beat); }
@@ -241,24 +203,12 @@ export function initStory(stage, { reduced }) {
     stage?.setDuo(duo(pal), duo(next), f);
     story.dataset.pal = f > 0.5 ? next : pal;
   }
-  let lastPrefill = null;
-
-  // Where each word of the marquee sits along its line, measured with the line at rest.
-  function measureMarquee() {
-    if (!marquee?.words.length) return;
-    const prev = marquee.line.style.transform;
-    marquee.line.style.transform = 'none';
-    const x0 = marquee.line.getBoundingClientRect().left;
-    marquee.offs = marquee.words.map((w) => { const r = w.getBoundingClientRect(); return r.left - x0 + r.width / 2; });
-    marquee.width = marquee.line.scrollWidth;
-    marquee.line.style.transform = prev;
-  }
-  measureMarquee();
-
   const state = { p: 0 };
   const tl = createTimeline({ autoplay: false, onUpdate: () => apply(state.p) });
   tl.add(state, { p: [0, 1], duration: 10000, ease: 'linear' }, 0);
   const observer = onScroll({ target: story, enter: 'top top', leave: 'bottom bottom', sync: exact ? true : 0.4 }).link(tl);
+  // anime.js reads the scroll for half a second after its last event: a frame slower than that would miss it.
+  addEventListener('scrollend', () => observer.handleScroll());
   apply(0);
 
   return {
@@ -266,8 +216,6 @@ export function initStory(stage, { reduced }) {
     repaint() { lastDuo = ''; apply(state.p); },
     rebuild() {
       if (observer.target) observer.refresh(); // the observer only takes its target on the next frame
-      measureMarquee();
-      graphs.rebuild();
       bands();
       if (callBeat) { const pn = panels.find((x) => x.g.callouts === callBeat); stage?.setPanelRect(pn?.el.getBoundingClientRect() ?? null); }
     },

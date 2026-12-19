@@ -1,5 +1,5 @@
 // Every word on the page lives here.
-// Facts come from Kevin's LinkedIn export, his blog (blog.kevinaoun.dev) and GitHub.
+// Facts come from Kevin's CV (November 2026), his blog (blog.kevinaoun.dev) and GitHub.
 
 const email = 'business@kevinaoun.dev'; // Cloudflare Email Routing forwards it to Kevin's Gmail
 export const person = {
@@ -17,46 +17,64 @@ export const person = {
   ],
 };
 
-// The scroll story's beats with words, Kevin's loop: listen (the logic gate), build (the finished board, then
-// the marquee as it powers on); the body and the memory chart carry the rest. `side` is where the text sits;
-// the subject takes the other side.
-export const beats = [
-  { id: 'logic', side: 'right', title: 'Four make a decision', text: 'Four transistors are enough to make a decision. Most of my projects start with one too. At Gaya, I work with insurance carriers and brokers, next to our sales team, to figure out what is worth building first.' },
-  // Said over the finished board, once the chip has built itself.
-  { id: 'build', side: 'left', title: 'Then I build it', text: 'I like taking things from a rough prototype all the way to production. At Gaya, that means browser and desktop agents that handle insurance quotes, so people spend a lot less time doing it by hand. Before that, at BMW, I built a local LLM pipeline that ended up becoming a flagship project.' },
-  // One line, large, read right to left as it scrolls past.
-  { id: 'boot', marquee: true, title: 'Now it can talk.', text: 'At inmind, I build voice AI that people talk to every day.' },
-];
-
-// The chip goes into a robot's head (src/scene/robot.js); this is said as it lights up.
-export const body = { id: 'body', side: 'left', title: 'Give it a body', text: 'Once it is out in the world, it has to keep working for the people using it. That is why I care a lot about evals (I built the dashboard my team uses for them), and why I enjoy teaching people, technical or not, how to work with AI.' };
-
-// Said under every Token IDs view: the IDs are GPT-4o's, not those of the model in the story.
-export const idNote = 'IDs from OpenAI’s o200k_base (GPT-4o).';
-
-
-export const hello = {
-  lead: 'Cards on the table: I’m obsessed with building, and with seeing a product grow and get loved by people. So, I’m deployed at the intersection of Sales, Engineering / Product, and Customer Success.',
+// The opening screen, over the transistor.
+export const open = {
+  title: 'AI doesn’t belong everywhere.',
+  text: 'I find where it saves you time and money, and I build it.',
 };
 
-// Roles, newest first. `from` and `to` are year-month (to: null = still there); the page writes the
-// dates from them and draws each role on the work timeline, labelled with `short` when the role is long.
-export const work = [
-  { org: 'Gaya', role: 'AI engineer', from: '2026-08', to: null, what: 'Browser agents for insurance agents' },
-  { org: 'inmind.ai', role: 'Advisor', from: '2026-08', to: null, what: 'GPU sizing and estimates, technical leadership' },
-  { org: 'inmind.ai', role: 'AI engineer', from: '2025-06', to: '2026-08', what: 'Voice AI, multimodal RAG and computer vision' },
-  { org: 'Lebanese American University', role: 'Undergraduate researcher, with BMW Group', short: 'Researcher', from: '2025-01', to: null, what: 'Quantum state preparation via neural network encoding.', href: 'https://arxiv.org/abs/2605.31006', linkText: 'Paper on arXiv' },
-  { org: 'BMW Group', role: 'Deep learning and automation', short: 'Deep learning', from: '2024-08', to: '2024-12', what: 'Munich, with Google Cloud' },
-  { org: 'inmind.ai', role: 'Robotics and machine learning', short: 'Robotics', from: '2024-01', to: '2024-03', what: 'Mkalles, Lebanon' },
+// The offer: three situations a client may be in, then what Kevin does about each.
+export const offer = {
+  title: 'Which one are you?',
+  options: [
+    { you: 'Your team can code, but needs the AI blueprint.', me: 'I tell you where AI is worth it, where it isn’t, and what to use.' },
+    { you: 'You need the blueprint and someone to build it.', me: 'I do both, through to production.' },
+    { you: 'You already run AI and the bill is too high.', me: 'I find what to cut. Last time: 37% off hosting.' },
+  ],
+  cta: 'If this is you:',
+  no: 'Want AI everywhere? Don’t call me.',
+  look: 'Just looking? Keep scrolling. You’ll probably enjoy the animations.',
+  places: 'Where I’ve worked before',
+};
+
+// Where Kevin has worked: each mark is drawn in one colour, the palette's ink (src/styles/story.css). `ratio` is
+// width over height. Never call these clients.
+export const places = [
+  { name: 'Gaya', logo: 'logos/gaya.webp', ratio: 1.96 },
+  { name: 'inmind.ai', logo: 'logos/inmind.svg', ratio: 3.91 },
+  { name: 'BMW Group', logo: 'logos/bmw.svg', ratio: 1 },
 ];
 
-export const credentials = [
-  { name: 'BE in Mechatronics', where: 'Lebanese American University, Honors Program' },
-  { name: 'Offer holder · Robotics', where: 'Technical University of Munich' },
-  { name: 'First place, Google Solution Challenge', where: 'MENA region' },
+// The story's beats with words. `side` is where the text sits; the subject takes the other side.
+export const beats = [
+  { id: 'logic', side: 'right', title: 'First, what to build', text: 'At Gaya I sit with insurance carriers and brokers and turn messy workflows into a plan, most important first.' },
+  // Said over the finished board, once the chip has built itself.
+  { id: 'build', side: 'left', title: 'Then I build it', text: 'Agents that submit insurance quotes: manual handling time cut by 3x. A local LLM pipeline at BMW: 25k+ queries a day.' },
 ];
 
-// Certifications, each with its badge where there is one (in public/badges). `date` and `href` (a page that
+// The chip calculator. Its numbers are src/data/chips.json, written with the workbook by scripts/business-case.py.
+export const chip = {
+  title: 'Which chip do you need?',
+  file: 'gpu-business-case.xlsx',
+  note: 'A sample. Rented day and night, at list prices from December 2026.',
+};
+
+// What happens after the call; the robot assembles one stage per step (arms, torso, legs, head).
+export const steps = {
+  title: 'If you hire me',
+  list: [
+    { name: 'We talk.', text: 'You tell me what’s slow or expensive. If AI isn’t the answer, I’ll say so.' },
+    { name: 'You get the blueprint.', text: 'Where AI is worth it, where it isn’t, and what it costs.' },
+    { name: 'I build it.', text: 'With your team, or for them.' },
+    { name: 'It’s yours.', text: 'I stay until your team can run it.' },
+  ],
+  last: 'I care about what I build and who I build it for.',
+};
+
+// Said under the Token IDs view in the contact form.
+export const idNote = 'IDs from OpenAI’s o200k_base (GPT-4o).';
+
+// Certifications, each with its badge (in public/badges). `date` and `href` (a page that
 // verifies it) are optional.
 export const certifications = [
   { name: 'Claude Certified Architect, Foundations', issuer: 'Anthropic', date: 'Jul 2026', href: 'https://www.credly.com/badges/4b4f319c-b6b1-4b11-b2dd-4ebf30155af0', badge: 'badges/claude-certified-architect.png' },
@@ -70,11 +88,4 @@ export const projects = [
   { name: 'Live avatar', kind: 'Voice AI', lang: 'Python', text: 'A talking avatar you can have a live conversation with, and it can call tools while you talk. Built with LiveKit and Pipecat at inmind (private).' },
   { name: 'HELIN', kind: 'Brain-computer interface', lang: 'Python', href: 'https://github.com/kevin-aoun/helin-eeg', text: 'Humanity’s Last Interface. One pre-trained EEG model with a small adapter for each task, from motor imagery to epilepsy detection and gaming.' },
   { name: 'Quantum state preparation', kind: 'Research, with BMW Group', lang: 'Python', href: 'https://arxiv.org/abs/2605.31006', text: 'A neural network that predicts the circuit for loading data into a quantum state in one go, instead of optimising a new one for every input. Much faster, and the fidelity stays high.' },
-  { name: 'LocalFi', kind: 'Local-first app', lang: 'TypeScript', href: 'https://github.com/kevin-aoun/LocalFi', text: 'Personal finance that lives in one SQLite file on your own machine.' },
-];
-
-export const writing = [
-  { title: 'A framework for interacting with AI', date: 'Sep 2026', href: 'https://blog.kevinaoun.dev/essays/ai/a-framework-for-interacting-with-ai.html' },
-  { title: 'Anatomy of a durable agent run using Temporal', date: 'Jul 2026', href: 'https://blog.kevinaoun.dev/tech/durable-agents/anatomy-of-a-durable-agent-run.html' },
-  { title: 'Putting LLMs and GenAI to work', date: 'Feb 2024', href: 'https://blog.kevinaoun.dev/tech/putting-llms-and-genai-to-work.html' },
 ];

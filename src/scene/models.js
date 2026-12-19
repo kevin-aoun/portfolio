@@ -18,6 +18,8 @@ class Boxes extends THREE.InstancedMesh {
     this.rise = -1;
     this.setRise(1);
   }
+  // Three's own clone() calls the constructor without its arguments.
+  clone() { const m = new Boxes(this.role, this.items, this.geometry); m.material = this.material; return m; }
   // t: 0 hidden, 1 in place. `lift` drops boxes in from above instead of growing them.
   setRise(t, { spread = 0.35, lift = 0 } = {}) {
     if (t === this.rise && !lift) return;
@@ -173,29 +175,6 @@ function die() {
   const stackH = layerH.reduce((a, h) => a + h, 0);
   const hbmSolid = new Boxes('dram', stacks.map(([x, z]) => B(x, INT_H, z, HBM.w, stackH, HBM.d)));
   group.add(hbmSolid);
-  // H100 SXM wires up five of its six stacks; the glow on each live stack's lid shows memory traffic.
-  const live = [0, 1, 2, 3, 4];
-  // The memory gauge: each live stack's eight DRAM dies as a 2 x 4 grid of cells on its lid (2 GB each).
-  const memCells = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.02, 1).translate(0, 0.01, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), live.length * 8);
-  memCells.role = 'pulse';
-  memCells.frustumCulled = false;
-  memCells.cells = [];
-  live.forEach((s, i) => {
-    const [x, z] = stacks[s];
-    for (let c = 0; c < 8; c++) {
-      const cx = x + ((c % 2) - 0.5) * (HBM.w / 2), cz = z + (Math.floor(c / 2) - 1.5) * (HBM.d / 4);
-      memCells.cells.push({ die: c, stack: i });
-      memCells.setMatrixAt(i * 8 + c, _m.compose(_p.set(cx, INT_H + stackH + 0.006, cz), _q.identity(), _s.set(HBM.w / 2 - 0.7, 1, HBM.d / 4 - 0.6)));
-      memCells.setColorAt(i * 8 + c, new THREE.Color(0, 0, 0));
-    }
-  });
-  group.add(memCells);
-  const hbmGlow = new THREE.InstancedMesh(new THREE.BoxGeometry(HBM.w, 0.03, HBM.d).translate(0, 0.015, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), live.length);
-  hbmGlow.role = 'pulse';
-  hbmGlow.frustumCulled = false;
-  live.forEach((s, i) => hbmGlow.setColorAt(i, new THREE.Color(0, 0, 0)));
-  group.add(hbmGlow);
-
   const substrate = new Boxes('substrate', [B(0, -SUB_H, 0, 80, SUB_H, 66)]);
   group.add(substrate);
   // Decoupling capacitors on the substrate, around the interposer.
@@ -226,7 +205,7 @@ function die() {
   Object.values(bm).forEach((x) => board.add(x));
   group.add(board);
 
-  return { group, dieG, dieMesh, overlay, interposer, hbm, hbmSolid, memCells, hbmGlow, live, stacks, substrate, smd, board, pcb, bm, tile: { x: tx, z: tz, w: tileW, d: tileD }, DIE_MM, DIE_H, INT_H };
+  return { group, dieG, dieMesh, overlay, interposer, hbm, hbmSolid, substrate, smd, board, pcb, bm, tile: { x: tx, z: tz, w: tileW, d: tileD }, DIE_MM, DIE_H, INT_H };
 }
 
 

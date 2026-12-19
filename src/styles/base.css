@@ -58,11 +58,9 @@
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
   --step-head: clamp(2.25rem, 1.3rem + 2.6vw, 3.75rem);
-  --name-em: 9.3;
   --margin: clamp(16px, 3.2vw, 56px);
-  --gap-section: clamp(120px, 14vw, 220px);
-  --notice-h: 28px; /* the under-construction strip above the bar */
-  --bar-top: calc(16px + var(--notice-h));
+  --gap-section: clamp(96px, 10vw, 160px);
+  --bar-top: 16px;
   --bar-h: 48px;
   --radius: 999px;
   --radius-panel: 14px;
@@ -85,8 +83,6 @@ button { font: inherit; color: inherit; }
 .skip:focus { top: 12px; }
 
 /* The bar: a small pane of glass floating over the stage. */
-/* The site is still being built: a thin strip in the bar's glass says so, above it. */
-.notice { position: fixed; z-index: 41; top: 0; left: 0; right: 0; height: var(--notice-h); margin: 0; display: flex; align-items: center; justify-content: center; padding: 0 16px; font-size: 0.8125rem; color: var(--muted); background: var(--glass); border-bottom: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); white-space: nowrap; transition: background-color 400ms, border-color 400ms; }
 .bar { position: fixed; z-index: 40; top: var(--bar-top); left: 50%; transform: translateX(-50%); height: var(--bar-h); display: flex; align-items: center; gap: 2px; padding: 0 4px 0 16px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); font-size: var(--step-small); white-space: nowrap; transition: background-color 400ms, border-color 400ms; }
 /* The mark (Kevin's tree, in ink) leads the name: 20px tall in the 48px bar, so it sits 14px from top and bottom
    and 16px from the bar's rounded end; 12px to the name. The viewBox is the mark's own bounds, so it centres
@@ -95,6 +91,7 @@ button { font: inherit; color: inherit; }
 .wordmark .mark { flex: none; width: 16px; height: 20px; fill: currentColor; }
 .bar nav { display: flex; }
 .bar nav a { padding: 8px 12px; color: var(--muted); text-decoration: none; border-radius: var(--radius); transition: color 200ms; }
+.bar nav .bar-call { color: var(--ink); font-weight: 500; }
 .bar nav a:hover, .bar nav a[aria-current="true"] { color: var(--ink); }
 .theme { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: 4px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: color 200ms, background-color 200ms; }
 .theme:hover { color: var(--ink); background: var(--glass-edge); }
@@ -190,6 +187,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 720px) {
   .bar { padding: 0 4px 0 14px; max-width: calc(100vw - 16px); }
   .wordmark { margin-right: 4px; padding-right: 4px; }
+  .bar-do { display: none; } /* on a phone the offer is one swipe from the top, and the bar is full */
   .wordmark .full { display: none; } /* the mark alone stands for the name */
   .bar nav a { padding: 8px 8px; }
 }

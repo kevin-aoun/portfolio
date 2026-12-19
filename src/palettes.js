@@ -1,8 +1,8 @@
 // The page's colours: Kevin's own two-colour templates (templates/, kept out of the repo), a ground and an
 // ink each, sampled from the images. Every part of the page is a block in one of them, chosen for what it
-// says: yellow for the hello (and the way back to it, at the end), blue for listening (trust), red for building
-// (passion), pink for keeping it loved, green for running it lean (patience, a garden). The sections replay
-// the story's colours backwards, so the page ends in the colour it starts in.
+// says: yellow for the opening and the offer (and the way back to them, at the end), blue for choosing what to build
+// (trust), red for building it (passion), green for running it lean (patience, a garden), pink for the way he
+// works with people. The page ends in the colour it starts in.
 // Each palette is a pair of colours with two sides: in the dark theme its dark colour is the ground and its
 // light one the ink; in the light theme the other way round. Where Kevin made both sides as templates
 // (rust and amber, forest and sage, aubergine and pink) each theme takes its own template; the rest swap.
@@ -19,7 +19,7 @@ export const PALETTES = {
 const root = document.documentElement;
 export const palettes = {
   // Each story beat's palette, by its hold's key; the opening takes the first one's.
-  story: { hello: 'rust', logic: 'azure', board: 'wine', boot: 'wine', body: 'aubergine', memory: 'forest' },
+  story: { open: 'rust', offer: 'rust', logic: 'azure', board: 'wine', chip: 'forest', arm: 'aubergine' },
   // A palette's [ground, ink] in the theme now showing.
   colours: (name) => PALETTES[name]?.[root.dataset.theme === 'light' ? 'light' : 'dark'],
 };

@@ -82,7 +82,7 @@ export function buildRobot() {
     glow.forEach((g, i) => (P.fx === 'add' ? g.copy(hueCol[i]).multiplyScalar(0.55) : g.copy(fillCol[i])));
     paint();
   }
-  // p: the stage's params (robIn, arm, torso, legs, head, open, chipUp, glow). Returns the chip's lift and
+  // p: the stage's params (robIn, arm, torso, legs, head, chipUp, glow). Returns the chip's lift and
   // whether the head has just closed on it (the stage flashes the die then).
   function update(p, now, reduced) {
     const lift = LIFT * p.chipUp * (1 - ease(clamp(p.head / 0.45)));
@@ -93,13 +93,12 @@ export function buildRobot() {
     lastGlow = on;
     group.visible = p.robIn > 0.001 && parts.length > 0;
     if (!group.visible) return { lift, boot };
-    const headT = clamp((p.head - 0.42) / 0.45), open = ease(clamp(p.open));
+    const headT = clamp((p.head - 0.42) / 0.45);
     for (const part of parts) {
       const { mesh } = part;
       const t = part.grp === 'head' ? headT : p[part.grp];
       const sp = Math.max(1, span[part.grp] * 0.5);
-      let f = ease(clamp(t * (1 + sp) - part.k * sp));
-      if (part.grp === 'head') f *= 1 - open;
+      const f = ease(clamp(t * (1 + sp) - part.k * sp));
       if (f >= 1 && part.f < 1 && part.f >= 0 && !reduced) part.flash = now;
       part.f = f;
       const pop = ease(clamp(p.robIn * 2.2 - part.kin * 1.2));

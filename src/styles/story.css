@@ -30,22 +30,69 @@
 .panel[data-side="left"] { left: calc(var(--margin) + 2vw); }
 .panel[data-side="right"] { right: calc(var(--margin) + 2vw); }
 .ptitle { font-family: var(--display-face); font-weight: var(--display-weight); font-size: var(--step-head); line-height: 1.02; letter-spacing: var(--display-tracking); text-wrap: balance; margin-bottom: 0.4em; }
-.ptext { font-size: var(--step-lead); line-height: 1.42; max-width: 30ch; }
+.ptext { font-size: var(--step-lead); line-height: 1.42; max-width: 30ch; text-wrap: pretty; }
 /* Off-stage panels are transparent, not hidden, so screen readers still read the whole story in order. */
 .js .panel { opacity: 0; pointer-events: none; }
 .js .panel.live { opacity: 1; pointer-events: auto; }
 
-/* The name in its tokens, with each token's ID under it. */
-/* Raised so its call to action sits about three quarters of the way down the screen. */
-.hello-panel { left: var(--margin); right: var(--margin); width: auto; top: auto; bottom: 20svh; translate: none; }
-.tokname { --nfs: min(14rem, calc((100vw - 2 * var(--margin)) / var(--name-em))); display: flex; flex-wrap: nowrap; font-family: var(--display-face); font-weight: var(--display-weight); font-size: var(--nfs); line-height: 0.92; letter-spacing: var(--display-tracking); }
-.ntok { display: inline-grid; grid-template-rows: auto auto; justify-items: start; }
-.nbg, .nt { grid-area: 1 / 1; }
-.nbg { justify-self: stretch; align-self: stretch; transform-origin: 0 50%; }
-.nt { position: relative; display: block; padding: 0.06em 0.03em 0.02em; white-space: pre; }
-.nid { grid-area: 2 / 1; font-family: var(--mono-face); font-size: var(--step-small); font-weight: 500; letter-spacing: 0; line-height: 1.6; color: var(--ink); font-variant-numeric: tabular-nums; padding-left: 0.25em; }
-.hello-lead { margin-top: 36px; max-width: 40ch; font-size: var(--step-lead); line-height: 1.4; }
-.hello-actions { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+/* The opening: the words over a lower corner, the transistor beside them; on a phone it is above them. */
+.open-panel { left: calc(var(--margin) + 2vw); right: auto; width: min(52vw, 46rem); top: 52%; }
+.open-name { font-size: var(--step-lead); font-weight: 500; }
+.open-title { margin-top: 12px; font-family: var(--display-face); font-weight: var(--display-weight); font-size: clamp(2.75rem, 1.2rem + 4.6vw, 5.75rem); line-height: 0.98; letter-spacing: var(--display-tracking); text-wrap: balance; }
+.open-text { margin-top: 24px; max-width: 30ch; font-size: clamp(1.3125rem, 1.1rem + 0.8vw, 1.75rem); line-height: 1.35; text-wrap: pretty; }
+.open-call { margin-top: 32px; }
+
+/* Parts that come on one after another (data-step, switched by story.js). */
+.js [data-step] { opacity: 0; translate: 0 20px; transition: opacity 420ms var(--ease-out), translate 520ms var(--ease-out); }
+.js [data-step]:not(.on) { pointer-events: none; }
+.js [data-step].on { opacity: 1; translate: 0 0; }
+
+/* The offer: three situations side by side, then the call, then the proof. */
+.offer-panel { left: calc(var(--margin) + 2vw); right: calc(var(--margin) + 2vw); width: auto; top: 54%; }
+.offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 64px); margin-top: clamp(20px, 3svh, 40px); }
+.offers strong { display: block; font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); font-weight: 600; line-height: 1.18; letter-spacing: -0.015em; text-wrap: balance; }
+.offers span { display: block; margin-top: 12px; max-width: 34ch; }
+.offer-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; margin-top: clamp(28px, 5svh, 56px); }
+.offer-call { display: flex; align-items: center; gap: 16px; font-size: var(--step-lead); font-weight: 500; }
+.offer-call .btn { font-size: var(--step-body); }
+.offer-no { max-width: 44ch; }
+.proof { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px 36px; margin-top: clamp(28px, 5svh, 56px); }
+.places, .badges { display: flex; align-items: center; }
+.places { gap: clamp(24px, 3vw, 44px); }
+/* Each mark in the palette's ink: the file is only a mask. */
+.places li { height: 34px; aspect-ratio: var(--ratio); background: var(--ink); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.badges { gap: 16px; }
+.badges a { display: block; }
+.badges img { width: 56px; height: 56px; object-fit: contain; }
+
+/* The chip calculator. */
+.chip-panel { width: min(40vw, 30rem); }
+.pick { margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
+.pick legend { padding: 0; margin-bottom: 6px; font-weight: 500; }
+.pick div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 14px; border: 1px solid var(--glass-edge); background: var(--glass); }
+.pick label { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pick span { display: grid; place-items: center; min-height: 44px; border-radius: 10px; color: var(--muted); font-variant-numeric: tabular-nums; transition: color 200ms, background-color 200ms; }
+.pick input:checked + span { background: var(--ink); color: var(--bg); font-weight: 500; }
+.pick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.chip-answer { margin-top: 24px; font-variant-numeric: tabular-nums; }
+.chip-answer strong { display: block; font-size: var(--step-head); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: var(--display-tracking); }
+.chip-answer span { font-size: var(--step-lead); }
+.chip-answer .chip-range { display: block; font-size: var(--step-small); color: var(--muted); }
+.chip-file { margin-top: 20px; }
+.chip-note { margin-top: 12px; font-size: 0.875rem; color: var(--muted); }
+html:not(.js) .pick { display: none; }
+
+/* The steps of the work, one per stage of the robot: the ones before the current one step back. */
+.steps-panel { width: min(38vw, 29rem); }
+.steps { display: grid; gap: 18px; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps strong { display: block; font-size: var(--step-lead); font-weight: 600; line-height: 1.25; }
+.steps strong::before { content: counter(step) ". "; }
+.js .steps li.on:not(.now) { opacity: 0.62; }
+.js .steps-panel:has(.steps-end.on) .steps li.on { opacity: 1; }
+.steps-end { margin-top: 28px; }
+.steps-end p { margin-bottom: 18px; font-size: var(--step-lead); line-height: 1.35; max-width: 26ch; }
 
 /* On the opening screen, a small "Scroll" that breathes until the visitor scrolls, then fades for good. */
 .scroll-hint { position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; font-size: var(--step-small); letter-spacing: 0.02em; color: var(--muted); pointer-events: none; transition: opacity 400ms ease-out; }
@@ -61,27 +108,76 @@ html:not(.js) .stage { position: relative; height: auto; overflow: visible; }
 html:not(.js) .track, html:not(.js) .gl, html:not(.js) .tags, html:not(.js) .leaders, html:not(.js) .scalebar { display: none; }
 html:not(.js) .panels { position: static; display: grid; grid-template-columns: minmax(0, 1fr); gap: 96px; padding: 140px var(--margin) 96px; }
 html:not(.js) .panel { position: static; translate: none; width: auto; max-width: 44rem; }
-html:not(.js) .hello-panel { padding: 0; } /* the name is sized to the screen less its margins, which .panels already gives */
 
 @media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
   .panel { left: 8px !important; right: 8px !important; width: auto; top: auto; bottom: 8px; translate: none; padding: 20px; border-radius: var(--radius-panel); background: var(--card); }
   .ptitle { font-size: 2rem; }
   .ptext { font-size: var(--step-body); max-width: none; }
-  .hello-panel { --name-em: 6.2; }
-  .nid { font-size: 0.8125rem; padding-left: 0.15em; }
-  /* A token that starts with a space gets its ID under its first letter, so neighbouring IDs never touch. */
-  .ntok.lead .nid { padding-left: calc(var(--nfs) * 0.28); }
-  .hello-panel { background: none; padding: 0 var(--margin); left: 0 !important; right: 0 !important; bottom: 20svh; }
-  .hello-actions { justify-content: center; }
+  .open-panel { left: var(--margin) !important; right: var(--margin) !important; padding: 0; background: none; bottom: max(72px, 11svh); }
+  .open-title { font-size: clamp(2.5rem, 12.4vw, 4.5rem); }
+  .open-text { margin-top: 16px; }
+  .open-call { margin-top: 24px; }
+  .offer-panel { left: var(--margin) !important; right: var(--margin) !important; top: calc(var(--bar-top) + var(--bar-h) + 12px); bottom: 12px; padding: 0; background: none; display: flex; flex-direction: column; justify-content: center; }
+  .offer-panel .ptitle { margin-bottom: 0; }
+  .offers { grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.2svh, 22px); margin-top: clamp(12px, 2svh, 20px); }
+  .offers strong { font-size: 1.1875rem; }
+  .offers span { margin-top: 4px; max-width: none; line-height: 1.4; font-size: 1rem; }
+  .offer-act { flex-direction: column; align-items: stretch; gap: 14px; margin-top: clamp(16px, 2.8svh, 28px); }
+  .offer-call { justify-content: space-between; font-size: 1.1875rem; }
+  .offer-no { font-size: 1rem; line-height: 1.4; }
+  .proof { grid-template-columns: 1fr auto; gap: 10px 16px; margin-top: clamp(14px, 2.6svh, 28px); }
+  .proof-label { grid-column: 1 / -1; font-size: 0.9375rem; }
+  .places { gap: 18px; }
+  .places li { height: 24px; }
+  .badges { gap: 8px; }
+  .badges img { width: 40px; height: 40px; }
+  .chip-panel .ptitle, .steps-panel .ptitle { font-size: 1.625rem; }
+  .pick { margin-bottom: 10px; font-size: 1rem; }
+  .chip-answer { margin-top: 14px; }
+  .chip-answer strong { font-size: 2rem; }
+  .chip-file { margin-top: 12px; }
+  .chip-note { margin-top: 8px; font-size: 0.8125rem; }
+  .steps { gap: 10px; }
+  .steps strong { font-size: 1.0625rem; }
+  .steps span { font-size: 1rem; line-height: 1.4; }
+  .steps-end { margin-top: 14px; }
+  .steps-end p { max-width: none; margin-bottom: 12px; font-size: 1.0625rem; }
   .scalebar { right: auto; left: 16px; top: calc(var(--bar-top) + var(--bar-h) + 12px); bottom: auto; }
   .counts { gap: 20px; }
+}
+/* Phones: one step at a time, all in the same place, so the robot keeps the screen. */
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference), (max-width: 1000px) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
+  .js .steps-panel { display: grid; }
+  .js .steps { grid-area: 2 / 1; gap: 0; align-content: start; }
+  .js .steps li { grid-area: 1 / 1; }
+  .js .steps-end { grid-area: 2 / 1; margin-top: 0; }
+  .js .steps-panel .steps li:not(.now) { opacity: 0; transition-duration: 160ms; }
+  .js .steps-panel:has(.steps-end.on) .steps li.on { opacity: 0; }
 }
 /* Phones in landscape: every card fits between the bar and the bottom edge. */
 @media (max-width: 1000px) and (max-height: 500px) {
   .js .panel { max-height: calc(100svh - var(--bar-top) - var(--bar-h) - 16px); }
-  .hello-panel { --name-em: 9.3; bottom: 12px; }
-  .hello-lead { margin-top: 16px; }
-  .hello-actions { margin-top: 16px; }
+  .js .panel { overflow-y: auto; }
+  .open-panel { right: 40% !important; bottom: 12px; }
+  .open-title { font-size: 2.25rem; }
+  .offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .offer-panel { justify-content: start; }
+  .offer-act { flex-direction: row; align-items: center; }
+  .chip-panel { left: 40% !important; padding: 12px 16px; }
+  .steps-panel { right: 48% !important; }
+  .chip-panel .ptitle { font-size: 1.375rem; margin-bottom: 8px; }
+  .pick { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; margin-bottom: 6px; }
+  .pick legend { float: left; margin: 0; } /* floated, a legend is laid out like any other child */
+  .chip-answer { margin-top: 8px; }
+  .chip-answer strong { font-size: 1.5rem; }
+  .chip-file { margin-top: 8px; }
+  .chip-note { margin-top: 4px; }
+}
+/* Short laptops: the two tall panels give up some of their heading. */
+@media (min-width: 1001px) and (max-height: 720px) {
+  .chip-panel .ptitle, .steps-panel .ptitle { font-size: 2rem; }
+  .pick { margin-bottom: 10px; }
+  .chip-answer { margin-top: 16px; }
 }
 
 /* The story's ground is its palette too, so a stage drawn at less than full opacity stays that colour. */
@@ -90,19 +186,3 @@ html:not(.js) .hello-panel { padding: 0; } /* the name is sized to the screen le
 /* The scale bar belongs to the zoom. */
 .js .scalebar { opacity: 0; }
 .js .scalebar.on { opacity: 1; }
-
-/* "Now it can talk": one large line, read right to left as it scrolls past. Words light up as they
-   cross the reading point; the first sentence's words take the token colours in turn. */
-.marquee-panel { left: 0; right: 0; width: auto; top: auto; bottom: 12svh; translate: none; overflow: visible; }
-.marquee { display: inline-block; white-space: nowrap; font-family: var(--display-face); font-weight: var(--display-weight); font-size: clamp(3.25rem, 1.2rem + 6vw, 8.5rem); line-height: 1.04; letter-spacing: -0.04em; padding-bottom: 0.08em; will-change: transform; }
-.js .marquee .word { color: var(--unread); transition: color 220ms; }
-.js .marquee .word.read { color: var(--ink); }
-.js .marquee .mq-lead .word.read { color: var(--c0); }
-.js .marquee .mq-lead .word:nth-of-type(5n+2).read { color: var(--c1); }
-.js .marquee .mq-lead .word:nth-of-type(5n+3).read { color: var(--c2); }
-.js .marquee .mq-lead .word:nth-of-type(5n+4).read { color: var(--c3); }
-.js .marquee .mq-lead .word:nth-of-type(5n+5).read { color: var(--c4); }
-html:not(.js) .marquee, .marquee-panel .marquee:not(:has(.word)) { white-space: normal; font-size: var(--step-head); padding: 0 var(--margin); }
-@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
-  .marquee-panel { left: 0 !important; right: 0 !important; bottom: 10svh; padding: 0; background: none; }
-}

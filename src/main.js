@@ -2,7 +2,6 @@ import '@fontsource-variable/albert-sans';
 import '@fontsource-variable/jetbrains-mono';
 import './styles/base.css';
 import './styles/story.css';
-import './styles/graphs.css';
 import './styles/sections.css';
 import './styles/footer.css';
 import { initTheme } from './theme.js';
@@ -13,6 +12,7 @@ import { initOrbs } from './sections/orb.js';
 import { initField } from './footer/field.js';
 import { bindTokenSwitches } from './tokens.js';
 import { initBrush } from './brush.js';
+import { initCalc } from './calc.js';
 import { initPalettes, followBlocks } from './palettes.js';
 
 const root = document.documentElement;
@@ -46,6 +46,7 @@ async function boot() {
     document.querySelector('.scalebar')?.remove();
     stage = null;
   }
+  initCalc((n, size) => stage?.setChips(n, size));
   story = initStory(stage, { reduced });
   edges = followBlocks();
   keepPlace();

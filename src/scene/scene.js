@@ -48,38 +48,30 @@ const hold = (name, k, orbit = 0.12) => ({ [`${name}A`]: k, [`${name}B`]: { ...k
 const BASE = { tOn: 1, eOn: 0, arr: 1, wires: 1, nand: 0, toC: 1, toD: 1, pkg: 1, sub: 1, expl: 0, board: 1, power: 1, dim: 0 };
 const ROB = { ...BASE, board: 0, sub: 0 };
 const KEYS = {
-  hero: { in: 'T', t: [0, 0.75, 0], dir: [6.4, 4.4, 8.2], d: 14.5, f: [0.5, 0.5], pf: [0.5, 0.46], pz: 2.5, fov: 3.05e-7, p: { tOn: 0, eOn: 1, pace: 0 } },
+  // The opening: the transistor beside the words (above them on a phone).
+  open: { in: 'T', t: [0, 0.75, 0], dir: [6.4, 4.4, 8.2], d: 20, f: [0.755, 0.5], pf: [0.5, 0.29], pz: 2.4, lf: [0.78, 0.5], lz: 1, fov: 3.05e-7, p: { tOn: 0, eOn: 1, pace: 0 } },
+  // The offer fills the screen, so the transistor is only a trace behind it.
+  offer: { in: 'T', t: [0, 0.75, 0], dir: [7.2, 4.0, 7.4], d: 13, f: [0.5, 0.5], pf: [0.5, 0.5], pz: 2, fov: 2.9e-7, p: { tOn: 0, eOn: 0, dim: 1.17 } },
   ...hold('logic', { in: 'L', t: [3, 0, 2], dir: [0.36, 0.64, 0.68], d: 250, f: [0.32, 0.5], fov: 5.3e-6, p: { tOn: 1, arr: 1, wires: 1, nand: 1 } }),
   ...hold('core', { in: 'C', t: [0, 0, 0], dir: [0.42, 0.62, 0.66], d: 90, f: [0.5, 0.5], pf: [0.5, 0.5], fov: 5.6e-3, p: { tOn: 1, arr: 1, wires: 1, toC: 1 } }),
   ...hold('die', { in: 'D', t: [0, 1.4, 0], dir: [0.4, 0.7, 0.6], d: 92, f: [0.5, 0.5], pf: [0.5, 0.5], pz: 1.55, p: { ...BASE, pkg: 0, board: 0, power: 0 } }),
   packageA: { in: 'D', t: [0, 6, 0], dir: [0.5, 0.5, 0.71], d: 195, f: [0.5, 0.52], pf: [0.5, 0.5], pz: 2.15, p: { ...BASE, expl: 1, board: 0, power: 0 } },
   packageB: { in: 'D', t: [0, 1, 0], dir: [0.6, 0.44, 0.67], d: 190, f: [0.5, 0.52], pf: [0.5, 0.5], pz: 2.15, p: { ...BASE, expl: 0, board: 0, power: 0 } },
   ...hold('board', { in: 'D', t: [16, -2, 0], dir: [0.42, 0.6, 0.68], d: 330, f: [0.68, 0.5], pf: [0.5, 0.36], pz: 2.1, p: { ...BASE, power: 0 } }),
-  // The GPU comes round to look down on its die, and powers on.
-  bootA: { in: 'D', t: [0, 1.4, 0], dir: [0.12, 0.9, 0.42], d: 132, f: [0.5, 0.4], pf: [0.5, 0.4], pz: 2.5, p: { ...BASE, board: 0, sub: 0 },
-    win: { power: [0.8, 0.98, 'inOut'], cam: [0.3, 1, 'inOut'] } },
-  bootB: { in: 'D', t: [0, 1.4, 0], dir: rotY([0.12, 0.9, 0.42], 0.14), d: 132, f: [0.5, 0.4], pf: [0.5, 0.4], pz: 2.5, p: { ...BASE, board: 0, sub: 0 } },
+  // The finished chip, off its board, for the calculator: `calc` brings in its size and its copies.
+  ...hold('chip', { in: 'D', t: [0, 1.0, 0], dir: [0.5, 0.62, 0.6], d: 146, f: [0.28, 0.52], pf: [0.5, 0.25], pz: 2.4, lf: [0.2, 0.56], lz: 1.35, p: { ...ROB, power: 0, calc: 1 }, win: { calc: [0.5, 1] } }),
   // The robot (robot.js), in millimetres around the chip, facing +z. Its parts come on around the GPU as the
   // camera pulls back and the chip rises out of the way; the arms assemble, the camera pulls out to the torso,
   // then the legs; the chip comes down into the open head, which closes on it; the body lights up.
-  ...hold('arm', { in: 'D', t: [330, -440, 70], dir: [0.9, 0.14, 0.42], d: 1250, f: [0.5, 0.52], pf: [0.5, 0.51], pz: 2.2, p: { ...ROB, robIn: 1, chipUp: 1, arm: 0 }, pB: { arm: 1 },
-    win: { robIn: [0.45, 1, 'out'], chipUp: [0, 0.7] } }, 0.1),
-  ...hold('torso', { in: 'D', t: [0, -380, 0], dir: [0.56, 0.2, 0.8], d: 1500, f: [0.5, 0.5], pf: [0.5, 0.47], pz: 1.8, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 0 }, pB: { torso: 1 } }),
-  ...hold('legs', { in: 'D', t: [0, -650, 0], dir: [0.42, 0.14, 0.9], d: 2800, f: [0.5, 0.5], pf: [0.5, 0.52], pz: 1.32, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 1, legs: 0 }, pB: { legs: 1 } }),
-  ...hold('brain', { in: 'D', t: [0, 85, -40], dir: [0.4, 0.42, 0.82], d: 700, f: [0.5, 0.5], pz: 2.1, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 1, legs: 1, head: 0 }, pB: { head: 1 } }, 0.1),
+  ...hold('arm', { in: 'D', t: [330, -440, 70], dir: [0.9, 0.14, 0.42], d: 1250, f: [0.7, 0.52], pf: [0.5, 0.42], pz: 2.4, lf: [0.76, 0.56], lz: 1, p: { ...ROB, robIn: 1, chipUp: 1, arm: 0 }, pB: { arm: 1 },
+    win: { robIn: [0.45, 1, 'out'], chipUp: [0, 0.7], calc: [0, 0.35] } }, 0.1),
+  ...hold('torso', { in: 'D', t: [0, -380, 0], dir: [0.56, 0.2, 0.8], d: 1500, f: [0.7, 0.5], pf: [0.5, 0.42], pz: 2, lf: [0.76, 0.56], lz: 1, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 0 }, pB: { torso: 1 } }),
+  ...hold('legs', { in: 'D', t: [0, -650, 0], dir: [0.42, 0.14, 0.9], d: 2800, f: [0.7, 0.5], pf: [0.5, 0.43], pz: 1.5, lf: [0.76, 0.56], lz: 1, tall: 1.35, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 1, legs: 0 }, pB: { legs: 1 } }),
+  ...hold('brain', { in: 'D', t: [0, 85, -40], dir: [0.4, 0.42, 0.82], d: 700, f: [0.7, 0.5], pf: [0.5, 0.42], pz: 2.1, lf: [0.76, 0.56], lz: 1, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 1, legs: 1, head: 0 }, pB: { head: 1 } }, 0.1),
   // The light-up fires most of the way out, with the whole body coming into view.
-  ...hold('body', { in: 'D', t: [0, -575, 0], dir: [0.3, 0.1, 0.95], d: 2650, f: [0.68, 0.55], pf: [0.5, 0.375], pz: 1.9, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 1, legs: 1, head: 1, glow: 1 }, win: { glow: [0.75, 0.8] } }, 0.16),
-  // Into the chip in the robot's head, for the memory chart: the head opens first, the camera comes round to
-  // look down into it (via), and the robot leaves only at the very end of the move, once the chip fills the
-  // view. B drifts on from A without the curve.
-  memoryA: { in: 'D', t: [0, 1.0, 0], dir: [0.5, 0.62, 0.6], d: 146, f: [0.26, 0.52], pf: [0.5, 0.23], pz: 2.4, via: [0.1, 0.95, 0.3], late: 0.72,
-    p: { ...ROB, arm: 1, torso: 1, legs: 1, head: 1, open: 1 }, win: { open: [0, 0.12] } },
-  memoryB: { in: 'D', t: [0, 1.0, 0], dir: rotY([0.5, 0.62, 0.6], 0.12), d: 146, f: [0.26, 0.52], pf: [0.5, 0.23], pz: 2.4, p: { ...ROB, arm: 1, torso: 1, legs: 1, head: 1, open: 1 } },
-  // Right after the hero: the transistor beside the name, in the third of the screen it leaves free, never over
-  // it or under the bar.
-  hello: { in: 'T', t: [0, 0.75, 0], dir: [7.2, 4.0, 7.4], d: 24, f: [0.82, 0.19], pf: [0.5, 0.2], pz: 2.4, lf: [0.84, 0.19], lz: 1, fov: 3.6e-7, p: { tOn: 0, eOn: 1, pace: 0, arr: 0, wires: 0, toC: 0, toD: 0, pkg: 0, board: 0, power: 0, dim: 0.28 } },
+  ...hold('body', { in: 'D', t: [0, -575, 0], dir: [0.3, 0.1, 0.95], d: 2650, f: [0.7, 0.54], pf: [0.5, 0.42], pz: 1.45, lf: [0.76, 0.56], lz: 1, tall: 1.35, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 1, legs: 1, head: 1, glow: 1 }, win: { glow: [0.75, 0.8] } }, 0.16),
 };
-const PARAMS = ['tOn', 'eOn', 'pace', 'arr', 'wires', 'nand', 'toC', 'toD', 'pkg', 'sub', 'expl', 'board', 'power', 'dim', 'robIn', 'arm', 'torso', 'legs', 'head', 'open', 'chipUp', 'glow'];
+const PARAMS = ['tOn', 'eOn', 'pace', 'arr', 'wires', 'nand', 'toC', 'toD', 'pkg', 'sub', 'expl', 'board', 'power', 'dim', 'robIn', 'arm', 'torso', 'legs', 'head', 'chipUp', 'glow', 'calc'];
 const EASE = { lin: (t) => t, in: (t) => t * t * t, out: (t) => 1 - Math.pow(1 - t, 3), inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) };
 
 const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
@@ -155,7 +147,7 @@ void main(){
   // The palettes (src/palettes.js): the drawing in one template's two colours. Brightness sets each pixel's place between
   // its dark colour (duoBg) and its light one (duoInk), in sRGB as the page mixes: on the dark theme the ground
   // is the dark one and lines go to ink; on paper the ink is the dark one and the paper goes to the ground.
-  // Dimmed (the hello's transistor): the drawing fades towards the ground, before the palettes take it.
+  // Dimmed (the offer's transistor): the drawing fades towards the ground, before the palettes take it.
   col = mix(col, ground, dim);
   // Between two beats the next palette (duoBg2, duoInk2) wipes up the screen as duoWipe goes from 0 to 1: its edge
   // runs along the brush's character cells, each cell crossing at its own random place within five rows, so the
@@ -200,15 +192,13 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
   // The package lifts as one (the chip on its way into the robot's head); keys are baked with it at rest.
   const pkg = new THREE.Group();
   D.group.add(pkg);
-  for (const o of [D.dieG, D.interposer, D.hbm, D.hbmSolid, D.memCells, D.hbmGlow]) pkg.add(o);
+  for (const o of [D.dieG, D.interposer, D.hbm, D.hbmSolid]) pkg.add(o);
   const R = buildRobot();
   D.group.add(R.group);
 
-  // Electrons in the transistor; data leaving the memory stacks during inference.
+  // Electrons in the transistor.
   const electrons = new Streaks(48, { trail: 18, size: 0.07, spacing: 0.016 });
   T.group.add(electrons.mesh);
-  const packets = new Streaks(96, { trail: 14, size: 0.32, spacing: 0.022 });
-  pkg.add(packets.mesh);
   // Off-screen targets for the edge pass.
   // sRGB storage: in 8-bit linear, near-black fills round unevenly per channel and turn olive.
   const colorRT = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
@@ -268,10 +258,7 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     // low enough that a hue never sums to white.
     const pulse = () => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, toneMapped: false, blending: P.fx === 'add' ? THREE.AdditiveBlending : THREE.MultiplyBlending, premultipliedAlpha: P.fx !== 'add' });
     D.overlay.material = pulse();
-    D.hbmGlow.material = pulse();
-    D.memCells.material = pulse();
     electrons.setTheme(P.hues, P.fx);
-    packets.setTheme(P.hues, P.fx);
     R.setTheme(P, hueCol, fillCol);
     const dt = dieTexture({ ...P.die, tc: P.fills });
     const side = new THREE.MeshBasicMaterial({ color: P.tones[2], toneMapped: false });
@@ -281,7 +268,7 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     const pt = tracesTexture(P.tones[0], P.traces, 0.22);
     D.pcb.material = [side, side, new THREE.MeshBasicMaterial({ map: pt, toneMapped: false }), side, side, side];
     textures.push(dt, it, pt);
-    lastNand = -1; lastMem = '';
+    lastNand = -1; for (const c of crowd.splice(0)) D.group.remove(c);
   }
 
   // Instance tint for a flat material: the colour the instance should show, divided by the material's.
@@ -306,26 +293,6 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     }
     // Our transistor's gate is c0 while on; its fins and contacts join it, so all four cells read alike.
     for (const m of [T.parts.fins, T.parts.contacts]) { m.items.forEach((_, i) => tint(m, i, fillCol[0], n)); m.instanceColor.needsUpdate = true; }
-  }
-  // The memory gauge: 40 DRAM dies of 2 GiB each, as cells on the five live lids, filling die by die
-  // across the stacks (memory is interleaved over all of them). Weights burn solid; KV cache glows dimmer.
-  // Each stack keeps its own hue (c0..c4), the same as its lid's glow.
-  let lastMem = '';
-  function setMemory(fill, weights) {
-    const key = `${fill.toFixed(3)}|${weights.toFixed(3)}|${P.fx}`;
-    if (key === lastMem) return;
-    lastMem = key;
-    const n = D.live.length;
-    D.memCells.cells.forEach((c, i) => {
-      // The charts give shares of the 85.03 GB CUDA sees; each die holds 2 GiB (2.147 GB).
-      const k = c.die * n + c.stack, dies = (fill * 85.03) / 2.147, part = Math.min(1, Math.max(0, dies - k));
-      const v = part * (k < (weights * 85.03) / 2.147 ? 1 : 0.45);
-      if (P.fx === 'add') col.copy(hueCol[c.stack % 5]).multiplyScalar(v * 0.42);
-      else col.copy(white).lerp(fillCol[c.stack % 5], Math.min(1, v * 1.4));
-      D.memCells.setColorAt(i, col);
-    });
-    D.memCells.instanceColor.needsUpdate = true;
-    D.memCells.visible = fill > 0.001;
   }
 
   // --- layout ---
@@ -358,14 +325,15 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     const k = KEYS[id];
     const s = worldScale(k.in);
     const t = spaces[k.in].localToWorld(new THREE.Vector3(...k.t));
+    // tall: how much room the subject needs above a phone's card, in screen widths.
     // lf, lz: where and how far out a phone on its side frames the key, when its card leaves a side free.
     // fs: where the target sits on a short desktop screen (under 820 px), when it has to make room.
-    return { id, t, dir: new THREE.Vector3(...k.dir).normalize(), d: k.d * s, f: k.f, fs: k.fs, pf: k.pf ?? [0.5, 0.42], pz: k.pz ?? 1.8, lf: k.lf, lz: k.lz };
+    return { id, t, dir: new THREE.Vector3(...k.dir).normalize(), d: k.d * s, f: k.f, fs: k.fs, pf: k.pf ?? [0.5, 0.42], pz: k.pz ?? 1.8, lf: k.lf, lz: k.lz, tall: k.tall ?? 0.5 };
   }
-  let order = ['hero', 'hello'];
+  let order = ['open', 'offer'];
   let worldKeys = [];
-  function bakeKeys() { const y = pkg.position.y; pkg.position.y = 0; D.group.updateMatrixWorld(true); worldKeys = order.map(keyWorld); pkg.position.y = y; }
-  const S = { k: 0, mx: 0, my: 0, yaw: 0, hover: 0, prefill: 0, util: 0, hbm: 0, flow: 0, packet: 1, memFill: 0, memWeights: 0 };
+  function bakeKeys() { const at = pkg.position.clone(), k = pkg.scale.x; pkg.position.set(0, 0, 0); pkg.scale.setScalar(1); D.group.updateMatrixWorld(true); worldKeys = order.map(keyWorld); pkg.position.copy(at); pkg.scale.setScalar(k); }
+  const S = { k: 0, mx: 0, my: 0, yaw: 0, hover: 0 };
   const params = Object.fromEntries(PARAMS.map((p) => [p, 0]));
   let fovMeters = 1e-7, camDist = 1, frame = [0.5, 0.5];
   const sm = (t) => t * t * (3 - 2 * t);
@@ -381,10 +349,13 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     // A key can time parts of the move into it: win.name = [from, to, ease] within the segment.
     const win = (name, dflt) => { const w = kB.win?.[name]; return w ? EASE[w[2] ?? 'inOut'](Math.min(1, Math.max(0, (f0 - w[0]) / (w[1] - w[0])))) : dflt; };
     const f = win('cam', f0);
+    for (const p of PARAMS) params[p] = (kA.p[p] ?? 0) + ((kB.p[p] ?? 0) - (kA.p[p] ?? 0)) * win(p, sm(f0));
     // Phone zooms were set for a 390 x 844 screen; wider portrait screens (tablets) need less pull-back,
     // and a phone on its side, with a third of the height to give the subject, needs a little more.
     const shape = phone ? (land ? 1.15 : Math.min(1, Math.max(0.5, 0.46 / (W / H)))) : 1;
-    const zOf = (k) => (phone ? Math.max(1, land && k.lz ? k.lz : k.pz * shape) : 1);
+    const topOf = (k) => bands[k.id.replace(/[AB]$/, '')]; // where the card starts; 0 or none when it fills the screen or there is none
+    const tight = (k) => (!land && topOf(k) > barBottom ? Math.max(1, k.tall * W / (topOf(k) - barBottom)) : 1);
+    const zOf = (k) => (phone ? Math.max(1, land && k.lz ? k.lz : k.pz * shape * tight(k)) : 1);
     const zA = zOf(a), zB = zOf(b);
     const la = Math.log(a.d * zA), lb = Math.log(b.d * zB);
     camDist = Math.exp(la + (lb - la) * f);
@@ -392,10 +363,8 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     const dA = a.d * zA, dB = b.d * zB;
     const g = Math.abs(dB - dA) > 1e-12 ? (camDist - dA) / (dB - dA) : f;
     tmpA.copy(a.t).lerp(b.t, Math.min(1, Math.max(0, g)));
-    // `via`: a direction the move passes through on its way (a quadratic curve), so a dive can look down.
-    const t = sm(f);
-    if (kB.via) tmpD.copy(a.dir).multiplyScalar((1 - t) * (1 - t)).addScaledVector(_via.set(...kB.via).normalize(), 2 * (1 - t) * t).addScaledVector(b.dir, t * t).normalize();
-    else tmpD.copy(a.dir).lerp(b.dir, t).normalize();
+    camDist *= 1 + (wide - 1) * params.calc; // more chips, further back; bigger ones just look bigger
+    tmpD.copy(a.dir).lerp(b.dir, sm(f)).normalize();
     // A slow drift and the pointer give the stage some life.
     const drift = reducedMotion ? 0 : Math.sin(time * 0.00011) * 0.06;
     tmpD.applyAxisAngle(THREE.Object3D.DEFAULT_UP, drift + S.mx * 0.1 + S.yaw);
@@ -405,12 +374,10 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     camera.up.set(0, 1, 0);
     camera.lookAt(tmpA);
     // On a phone on its side the subject sits in the middle of the space between the bar and its card.
-    const fy = (k) => { const top = land ? bands[k.id.replace(/[AB]$/, '')] : null; return top != null ? (barBottom + top) / 2 / H : k.pf[1]; };
+    const fy = (k) => (k.id !== 'offer' && topOf(k) > barBottom ? (barBottom + topOf(k)) / 2 / H : k.pf[1]);
     const fOf = (k) => (!phone ? (k.fs && H < 820 ? k.fs : k.f) : land && k.lf ? k.lf : [k.pf[0], fy(k)]);
     const fa = fOf(a), fb = fOf(b);
     frame = [fa[0] + (fb[0] - fa[0]) * sm(f), fa[1] + (fb[1] - fa[1]) * sm(f)];
-    const late = kB.late ? sm(Math.min(1, Math.max(0, (f0 - kB.late) / (1 - kB.late)))) : sm(f0);
-    for (const p of PARAMS) params[p] = (kA.p[p] ?? 0) + ((kB.p[p] ?? 0) - (kA.p[p] ?? 0)) * win(p, late);
     // Field of view in metres for the scale bar: interpolate the keys' widths in log space.
     const wA = viewMeters(a, zA), wB = viewMeters(b, zB);
     fovMeters = Math.exp(Math.log(wA) + (Math.log(wB) - Math.log(wA)) * f);
@@ -435,11 +402,8 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
 
   // --- per-frame model state ---
   const smE = new Float32Array(D.overlay.count);
-  const smRank = Float32Array.from({ length: D.overlay.count }, (_, i) => ((i * 0.618034) % 1));
-  const hbmE = new Float32Array(D.live.length);
   const col = new THREE.Color(), white = new THREE.Color(1, 1, 1);
-  let lastPrefill = 0, pulseOn = 0, pulseUntil = 0, nextPulse = 0, flowAcc = 0;
-  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+  let pulseOn = 0, pulseUntil = 0, nextPulse = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
   function electron(now, dur = rnd(140, 320)) {
     // All in one fin's plane: straight down the source contact into the fin, along it under the gate,
@@ -448,15 +412,37 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     const pts = [new THREE.Vector3(-2.05, 2.45, fz), new THREE.Vector3(-2.05, y, fz), new THREE.Vector3(2.05, y, fz), new THREE.Vector3(2.05, 2.45, fz)];
     electrons.spawn(pts, now, dur);
   }
-  function packet(now, s, gain = 1) {
-    const [x, z] = D.stacks[D.live[s]];
-    const sx = Math.sign(x), j = rnd(-3.6, 3.6), y = D.INT_H + 0.95;
-    packets.size = 0.32 * S.packet;
-    packets.spawn([v1.set(x + sx * 2.5, y, z + j), v2.set(sx * (D.DIE_MM / 2 - 4.5), y, z * 0.55 + j * 0.6)], now, rnd(340, 460), gain);
+  // The calculator's chips: the package itself is the first, the rest are still copies of it on a grid. Their
+  // sizes and places ease to what the visitor picked; `k` is how far into that beat the story is.
+  const PITCH = [62, 46]; // mm between chips at full size
+  const crowd = [], spots = Array.from({ length: 8 }, () => ({ x: 0, z: 0, s: 0 }));
+  let want = { n: 1, s: 1 }, wide = 1;
+  const grid = (n) => (n <= 3 ? [n, 1] : [Math.ceil(n / 2), 2]);
+  function placeChips(k, dt) {
+    const [cols, rows] = grid(want.n), f = reducedMotion ? 1 : 1 - Math.exp(-dt / 170);
+    if (k > 0 && !crowd.length) for (let i = 1; i < spots.length; i++) {
+      const g = new THREE.Group(), die = new THREE.Group();
+      die.position.y = D.INT_H;
+      die.add(D.dieMesh.clone());
+      g.add(die, D.interposer.clone(), D.hbmSolid.clone());
+      g.traverse((o) => { o.visible = true; o.frustumCulled = false; });
+      crowd.push(g); D.group.add(g);
+    }
+    spots.forEach((p, i) => {
+      const on = i < want.n, c = i % cols, r = Math.floor(i / cols);
+      if (on) { p.x += ((c - (cols - 1) / 2) * PITCH[0] * want.s - p.x) * f; p.z += ((r - (rows - 1) / 2) * PITCH[1] * want.s - p.z) * f; }
+      p.s += ((on ? want.s : 0) - p.s) * f;
+      const o = i ? crowd[i - 1] : pkg;
+      if (!o) return;
+      o.scale.setScalar(i ? Math.max(1e-4, p.s * k) : 1 + (p.s - 1) * k);
+      o.position.x = p.x * k; o.position.z = p.z * k;
+      if (i) o.visible = p.s * k > 0.01;
+    });
+    wide += (Math.max(1, cols / 1.18, rows / 1.27) - wide) * f;
   }
   function animateModels(time, dt) {
     const p = params;
-    // The switch. In the hero it flips on in short random bursts; at the transistor beat it keeps a slow
+    // The switch. On the opening it flips on in short random bursts; at the transistor beat it keeps a slow
     // rhythm; a pointer on the gate holds it on. Electrons only cross while it is on.
     const flicker = p.eOn > 0.5 && !reducedMotion;
     if (flicker && time > nextPulse) {
@@ -524,16 +510,13 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     D.board.position.y = -(1 - p.board) * 40;
     for (const kk of ['stages', 'inductors', 'caps']) D.bm[kk].setRise(p.board, { spread: 0.9 });
     D.bm.conns.setRise(p.board, { spread: 0 });
-    // Streaming multiprocessors: a flash on prefill, a steady level the memory chart sets.
+    // Streaming multiprocessors: a faint wave, and a flash as the robot's head closes on the chip.
     if (D.overlay.visible) {
-      // Under reduced motion the die keeps its steady level: no flash or packets.
-      if (S.prefill !== lastPrefill) { if (!reducedMotion) smE.fill(1); lastPrefill = S.prefill; }
       const cs = D.overlay.smCenters;
       for (let i = 0; i < smE.length; i++) {
         const [cx, cz] = cs[i];
         const wave = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(time * 0.0016 - (cx + cz) * 0.22);
-        const level = Math.max(S.util * (0.75 + 0.25 * smRank[i]), wave * 0.14 * (1 - S.util));
-        smE[i] = Math.max(smE[i] * Math.pow(0.03, dt / 1000), level * p.power);
+        smE[i] = Math.max(smE[i] * Math.pow(0.03, dt / 1000), wave * 0.14 * p.power);
         const v = smE[i] * p.power;
         if (P.fx === 'add') col.copy(hueCol[i % 5]).multiplyScalar(v * 0.48);
         else col.copy(white).lerp(fillCol[i % 5], Math.min(1, v * 1.1));
@@ -541,29 +524,9 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
       }
       D.overlay.instanceColor.needsUpdate = true;
     }
-    // Memory traffic: each stack's lid glows with reads; the memory chart keeps a steady stream going.
-    D.hbmGlow.visible = k > 0.5 && p.power > 0.001;
-    if (D.hbmGlow.visible) {
-      if (S.flow > 0 && !reducedMotion) { flowAcc += (S.flow * dt) / 1000; while (flowAcc > 1) { packet(time, (Math.random() * D.live.length) | 0, 0.8); flowAcc -= 1; } }
-      D.live.forEach((s, i) => {
-        hbmE[i] = Math.max(hbmE[i] * Math.pow(0.004, dt / 1000), S.hbm);
-        const [hx, hz] = D.stacks[s];
-        const top = D.hbm.items[s * 10 + 9];
-        _m.compose(_p.set(hx, top.y + top.h + 0.004, hz), _q0, _s.set(1, 1, 1));
-        D.hbmGlow.setMatrixAt(i, _m);
-        const v = hbmE[i] * p.power;
-        if (P.fx === 'add') col.copy(hueCol[i % 5]).multiplyScalar(v * 0.18);
-        else col.copy(white).lerp(fillCol[i % 5], Math.min(1, v * 0.7));
-        D.hbmGlow.setColorAt(i, col);
-      });
-      D.hbmGlow.instanceMatrix.needsUpdate = true;
-      D.hbmGlow.instanceColor.needsUpdate = true;
-    }
-    setMemory(D.hbmSolid.visible ? S.memFill * p.power : 0, S.memWeights * p.power);
-    packets.mesh.visible = k > 0.5;
-    packets.update(time, camera);
     // The robot; the chip waits above its head, then goes in, and the die flashes as the head closes.
     const r = R.update(p, time, reducedMotion);
+    placeChips(p.calc, dt);
     pkg.position.y = r.lift;
     if (r.boot) smE.fill(1);
   }
@@ -741,19 +704,19 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
     hoverGate();
     U.dim.value = params.dim * 0.8;
     // Colour pass, then normals and depth, then the edge shader to the screen.
-    const ov = D.overlay.visible, hg = D.hbmGlow.visible, mc = D.memCells.visible;
+    const ov = D.overlay.visible;
     camera.layers.set(0);
     renderer.setRenderTarget(colorRT); renderer.render(scene, camera);
-    D.overlay.visible = false; D.hbmGlow.visible = false; D.memCells.visible = false;
+    D.overlay.visible = false;
     scene.overrideMaterial = normalMat;
     const bg = scene.background; scene.background = null;
     renderer.setClearColor(0x7f7fff, 1);
     renderer.setRenderTarget(normalRT); renderer.clear(); renderer.render(scene, camera);
-    scene.background = bg; scene.overrideMaterial = null; D.overlay.visible = ov; D.hbmGlow.visible = hg; D.memCells.visible = mc;
+    scene.background = bg; scene.overrideMaterial = null; D.overlay.visible = ov;
     U.cNear.value = camera.near; U.cFar.value = camera.far;
     renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
     // The streaks glow on top of the finished drawing.
-    if (electrons.active || packets.active) {
+    if (electrons.active) {
       camera.layers.set(FX_LAYER);
       scene.background = null;
       renderer.autoClear = false;
@@ -783,7 +746,7 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
   // The robot's parts (0.5 MB) load once the page is up; they are first needed far down the story.
   const loadRobot = () => R.load(`${import.meta.env.BASE_URL}robot.bin`).catch((e) => console.warn('robot', e));
   if ('requestIdleCallback' in window) requestIdleCallback(loadRobot, { timeout: 4000 }); else setTimeout(loadRobot, 1500);
-  if (new URLSearchParams(location.search).has('debug')) window.__scene = { get keys() { return order; }, scene, T, L, C, D, R, pkg, electrons, packets, S, params, hbmE, smE, render: () => render(performance.now()) };
+  if (new URLSearchParams(location.search).has('debug')) window.__scene = { get keys() { return order; }, scene, T, L, C, D, R, pkg, electrons, S, params, smE, render: () => render(performance.now()) };
   canvas.addEventListener('pointermove', onPointer, { passive: true });
   canvas.addEventListener('pointerleave', () => { pointer = null; }, { passive: true });
 
@@ -803,13 +766,14 @@ export function createStage(canvas, { reducedMotion = false, theme = 'dark' } = 
       set(U.duoBg.value, a[0]); set(U.duoInk.value, a[1]); set(U.duoBg2.value, b[0]); set(U.duoInk2.value, b[1]);
       U.duoWipe.value = f;
     },
+    setChips(n, size) { want = { n, s: size }; }, // the calculator's answer
     setBands(b) { bands = b; }, // a phone on its side frames a key from its card's top
     renderOnce() { render(performance.now()); },
     get params() { return params; },
   };
 }
 
-const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _via = new THREE.Vector3();
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _q0 = new THREE.Quaternion();
 
 function si(m, loose = false) {
   const units = [[1e-9, 'nm'], [1e-6, 'µm'], [1e-3, 'mm'], [1e-2, 'cm'], [1, 'm']];

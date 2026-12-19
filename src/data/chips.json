@@ -1,0 +1,83 @@
+[
+ {
+  "model": "Small: Llama 3.1 8B",
+  "people": 100,
+  "gpu": "L40S",
+  "gpus": 1,
+  "monthly": 796,
+  "low": 327,
+  "high": 1034
+ },
+ {
+  "model": "Small: Llama 3.1 8B",
+  "people": 500,
+  "gpu": "L40S",
+  "gpus": 2,
+  "monthly": 1591,
+  "low": 654,
+  "high": 2387
+ },
+ {
+  "model": "Small: Llama 3.1 8B",
+  "people": 5000,
+  "gpu": "H200",
+  "gpus": 3,
+  "monthly": 11585,
+  "low": 4761,
+  "high": 15447
+ },
+ {
+  "model": "Medium: Qwen3 32B",
+  "people": 100,
+  "gpu": "L40S",
+  "gpus": 2,
+  "monthly": 1591,
+  "low": 654,
+  "high": 3183
+ },
+ {
+  "model": "Medium: Qwen3 32B",
+  "people": 500,
+  "gpu": "H200",
+  "gpus": 1,
+  "monthly": 3862,
+  "low": 1587,
+  "high": 5020
+ },
+ {
+  "model": "Medium: Qwen3 32B",
+  "people": 5000,
+  "gpu": "H200",
+  "gpus": 6,
+  "monthly": 23170,
+  "low": 9522,
+  "high": 30894
+ },
+ {
+  "model": "Large: Llama 3.3 70B",
+  "people": 100,
+  "gpu": "L40S",
+  "gpus": 4,
+  "monthly": 3183,
+  "low": 1308,
+  "high": 6366
+ },
+ {
+  "model": "Large: Llama 3.3 70B",
+  "people": 500,
+  "gpu": "L40S",
+  "gpus": 8,
+  "monthly": 6366,
+  "low": 2616,
+  "high": 12731
+ },
+ {
+  "model": "Large: Llama 3.3 70B",
+  "people": 5000,
+  "gpu": "H200",
+  "gpus": 8,
+  "monthly": 30894,
+  "low": 12696,
+  "high": 46340
+ }
+]

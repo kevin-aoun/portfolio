@@ -1,7 +1,7 @@
-// Certifications, projects, writing, work, contact and the footer, rendered to static HTML at build time (vite.config.js)
+// Projects, contact and the footer, rendered to static HTML at build time (vite.config.js)
 // and by the bench in dev/sections.html. Their look lives in styles/sections.css, their motion in motion.js.
 import { fieldMarkup } from '../footer/field.js';
-import { person, work, credentials, certifications, projects, writing, idNote } from '../content.js';
+import { person, projects, idNote } from '../content.js';
 import { tokenMarkup, tokenSwitch } from '../tokens.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -9,98 +9,10 @@ const ext = (href) => (href.startsWith('http') ? ' target="_blank" rel="noopener
 // A link out, as on Kevin's blog: Lucide's arrow-up-right, then the name.
 const out = (href, label) => `<a class="ln" href="${href}"${ext(href)}><svg class="ln-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span>${esc(label)}</span></a>`;
 
-// ---- Work: the roles as a profiler trace (one row per organisation, like an Nsight Systems timeline),
-// then the same roles as a list, and the credentials.
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const month = (ym) => { const [y, m] = ym.split('-').map(Number); return y * 12 + m - 1; };
-const named = (t) => `${MON[t % 12]} ${Math.floor(t / 12)}`;
-export const dates = ({ from, to }) => {
-  const a = month(from);
-  if (!to) return `${named(a)} – now`;
-  const b = month(to);
-  return Math.floor(a / 12) === Math.floor(b / 12) ? `${MON[a % 12]} – ${named(b)}` : `${named(a)} – ${named(b)}`;
-};
-
-// shortcut: "now" is the day the page was built, so the trace's right edge moves only when the site is rebuilt.
-const today = new Date();
-const NOW = today.getFullYear() * 12 + today.getMonth() + today.getDate() / 31;
-// A role runs to the end of its last month, but never past the start of the next role at the same place.
-const end = (w) => Math.min(w.to ? month(w.to) + 1 : NOW, ...work.filter((n) => n.org === w.org && month(n.from) > month(w.from)).map((n) => month(n.from)));
-const T0 = Math.min(...work.map((w) => month(w.from)));
-const T1 = Math.max(...work.map(end));
-const pc = (d) => `${((d / (T1 - T0)) * 100).toFixed(2)}%`;
-const years = [];
-for (let y = Math.ceil(T0 / 12); y * 12 < T1 - 2; y++) years.push(y); // no year tick crowding "Now"
-
-// The label is the bar's sibling so it can move beside or above a bar too short to hold it (motion.js).
-const bar = ([i, w]) => {
-  const at = `data-job="${i}" style="--x:${pc(month(w.from) - T0)};--w:${pc(end(w) - month(w.from))}"`, now = w.to ? '' : ' now';
-  return `<span class="tbar${now}" ${at} title="${esc(`${w.role}, ${w.org}, ${dates(w)}`)}"></span><span class="tl${now}" ${at}>${esc(w.short ?? w.role)}</span>`;
-};
-const orgs = [...new Set(work.map((w) => w.org))];
-// Each organisation has its own token colour, in order, the way a tokenizer colours consecutive tokens.
-const hue = (org) => `--hue:var(--c${orgs.indexOf(org) % 5})`;
-const bands = years.map((y) => `<i style="--x:${pc(Math.max(T0, y * 12) - T0)};--w:${pc(Math.min(T1, y * 12 + 12) - Math.max(T0, y * 12))}"></i>`).join('');
-
-// The list below carries every fact, so the drawing is hidden from screen readers.
-const trace = () => `
-  <div class="trace" data-ui aria-hidden="true" style="--rows:${orgs.length}">
-    <div class="truler">${years.map((y) => `<span style="--x:${pc(y * 12 - T0)}">${y}</span>`).join('')}<span class="tnow">Now</span></div>
-    ${orgs.map((o) => `<p class="torg">${esc(o)}</p><div class="ttrack" style="${hue(o)}">${bands}${[...work.entries()].reverse().filter(([, w]) => w.org === o).map(bar).join('')}</div>`).join('')}
-  </div>`;
-
-export const workSection = () => `
-<section class="sec sec-work" id="work" data-pal="azure" aria-labelledby="work-title">
-  <h2 id="work-title">Work</h2>
-  ${trace()}
-  <div class="work-body">
-    <ol class="jobs">${work.map((w, i) => `
-      <li class="job" data-job="${i}" style="${hue(w.org)}">
-        <p class="job-when">${dates(w)}</p>
-        <div>
-          <p class="job-role"><strong>${esc(w.role)}</strong><span class="sr-only">, </span><span class="job-org">${esc(w.org)}</span></p>
-          <p class="job-what">${esc(w.what)}${w.href ? ` <a href="${w.href}"${ext(w.href)}>${esc(w.linkText)}</a>` : ''}</p>
-        </div>
-      </li>`).join('')}
-    </ol>
-    <div class="creds">
-      <h3>Credentials</h3>
-      <ul>${credentials.map((c) => `<li><strong>${esc(c.name)}</strong> <span>${esc(c.where)}</span></li>`).join('')}</ul>
-    </div>
-  </div>
-</section>`;
-
-// ---- Certifications: each with its badge; one without a badge shows its issuer's initials in a ring of its
-// token colour instead (never a made-up badge). The name is in the text, so the badge image is decorative.
-const initials = (s) => s.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(-3); // NVIDIA Deep Learning Institute: DLI
-export const certificationsSection = () => `
-<section class="sec sec-certs" id="certifications" data-pal="forest" aria-labelledby="certs-title">
-  <h2 id="certs-title">Certifications</h2>
-  <ul class="certs hues">${certifications.map((c) => `
-    <li class="cert">
-      ${c.badge ? `<img class="cert-badge" src="${c.badge}" alt="" width="152" height="152" loading="lazy" decoding="async">` : `<span class="cert-badge cert-ring" aria-hidden="true">${esc(initials(c.issuer))}</span>`}
-      <p class="cert-name">${esc(c.name)}</p>
-      <p class="cert-meta">${esc(c.issuer)}${c.date ? ` · ${esc(c.date)}` : ''}</p>
-      ${c.href ? `<a class="cert-verify" href="${c.href}"${ext(c.href)}>Verify<span class="sr-only"> ${esc(c.name)}</span></a>` : ''}
-    </li>`).join('')}
-  </ul>
-</section>`;
-
 // ---- Projects: a title card for each, drawn from what the project does. 480 × 300 units; colour comes from
 // classes in sections.css (fa, fm, ff, ft fill in the project's token colour, muted, faint or one tone up; sa, sm, sf stroke).
 const r1 = (v) => Math.round(v * 10) / 10;
 const ART = {
-  // Two years of a household's money: monthly spending under net worth, the stepped line, all in one file.
-  LocalFi() {
-    let out = '', d = '', nw = 196;
-    for (let i = 0; i < 24; i++) {
-      const x = 40 + i * 17, spend = 20 + ((i * 37) % 23) + (i % 6 === 5 ? 22 : 0);
-      out += `<rect class="ff" x="${x}" y="${262 - spend}" width="10" height="${spend}" rx="1.5"/>`;
-      nw -= 4 + ((i * 13) % 7) - (i % 6 === 5 ? 9 : 0);
-      d += `${i ? 'V' : `M${x} `}${nw}H${x + 17}`;
-    }
-    return `${out}<path class="sa" d="${d}" stroke-width="4" stroke-linejoin="round"/><circle class="fa" cx="448" cy="${nw}" r="7"/>`;
-  },
   // Six channels of EEG, one of them in a motor-imagery burst, feeding one base model with three small
   // adapters on top: the one for this task plugged in, the other two waiting.
   HELIN() {
@@ -143,7 +55,7 @@ const art = (p, cls) => p.name === 'Live avatar' ? `<canvas class="art orb${cls}
 const where = (href) => (href.includes('github.com') ? 'on GitHub' : href.includes('arxiv.org') ? 'the paper on arXiv' : 'opens the project');
 
 export const projectsSection = () => `
-<section class="sec sec-projects" id="projects" data-pal="aubergine" aria-labelledby="projects-title">
+<section class="sec sec-projects" id="projects" data-pal="azure" aria-labelledby="projects-title">
   <div class="pj">
     <div class="pj-main">
     <h2 id="projects-title">Projects</h2>
@@ -168,18 +80,6 @@ export const projectsSection = () => `
   </div>
 </section>`;
 
-// ---- Writing: the posts, newest first.
-export const writingSection = () => `
-<section class="sec sec-writing" id="writing" data-pal="wine" aria-labelledby="writing-title">
-  <h2 id="writing-title">Writing</h2>
-  <div class="wr">
-    <div class="wr-group">
-      <h3>On the blog</h3>
-      <ul class="posts hues">${writing.map((w) => `<li><a href="${w.href}"${ext(w.href)}>${esc(w.title)}</a><span class="date">${esc(w.date)}</span></li>`).join('')}</ul>
-    </div>
-  </div>
-</section>`;
-
 // ---- Contact: the composer reads your message the way a model does, in the story's tokenizer view.
 // Before anyone types, the view shows the placeholder's tokens, faded, and the counts read 0, as OpenAI's
 // tokenizer does for an empty box. These are its o200k_base tokens (js-tiktoken, the tokenizer contact.js
@@ -192,11 +92,11 @@ const SAMPLE = {
 export const contactSection = () => `
 <section class="sec sec-contact" id="contact" data-pal="rust" aria-labelledby="contact-title">
   <h2 id="contact-title">Write to me</h2>
-  <p class="ct-lead">Type a message. You’ll see it the way a model reads it.</p>
+  <p class="ct-lead">Tell me what you’re working on. You’ll see it the way a model reads it.</p>
   <div class="ct">
     <form class="composer" action="mailto:${person.email}" method="post" enctype="text/plain">
       <label for="msg">Your message</label>
-      <textarea id="msg" name="message" rows="5" placeholder="${esc(SAMPLE.text)}"></textarea>
+      <textarea id="msg" name="message" rows="3" placeholder="${esc(SAMPLE.text)}"></textarea>
       <div class="reader sample" data-ui>
         <dl class="counts">
           <div><dt>Tokens</dt><dd data-c="tokens">0</dd></div>
@@ -221,6 +121,6 @@ export const contactSection = () => `
 export const footer = () => `
 <footer class="foot" data-pal="rust">
   ${fieldMarkup()}
-  <p class="foot-line">© ${today.getFullYear()} ${esc(person.name)}, ${esc(person.role)} in Beirut</p>
+  <p class="foot-line">© ${new Date().getFullYear()} ${esc(person.name)}, ${esc(person.role)} in Beirut</p>
   <p class="foot-note">I can’t help engineering everything around me, even the colour spaces on this website.</p>
 </footer>`;
