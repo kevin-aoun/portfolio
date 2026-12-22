@@ -1,20 +1,21 @@
 // The page's colours: Kevin's own two-colour templates (templates/, kept out of the repo), a ground and an
 // ink each, sampled from the images. Every part of the page is a block in one of them, chosen for what it
-// says: yellow for the opening (and the way back to it, at the end), blue for the offer and the projects (trust),
-// red for the results and the questions, green for the calculator (patience, a garden), pink for the way he works with
-// people. The page ends in the colour it starts in.
+// says: yellow for the opening, blue for the offer and the projects (trust), red for the results and the questions,
+// green for the calculator (patience, a garden), pink for the way he works with people, and ice, the clearest of them,
+// for the calendar and the end.
 // Each palette is a pair of colours with two sides: in the dark theme its dark colour is the ground and its
 // light one the ink; in the light theme the other way round. Where Kevin made both sides as templates
 // (rust and amber, forest and sage, aubergine and pink) each theme takes its own template; the rest swap.
 // The section blocks carry their palette in their markup (data-pal, sections/render.js).
 
-export type PaletteName = 'rust' | 'azure' | 'wine' | 'aubergine' | 'forest';
+export type PaletteName = 'rust' | 'azure' | 'wine' | 'aubergine' | 'forest' | 'ice';
 export const PALETTES: Record<PaletteName, { dark: [string, string]; light: [string, string] }> = {
   rust: { dark: ['#8a2b12', '#ffc856'], light: ['#ebb53d', '#842300'] }, // yellow
   azure: { dark: ['#0b1d4f', '#a9d4ff'], light: ['#a9d4ff', '#0b1d4f'] }, // blue: Kevin's navy, with a light azure for its cyan
   wine: { dark: ['#6e0a30', '#ffa0c9'], light: ['#ffa0c9', '#6e0a30'] }, // red
   aubergine: { dark: ['#200937', '#f090d1'], light: ['#fbc4d9', '#2e0056'] }, // pink
   forest: { dark: ['#173324', '#bfe099'], light: ['#afcd87', '#041b06'] }, // green
+  ice: { dark: ['#044169', '#dde9f5'], light: ['#dde9f5', '#044169'] }, // the calendar, and the end
 };
 
 const root = document.documentElement;

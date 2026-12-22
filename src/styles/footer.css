@@ -20,7 +20,6 @@
 /* The grove's puzzle needs five colours told apart, so the footer keeps the token colours over its palette. */
 .foot[data-pal] { --c0: #8965fe; --c1: #51e26d; --c2: #faaa07; --c3: #fb2438; --c4: #04b6ee; }
 [data-theme="light"] .foot[data-pal] { --c0: #7021f3; --c1: #00750b; --c2: #965400; --c3: #c90b26; --c4: #006a9c; }
-/* The signature mark: on paper the template's own rust; on the dark side, where the rust is the ground, the same
-   hue (OKLCH 35) lifted to the most vivid lightness that still keeps 3:1 on it. */
-.foot[data-pal] { --acc: #ff6a46; }
-[data-theme="light"] .foot[data-pal] { --acc: #842300; }
+/* The signature mark: Kevin's rust, warm against the block's cool ground, lifted on the dark side to keep 3:1. */
+.foot[data-pal] { --acc: #ff7a57; }
+[data-theme="light"] .foot[data-pal] { --acc: #a52d08; }

@@ -1,0 +1,10 @@
+/* The about page and the 404: the sample plan's column (plan.css), with lists of facts. */
+.plan :is(p:not(.plan-back), li) a:not(.btn) { text-decoration: underline; }
+.about-lead { margin-top: 20px; }
+.about-lead + .about-lead { margin-top: 12px; }
+.about-facts h2 { font-size: var(--step-sub); margin-top: 48px; }
+.about-list { display: grid; gap: 14px; }
+p + .about-list { margin-top: 14px; }
+.about-list strong { display: block; font-weight: var(--strong); }
+.about-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; }
+.about-links a { display: inline-block; padding-block: 4px; }

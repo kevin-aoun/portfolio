@@ -3,6 +3,7 @@
 import { createTimeline, stagger, splitText, utils } from 'animejs';
 import { palettes, type PaletteName } from './palettes';
 import { choose } from './lib/choice';
+import { initStill, isStill, onStill } from './lib/still';
 import type { Stage } from './scene/scene';
 
 type Beat = {
@@ -43,6 +44,9 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   const track = story.querySelector<HTMLElement>('.track')!;
   const exact = reduced || new URLSearchParams(location.search).has('shot');
   const S = stage?.S ?? { k: 0 };
+  initStill();
+  stage?.hold(isStill());
+  onStill((still) => stage?.hold(still));
 
   // --- the schedule: camera marks, panel windows ---
   const segs = schedule();
@@ -140,10 +144,28 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   const seek = (pn: Panel, t: number) => { if (t !== pn.t) { pn.t = t; pn.tl.seek(t); } };
   // Where each card's top sits, so a phone can frame the subject in the space above it.
   const bands = () => stage?.setBands(Object.fromEntries(panels.filter((pn) => !pn.g.first).flatMap((pn) => [pn.g, ...segs.filter((x) => x.on === pn.g.panel)].map((g) => [g.key, pn.el.offsetTop]))));
-  bands();
+  // A panel scrolls inside itself only when its words do not fit between the bar and the foot of the screen: a big
+  // zoom, wider text spacing, a phone on its side. Measured from where its parts sit in the layout, so nothing that
+  // slides or hangs out of it counts, nor the card's own padding.
+  const bar = document.querySelector<HTMLElement>('.bar')!;
+  const fits = (el: HTMLElement) => {
+    const room = el.parentElement!.clientHeight, parts = ([...el.children] as HTMLElement[]).filter((c) => c.offsetHeight && !c.matches('.badges'));
+    if (el.id === 'open') return parseFloat(getComputedStyle(el).paddingTop) + parts.reduce((h, c) => h + c.offsetHeight, 0) <= room + 1;
+    const top = el.offsetTop - (getComputedStyle(el).translate === 'none' ? 0 : el.offsetHeight / 2);
+    return top + Math.min(...parts.map((c) => c.offsetTop)) >= bar.getBoundingClientRect().bottom - 1 && top + Math.max(...parts.map((c) => c.offsetTop + c.offsetHeight)) <= room + 1;
+  };
+  const fit = () => {
+    for (const { el } of panels) { el.classList.remove('tall'); el.classList.toggle('tall', !fits(el)); }
+    bands();
+  };
+  fit();
+  const sized = new ResizeObserver(fit);
+  panels.forEach((pn) => [...pn.el.children].forEach((c) => sized.observe(c)));
   // Keyboard users: tabbing into a panel that is off stage brings the story to it.
   const go = (x: number, behavior: ScrollBehavior) => scrollTo({ top: story.getBoundingClientRect().top + scrollY + (toScroll(x) / length) * (story.offsetHeight - innerHeight), behavior });
+  let arriving = false; // a heading focused by a link on its way here, not by a hand
   panels.forEach((pn) => pn.el.addEventListener('focusin', (e) => {
+    if (arriving) return;
     const part = pn.steps.find((st) => st.el.contains(e.target as globalThis.Node));
     if (pn.live && (!part || part.el.classList.contains('on'))) return;
     go(part ? Math.max(pn.in1, part.at) + 2 : (pn.g.h0 + pn.g.h1) / 2, 'instant');
@@ -151,7 +173,15 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   // Links to a panel (the bar's, or an address ending in #offer) go to its beat once all of it is up.
   const show = (hash: string, behavior: ScrollBehavior) => {
     const pn = hash.length > 1 && panels.find((x) => x.g.panel === hash);
-    if (pn) go(pn.g.first ? 0 : Math.max(pn.in1, ...pn.steps.map((st) => st.at)) + 8, behavior);
+    if (pn) {
+      go(pn.g.first ? 0 : Math.max(pn.in1, ...pn.steps.map((st) => st.at)) + 8, behavior);
+      // The focus goes along, so the next Tab is in the panel and not back in the bar.
+      const head = pn.el.querySelector<HTMLElement>('h1, h2')!;
+      head.tabIndex = -1;
+      arriving = true;
+      head.focus({ preventScroll: true });
+      arriving = false;
+    }
     return !!pn;
   };
   document.addEventListener('click', (e) => {
@@ -230,7 +260,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     // The theme changed: the stage and the words take the palette's side for it.
     repaint() { lastDuo = ''; apply(p); },
     rebuild() {
-      bands();
+      fit();
       p = scrolled();
       apply(p);
     },

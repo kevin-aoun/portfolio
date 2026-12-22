@@ -30,6 +30,16 @@ export const places: { name: string; logo: string; ratio: number; size?: number 
   { name: 'Lebanese American University', logo: 'logos/lau.webp', ratio: 2.4, size: 1.5 },
 ];
 
+// What people there said about working with Kevin, word for word and with their yes to print it. Until a place has a
+// quote, the local site shows a marked placeholder in its card and the live site shows the card without one (and no
+// card at all where there is no result either). Never fill these with invented words.
+export const quotes: Record<string, { en: string; ar: string; who: { en: string; ar: string } } | null> = {
+  Gaya: null,
+  'BMW Group': null,
+  'Lebanese American University': null,
+  'inmind.ai': null,
+};
+
 // Certifications, each with its badge (in public/badges). `href` is a page that verifies it.
 export const certifications: { name: string; issuer: string; href?: string; badge: string }[] = [
   { name: 'Claude Certified Architect, Foundations', issuer: 'Anthropic', href: 'https://www.credly.com/badges/4b4f319c-b6b1-4b11-b2dd-4ebf30155af0', badge: 'badges/claude-certified-architect.png' },
@@ -48,10 +58,10 @@ const en = {
   dir: 'ltr' as 'ltr' | 'rtl',
   name: 'Kevin Aoun',
   meta: {
-    title: 'Kevin Aoun, AI engineer',
-    description: 'AI doesn’t belong everywhere. A bad AI decision without a clear ROI costs you time and money. I help you save both.',
+    title: 'Kevin Aoun, AI consultant and engineer in Beirut',
+    description: 'Kevin Aoun is an AI engineer in Beirut. He helps companies cut their AI bill, decide where AI is worth it, and build it. The first 30-minute call is free.',
   },
-  nav: { label: 'Sections', offer: 'What I do', work: 'Work', faq: 'FAQ', call: 'Book a call', top: 'back to the top', skip: 'Skip the story', toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
+  nav: { label: 'Sections', offer: 'What I do', work: 'Work', faq: 'FAQ', call: 'Book a call', top: 'back to the top', skip: 'Skip the story', toLight: 'Switch to light theme', toDark: 'Switch to dark theme', pause: 'Pause the motion', play: 'Play the motion' },
   // Every button leads to the calendar; each one's words follow from what was said just before it.
   cta: { open: 'Book a free 30-minute call', offer: 'Tell me about it', time: 'Let’s sort it out', process: 'Start with the free call', faq: 'Ask me on a call' },
 
@@ -70,23 +80,29 @@ const en = {
       { id: 'plan' as OfferId, icon: 'route', you: 'We want to use AI but don’t know where to start.', me: 'You get a written plan: what to build first, what it costs, and what to leave alone.' },
       { id: 'build' as OfferId, icon: 'hammer', you: 'We know what we want automated. Nobody here has time to build it.', me: 'I check that it’s the right thing to build, then I build it with your team.' },
     ],
+    ask: 'Sound like you?',
     yes: 'Yes, that’s us.',
-    no: 'Not really. We want AI everywhere.',
-    noText: 'Don’t call me. But keep scrolling, you’ll enjoy the animations.',
+    no: 'Not really.',
+    noText: 'We want AI everywhere.',
+    noThen: 'Don’t book a call. But keep scrolling, you’ll enjoy the animations.',
   },
 
   work: {
     title: 'Talk is cheap',
+    // The title once there are quotes in the band (below), and what stands in for one on the local site.
+    said: 'Don’t take my word for it',
+    slot: { quote: (place: string) => `[Placeholder: one sentence from someone at ${place}]`, who: '[Name, role]' },
     results: [
-      { stat: '23× faster, 98% cheaper', text: 'At Gaya, a script I wrote fills in systems like AMS360 and HawkSoft, and beats AI agents at it. AI only when it’s needed. Here it wasn’t.' },
-      { stat: '37% off', text: 'At inmind.ai, that’s what came off the bill clients were paying to host their AI.' },
-      { stat: '25,000+ a day', text: 'At BMW Group, that’s how many queries go through a pipeline I built on a local language model.' },
+      { place: 'Gaya', stat: '23× faster, 98% cheaper', text: 'At Gaya, a script I wrote fills in systems like AMS360 and HawkSoft, and beats AI agents at it. AI only when it’s needed. Here it wasn’t.' },
+      { place: 'inmind.ai', stat: '37% off', text: 'At inmind.ai, that’s what came off the bill clients were paying to host their AI.' },
+      { place: 'BMW Group', stat: '25,000+ a day', text: 'At BMW Group, that’s how many queries go through a pipeline I built on a local language model.' },
     ],
     note: 'Most of it is under NDA, so there are no screenshots. Ask me how I decided things, that part I can talk about.',
   },
 
   time: {
     title: 'What’s the task everyone hates?',
+    text: 'Think of yours. Tap who’s stuck with it, drag how long it takes them, and see what it costs you.',
     people: 'Who’s stuck with it?',
     hours: 'How much of their week?',
     each: (h: number) => (h === 1 ? '1 hour each' : `${h} hours each`),
@@ -193,10 +209,10 @@ const ar: Copy = {
   dir: 'rtl',
   name: 'كيفن عون',
   meta: {
-    title: 'كيفن عون، مهندس AI',
-    description: 'مش كل شي بدّو AI. قرار AI غلط، بلا ROI واضح، بيكلّفك وقت ومصاري. أنا بساعدك توفّر التنين.',
+    title: 'كيفن عون، مهندس AI ببيروت',
+    description: 'أنا كيفن عون، مهندس AI ببيروت. بساعدك توفّر بفاتورة الـ AI، تعرف وين بيفيدك، وتعمله. أول مكالمة 30 دقيقة، ببلاش.',
   },
-  nav: { label: 'الأقسام', offer: 'شو بعمل', work: 'شغلي', faq: 'أسئلة', call: 'احجز مكالمة', top: 'رجاع لفوق', skip: 'تخطّى القصة', toLight: 'الوضع الفاتح', toDark: 'الوضع الغامق' },
+  nav: { label: 'الأقسام', offer: 'شو بعمل', work: 'شغلي', faq: 'أسئلة', call: 'احجز مكالمة', top: 'رجاع لفوق', skip: 'تخطّى القصة', toLight: 'الوضع الفاتح', toDark: 'الوضع الغامق', pause: 'وقّف الحركة', play: 'شغّل الحركة' },
   cta: { open: 'احجز مكالمة ببلاش، 30 دقيقة', offer: 'خبّرني عنها', time: 'يلا نحلّها', process: 'منبلّش بمكالمة ببلاش', faq: 'اسألني بمكالمة' },
 
   open: {
@@ -214,23 +230,28 @@ const ar: Copy = {
       { id: 'plan', icon: 'route', you: 'بدّي إستعمل AI بس مش عارف من وين بلّش.', me: 'بتوصلك خطة مكتوبة: شو منعمل بالأول، قدّيش بيكلّف، وشو منتركه متل ما هو.' },
       { id: 'build', icon: 'hammer', you: 'عارف شو بدّي يصير أوتوماتيك، بس ما حدا عنّا فاضي يعمله.', me: 'بتأكّد بالأول إنو هيدا الشي الصح، وبعدين بعمله مع فريقك.' },
     ],
+    ask: 'شايف حالك بوحدة منّن؟',
     yes: 'إي، هيدا أنا.',
-    no: 'مش كتير. بدّي AI بكل شي.',
-    noText: 'ما تدقّلي. بس كمّل نزول، رح تعجبك الرسوم.',
+    no: 'مش كتير.',
+    noText: 'بدّي AI بكل شي.',
+    noThen: 'ما تحجز مكالمة. بس كمّل نزول، رح تعجبك الرسوم.',
   },
 
   work: {
     title: 'الحكي ببلاش',
+    said: 'مش أنا اللي عم قول',
+    slot: { quote: (place) => `[مكان محجوز: جملة من حدا من ${place}]`, who: '[الاسم، الوظيفة]' },
     results: [
-      { stat: 'أسرع 23 مرة، وأرخص 98%', text: 'بـ Gaya، كتبت سكريبت بيعبّي أنظمة متل AMS360 وHawkSoft، وبيغلب الـ AI agents فيها. الـ AI بس وقت اللزوم، وهون ما كان في لزوم.' },
-      { stat: '37% أقل', text: 'بـ inmind.ai، هيدا اللي نزل من الفاتورة اللي كانوا العملاء عم يدفعوها ليستضيفوا الـ AI تبعهم.' },
-      { stat: '+25,000 بالنهار', text: 'بـ BMW Group، هيدا عدد الطلبات اللي بتمرق بنظام عملته على language model محلّي.' },
+      { place: 'Gaya', stat: 'أسرع 23 مرة، وأرخص 98%', text: 'بـ Gaya، كتبت سكريبت بيعبّي أنظمة متل AMS360 وHawkSoft، وبيغلب الـ AI agents فيها. الـ AI بس وقت اللزوم، وهون ما كان في لزوم.' },
+      { place: 'inmind.ai', stat: '37% أقل', text: 'بـ inmind.ai، هيدا اللي نزل من الفاتورة اللي كانوا العملاء عم يدفعوها ليستضيفوا الـ AI تبعهم.' },
+      { place: 'BMW Group', stat: '+25,000 بالنهار', text: 'بـ BMW Group، هيدا عدد الطلبات اللي بتمرق بنظام عملته على language model محلّي.' },
     ],
     note: 'أغلب الشغل تحت NDA، فما في صور. اسألني كيف أخدت القرارات، هيدا فيّي إحكي عنه.',
   },
 
   time: {
     title: 'شو الشغلة اللي الكل بيكرهها؟',
+    text: 'فكّر بشغلتك. دقّ على اللي علقانين فيها، اسحب قدّيش بتاخد وقت، وشوف شو عم تكلّفك.',
     people: 'مين علقان فيها؟',
     hours: 'قدّيش بتاكل من أسبوعه؟',
     each: (h) => `${h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h < 11 ? `${h} ساعات` : `${h} ساعة`} كل واحد`,
@@ -336,3 +357,26 @@ en.contact.sample = [{ id: 12194, t: 'Hi' }, { id: 29729, t: ' Kevin' }, { id: 1
 ar.contact.sample = [{ id: 158894, t: 'مرح' }, { id: 26537, t: 'با' }, { id: 37940, t: ' كيف' }, { id: 426, t: 'ن' }, { id: 1368, t: '،' }, { id: 18572, t: ' أك' }, { id: 5979, t: 'تر' }, { id: 2399, t: ' ش' }, { id: 2634, t: 'غ' }, { id: 8343, t: 'لة' }, { id: 7596, t: ' الك' }, { id: 374, t: 'ل' }, { id: 20363, t: ' بي' }, { id: 196884, t: 'كره' }, { id: 2525, t: 'ها' }, { id: 6747, t: ' عن' }, { id: 114700, t: 'ّا' }, { id: 16871, t: ' هي' }, { id: 1131, t: '…' }];
 
 export const copy: Record<Lang, Copy> = { en, ar };
+
+// The about page (/about/, English only): plain sentences about Kevin that a person or a search engine can quote. It
+// adds only what the page above doesn't already say; the results, projects and certificates are read from there.
+export const about = {
+  heading: 'About Kevin Aoun',
+  title: 'About Kevin Aoun, AI engineer in Beirut',
+  description: 'Who Kevin Aoun is, what he does for companies, where he has worked, his research and certifications, and how to reach him.',
+  intro: 'Kevin Aoun is an AI engineer in Beirut, Lebanon. He helps companies cut their AI bill, decide where AI is worth it, and build it.',
+  background: 'He has worked on browser agents, voice AI, translation models, reinforcement learning and computer vision.', // his blog's About page
+  arabic: 'In Arabic, his name is written', arabicName: 'كيفن عون',
+  does: {
+    title: 'What he does',
+    list: {
+      bill: { name: 'Cutting an AI bill', text: 'He finds what is eating the money and what can be cut without making the product worse.' },
+      plan: { name: 'An AI plan', text: 'He writes a plan: what to build first, what it costs, and what to leave alone.' },
+      build: { name: 'Building it', text: 'He checks that it’s the right thing to build, then builds it with the company’s own team.' },
+    } as Record<OfferId, { name: string; text: string }>,
+  },
+  worked: { title: 'Where he has worked', text: 'He has worked at Gaya, inmind.ai and BMW Group. In his words:' },
+  research: { title: 'Research and projects', paper: 'Quantum State Preparation via Neural Network Encoding in Quantum Machine Learning', by: ['Kevin W. Aoun', 'Florian J. Kiwit', 'Carlos A. Riofrío', 'Samer Saab Jr.', 'Charbel Al Bateh', 'Joe Tekli', 'Andre Luckow'], date: '2026-05-29', where: 'on arXiv, May 2026, with six co-authors.' },
+  certified: 'Certifications',
+  reach: { title: 'How to reach him', text: 'A project starts with a free 30-minute call on Google Meet. You can also write to', back: 'See the main page' },
+};

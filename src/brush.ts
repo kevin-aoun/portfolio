@@ -12,6 +12,9 @@ const FADE = 900; // ms for a stroke to fall to a third of its ink
 const grain = (i: number) => (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
+// Where words are up now: the brush keeps off them, so they can always be read.
+const quiet = () => [...document.querySelectorAll('.open-words > *, .panel.live:not(.open-panel) > *')].map((el) => { const b = el.getBoundingClientRect(); return { left: b.left - 12, right: b.right + 12, top: b.top - 10, bottom: b.bottom + 10 }; });
+
 export function initBrush() {
   let last = null as [number, number, number] | null, raf = 0, prev = 0;
 
@@ -29,13 +32,13 @@ export function initBrush() {
     if (len < 1) return;
     const fast = Math.min(1, len / Math.max(8, t - t0) / 2.5), R = 150 - 80 * fast, load = 1 - 0.3 * fast;
     const d = Math.round((((Math.atan2(dy, dx) % Math.PI) + Math.PI) % Math.PI) / (Math.PI / 4)) % 4;
-    const steps = Math.ceil(len / (R * 0.3));
+    const steps = Math.ceil(len / (R * 0.3)), words = quiet();
     for (let k = 1; k <= steps; k++) {
       const px = x0 + (dx * k) / steps, py = y0 + (dy * k) / steps;
       for (let r = Math.max(0, Math.floor((py - R) / CH)); r <= Math.min(brush.rows - 1, Math.floor((py + R) / CH)); r++)
         for (let c = Math.max(0, Math.floor((px - R) / CW)); c <= Math.min(brush.cols - 1, Math.floor((px + R) / CW)); c++) {
           const dist = Math.hypot((c + 0.5) * CW - px, (r + 0.5) * CH - py);
-          if (dist >= R) continue;
+          if (dist >= R || words.some((w) => (c + 1) * CW > w.left && c * CW < w.right && (r + 1) * CH > w.top && r * CH < w.bottom)) continue;
           const i = r * brush.cols + c, ink = load * smooth(1 - dist / R) * (0.7 + 0.3 * grain(i));
           if (ink > brush.v[i]) { brush.v[i] = ink; brush.dir[i] = d; }
         }

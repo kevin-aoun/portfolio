@@ -16,7 +16,7 @@ function staticContent(): Plugin {
       const server = ctx.server ?? (own ??= await createServer({ configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true }, resolve: { alias }, plugins: [react()] }));
       const { slots } = (await server.ssrLoadModule('/src/render.tsx')) as typeof import('./src/render');
       const lang = ctx.path.startsWith('/ar/') ? 'ar' : 'en';
-      return html.replace(/<!--slot:(\w+)-->/g, (_, k: string) => slots[k](lang));
+      return html.replace(/<!--slot:(\w+)-->/g, (_, k: string) => slots[k](lang, !!ctx.server));
     },
     async closeBundle() { await own?.close(); own = undefined; },
   };
@@ -26,5 +26,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), staticContent()],
   resolve: { alias },
   // The page in both languages, and the sample plan its process links to.
-  build: { target: 'es2022', assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'ar/index.html', 'sample-plan/index.html'] } },
+  build: { target: 'es2022', assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'ar/index.html', 'sample-plan/index.html', 'about/index.html', '404.html'] } },
 });

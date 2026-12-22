@@ -1,5 +1,5 @@
 // The process as a flowchart (React Flow), two steps to a row. Loaded only on wide screens (Process.tsx).
-import { useMemo } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import { Handle, MarkerType, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react';
 
 type StepNode = Node<{ title: string; text: string; on: boolean; now: boolean; dir: 'ltr' | 'rtl' }, 'step'>;
@@ -22,6 +22,9 @@ const nodeTypes = { step: Step };
 type Props = { steps: { title: string; text: string }[]; reached: number; rtl: boolean; width: number; height: number; H: number; gapY: number };
 export default function ProcessFlow({ steps, reached, rtl, width, height, H, gapY }: Props) {
   const w = (width - GAP_X) / 2;
+  // The drawing is hidden from screen readers (they get the list), so its one link must not take the focus.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => { root.current?.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; }); }, []);
   const nodes = useMemo<StepNode[]>(() => steps.map((s, i) => ({
     id: String(i), type: 'step', width: w, height: H,
     // Two to a row, read like a line of text: left to right in English, right to left in Arabic.
@@ -38,6 +41,7 @@ export default function ProcessFlow({ steps, reached, rtl, width, height, H, gap
 
   return (
     <ReactFlow
+      ref={root}
       nodes={nodes} edges={edges} nodeTypes={nodeTypes} width={width} height={height}
       defaultViewport={{ x: 0, y: 0, zoom: 1 }} minZoom={1} maxZoom={1}
       nodesDraggable={false} nodesConnectable={false} nodesFocusable={false} edgesFocusable={false} elementsSelectable={false}

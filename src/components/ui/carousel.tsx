@@ -75,15 +75,18 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault()
-        scrollPrev()
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault()
-        scrollNext()
-      }
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+      const slides = api?.slideNodes() ?? []
+      const at = slides.findIndex((s) => s.contains(event.target as Node))
+      if (!api || at < 0) return
+      event.preventDefault()
+      // The arrows follow the reading direction, and the focus goes with the slide.
+      const forward = (event.key === "ArrowRight") !== (opts?.direction === "rtl")
+      const to = (at + (forward ? 1 : -1) + slides.length) % slides.length
+      api.scrollTo(to)
+      slides[to].querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true })
     },
-    [scrollPrev, scrollNext]
+    [api, opts?.direction]
   )
 
   React.useEffect(() => {

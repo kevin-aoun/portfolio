@@ -21,6 +21,8 @@ export function initSections({ reduced = false } = {}) {
   carousel(reduced);
   navCurrent();
   if (reduced) return;
+  // The light runs round a button once, when it is first seen (base.css); the story's own start with their panel.
+  document.querySelectorAll('.sec .btn-cta').forEach((b) => once(b, () => b.classList.add('lit')));
   for (const [sel, partSel] of GROUPS) {
     document.querySelectorAll(sel).forEach((g) => {
       const parts = partSel ? [...g.querySelectorAll(partSel)] : [g];

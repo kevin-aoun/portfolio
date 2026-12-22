@@ -2,6 +2,7 @@
 // library its client draws with. Here it acts out a turn of the conversation: it listens, calls a tool
 // (the avatar shows a search while one runs), then speaks, with the client's 420 ms crossfade between states.
 // The engine is drawn at the canvas's real size, from the 64 px tuning with more dots, as the client does.
+import { isStill, onStill } from '../lib/still';
 import { MODE_FRAMES, paintFrame, resolvePreset } from 'thinking-orbs/engine';
 import type { OrbState } from 'thinking-orbs';
 
@@ -81,13 +82,17 @@ export function initOrbs({ reduced }: { reduced: boolean }) {
     ctx.globalAlpha = 1;
   };
 
-  let raf = 0;
+  // Held (src/lib/still.ts): it stays on the frame it had.
+  let raf = 0, held = 0, lost = 0;
+  if (isStill()) held = performance.now();
   const loop = (now: number) => {
     raf = 0;
-    for (const o of orbs) if (o.seen) draw(o, now);
-    if (!reduced && orbs.some((o) => o.seen) && document.visibilityState !== 'hidden') raf = requestAnimationFrame(loop);
+    for (const o of orbs) if (o.seen) draw(o, (held || now) - lost);
+    if (!reduced && !held && orbs.some((o) => o.seen) && document.visibilityState !== 'hidden') raf = requestAnimationFrame(loop);
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+
+  onStill((still) => { if (still) held = performance.now(); else { lost += performance.now() - held; held = 0; } kick(); });
 
   const ro = new ResizeObserver((es) => es.forEach((e) => {
     const o = orbs.find((x) => x.el === e.target)!, dpr = Math.min(2, devicePixelRatio || 1);

@@ -1,8 +1,8 @@
-// The offer as a flowchart: three situations in the buyer's words with what Kevin does about each, and dotted arrows
-// that run from them down to the two answers. Picking a card opens its path in "How a project usually goes" and goes
+// The offer as a flowchart: three situations in the buyer's words with what Kevin does about each; dotted lines
+// bring all three to one question, and that one splits into yes and no. Picking a card opens its path in "How a project usually goes" and goes
 // into the booking's note. Its parts come on one by one (data-step, story.ts). On phones the cards are a
 // carousel, one filling the screen with the other two at its edges: the scroll turns it, and so does a swipe.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { copy, type Lang } from '../content';
 import { choose, useChoice } from '../lib/choice';
 import { Button } from '@/components/ui/button';
@@ -30,33 +30,38 @@ function Dots({ points }: { points: Point[] }) {
 // The head: five dots in a V, its tip at (x, y).
 const Head = ({ x, y }: { x: number; y: number }) => <g>{[-2, -1, 0, 1, 2].map((i) => <circle key={i} cx={x + i * 10} cy={y - Math.abs(i) * 10} r="4.5" />)}</g>;
 
-function Arrows() {
-  const el = useRef<SVGSVGElement>(null), [{ w, h }, setSize] = useState({ w: 1280, h: 128 });
+// A drawing that knows its size on screen, so the dots keep theirs.
+function Lines({ className, draw }: { className: string; draw: (w: number, h: number) => ReactNode }) {
+  const el = useRef<SVGSVGElement>(null), [{ w, h }, setSize] = useState({ w: 1280, h: 84 });
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => { const { width, height } = e.contentRect; if (width && height) setSize({ w: width, h: height }); });
     ro.observe(el.current!);
     return () => ro.disconnect();
   }, []);
-  const top = 12, tip = h - 8, mid = w / 2, phone = w < 700, y = phone ? top + (tip - top) * 0.36 : h * 0.42;
-  // On a wide screen every stem and arrow is a sixth of the width from the next; on a phone the cards are a column.
-  const [yes, no] = phone ? [w / 4, (3 * w) / 4] : [w / 3, (2 * w) / 3];
-  return (
-    <svg ref={el} className="links" aria-hidden="true">
-      {phone ? <>
-        <Dots points={[[mid, top], [mid, y]]} />
-        <Dots points={[[mid - DOT, y], [yes, y], [yes, tip - 6]]} />
-        <Dots points={[[mid + DOT, y], [no, y], [no, tip - 6]]} />
-      </> : <>
-        <Dots points={[[w / 6, top], [w / 6, y], [yes, y], [yes, tip - 6]]} />
-        <Dots points={[[(5 * w) / 6, top], [(5 * w) / 6, y], [no, y], [no, tip - 6]]} />
-        <Dots points={[[mid, top], [mid, y]]} />
-        <Dots points={[[mid - DOT, y], [yes + DOT, y]]} />
-        <Dots points={[[mid + DOT, y], [no - DOT, y]]} />
-      </>}
-      <Head x={yes} y={tip} /><Head x={no} y={tip} />
-    </svg>
-  );
+  return <svg ref={el} className={`links ${className}`} aria-hidden="true">{draw(w, h)}</svg>;
 }
+// All three cards to one point. On a phone they are a carousel, so a single line comes down from it.
+const join = (w: number, h: number) => {
+  const mid = w / 2, tip = h - 8, y = h * 0.42;
+  return <>
+    {w >= 700 && <>
+      <Dots points={[[w / 6, 10], [w / 6, y], [mid - DOT, y]]} />
+      <Dots points={[[(5 * w) / 6, 10], [(5 * w) / 6, y], [mid + DOT, y]]} />
+    </>}
+    <Dots points={[[mid, 10], [mid, tip - 6]]} />
+    <Head x={mid} y={tip} />
+  </>;
+};
+// The question to its two answers.
+const fork = (w: number, h: number) => {
+  const mid = w / 2, tip = h - 8, y = h * 0.36, [yes, no] = w >= 700 ? [w / 3, (2 * w) / 3] : [w / 4, (3 * w) / 4];
+  return <>
+    <Dots points={[[mid, 8], [mid, y]]} />
+    <Dots points={[[mid - DOT, y], [yes, y], [yes, tip - 6]]} />
+    <Dots points={[[mid + DOT, y], [no, y], [no, tip - 6]]} />
+    <Head x={yes} y={tip} /><Head x={no} y={tip} />
+  </>;
+};
 
 const PHONE = '(max-width: 900px)';
 
@@ -77,7 +82,14 @@ export function Offers({ lang }: { lang: Lang }) {
           {t.offer.options.map((o, i) => (
             <CarouselItem key={o.id} className="offer-slot" data-step={i} data-shown={shown === i}>
               {/* A card at the edge comes to the middle first; the one in the middle is picked. */}
-              <button type="button" className="offer" aria-pressed={offer === o.id} onClick={() => (matchMedia(PHONE).matches && shown !== i ? api?.scrollTo(i) : choose({ offer: offer === o.id ? null : o.id }))}>
+              <button type="button" className="offer" aria-pressed={offer === o.id}
+                onFocus={(e) => { if (e.target.matches(':focus-visible')) api?.scrollTo(i); }}
+                onClick={(e) => {
+                  // detail 0: a press from the keyboard or a screen reader, which picks the card wherever it is.
+                  if (e.detail > 0 && matchMedia(PHONE).matches && shown !== i) { api?.scrollTo(i); return; }
+                  api?.scrollTo(i);
+                  choose({ offer: offer === o.id ? null : o.id });
+                }}>
                 <Pixels name={o.icon} />
                 <span className="offer-you">{o.you}</span>
                 <span className="offer-me">{o.me}</span>
@@ -88,7 +100,9 @@ export function Offers({ lang }: { lang: Lang }) {
         <div className="card-dots" aria-hidden="true">{t.offer.options.map((o, i) => <i key={o.id} data-shown={shown === i} />)}</div>
       </Carousel>
       <div className="answers" data-step={3}>
-        <Arrows />
+        <Lines className="join" draw={join} />
+        <p className="ask">{t.offer.ask}</p>
+        <Lines className="split-lines" draw={fork} />
         <div className="verdict">
           <div className="answer answer-yes">
             <p className="verdict-say">{t.offer.yes}</p>
@@ -97,6 +111,7 @@ export function Offers({ lang }: { lang: Lang }) {
           <div className="answer">
             <p className="verdict-say">{t.offer.no}</p>
             <p>{t.offer.noText}</p>
+            <p className="answer-then">{t.offer.noThen}</p>
           </div>
         </div>
       </div>

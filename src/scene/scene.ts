@@ -70,9 +70,9 @@ const KEYS: Record<string, Key> = {
   ...hold('die', { in: 'D', t: [0, 1.4, 0], dir: [0.4, 0.7, 0.6], d: 92, f: [0.5, 0.5], pf: [0.5, 0.5], pz: 1.55, p: { ...BASE, pkg: 0, board: 0, power: 0 } }),
   packageA: { in: 'D', t: [0, 6, 0], dir: [0.5, 0.5, 0.71], d: 195, f: [0.5, 0.52], pf: [0.5, 0.5], pz: 2.15, p: { ...BASE, expl: 1, board: 0, power: 0 } },
   packageB: { in: 'D', t: [0, 1, 0], dir: [0.6, 0.44, 0.67], d: 190, f: [0.5, 0.52], pf: [0.5, 0.5], pz: 2.15, p: { ...BASE, expl: 0, board: 0, power: 0 } },
-  ...hold('board', { in: 'D', t: [16, -2, 0], dir: [0.42, 0.6, 0.68], d: 400, f: [0.74, 0.5], pf: [0.5, 0.36], pz: 2.1, p: { ...BASE, power: 0 } }),
+  ...hold('board', { in: 'D', t: [16, -2, 0], dir: [0.42, 0.6, 0.68], d: 640, f: [0.79, 0.25], pf: [0.5, 0.36], pz: 2.1, p: { ...BASE, power: 0 } }),
   // The finished chip, off its board, for the calculator: `calc` brings in its size and its copies.
-  ...hold('chip', { in: 'D', t: [0, 1.0, 0], dir: [0.5, 0.62, 0.6], d: 146, f: [0.28, 0.52], pf: [0.5, 0.25], pz: 2.4, lf: [0.2, 0.56], lz: 1.35, p: { ...ROB, power: 0, calc: 1 }, win: { calc: [0.5, 1] } }),
+  ...hold('chip', { in: 'D', t: [0, 1.0, 0], dir: [0.5, 0.62, 0.6], d: 160, f: [0.235, 0.52], pf: [0.5, 0.25], pz: 2.4, lf: [0.2, 0.56], lz: 1.35, p: { ...ROB, power: 0, calc: 1 }, win: { calc: [0.5, 1] } }),
   // The robot (robot.js), in millimetres around the chip, facing +z. Its parts come on around the GPU as the
   // camera pulls back and the chip rises out of the way; the arms assemble, the camera pulls out to the torso,
   // then the legs; the chip comes down into the open head, which closes on it; the body lights up.
@@ -343,12 +343,13 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
   type WorldKey = ReturnType<typeof keyWorld>;
   let worldKeys: WorldKey[] = [];
   function bakeKeys() { const at = pkg.position.clone(), k = pkg.scale.x; pkg.position.set(0, 0, 0); pkg.scale.setScalar(1); D.group.updateMatrixWorld(true); worldKeys = order.map(keyWorld); pkg.position.copy(at); pkg.scale.setScalar(k); }
+  let held = false, amb = 0; // the pause button (src/lib/still.ts): `amb` is the clock of what moves by itself, and stops with it
   const S = { k: 0, mx: 0, my: 0, yaw: 0, hover: 0 };
   const params = Object.fromEntries(PARAMS.map((p) => [p, 0])) as Record<Param, number>;
   let fovMeters = 1e-7, camDist = 1, frame = [0.5, 0.5];
   const sm = (t: number) => t * t * (3 - 2 * t);
 
-  function rig(time: number) {
+  function rig() {
     const n = worldKeys.length - 1;
     // Reduced motion steps to the next key halfway through that key's camera window (halfway, without one).
     const cut = (x: number) => { const j = Math.min(n - 1, Math.max(0, Math.floor(x))), w = KEYS[worldKeys[j + 1].id].win?.cam; return j + (x - j >= (w ? (w[0] + w[1]) / 2 : 0.5) ? 1 : 0); };
@@ -377,7 +378,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     camDist *= 1 + (wide - 1) * params.calc; // more chips, further back; bigger ones just look bigger
     tmpD.copy(a.dir).lerp(b.dir, sm(f)).normalize();
     // A slow drift and the pointer give the stage some life.
-    const drift = reducedMotion ? 0 : Math.sin(time * 0.00011) * 0.06;
+    const drift = reducedMotion ? 0 : Math.sin(amb * 0.00011) * 0.06;
     tmpD.applyAxisAngle(THREE.Object3D.DEFAULT_UP, drift + S.mx * 0.1 + S.yaw);
     tmpD.y = Math.min(0.98, Math.max(0.15, tmpD.y - S.my * 0.05));
     tmpD.normalize();
@@ -456,7 +457,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     const p = params;
     // The switch. On the opening it flips on in short random bursts; at the transistor beat it keeps a slow
     // rhythm; a pointer on the gate holds it on. Electrons only cross while it is on.
-    const flicker = p.eOn > 0.5 && !reducedMotion;
+    const flicker = p.eOn > 0.5 && !reducedMotion && !held;
     if (flicker && time > nextPulse) {
       const slow = p.pace > 0.5;
       // Irregular on purpose: uneven counts (mostly few), random gaps between electrons, mixed speeds.
@@ -474,7 +475,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     }
     pulseOn = flicker && time < pulseUntil ? 1 : 0;
     const on = Math.max(p.tOn, pulseOn, S.hover);
-    if (S.hover > 0.5 && p.eOn > 0.5 && !reducedMotion && Math.random() < dt / 33) electron(time);
+    if (S.hover > 0.5 && p.eOn > 0.5 && !reducedMotion && !held && Math.random() < dt / 33) electron(time);
     T.parts.gate.material.color.set(on > 0.5 ? P.fills[0] : P.tones[3]);
     electrons.mesh.visible = p.eOn > 0.02;
     electrons.update(time, camera);
@@ -527,7 +528,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
       const cs = D.overlay.smCenters!;
       for (let i = 0; i < smE.length; i++) {
         const [cx, cz] = cs[i];
-        const wave = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(time * 0.0016 - (cx + cz) * 0.22);
+        const wave = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(amb * 0.0016 - (cx + cz) * 0.22);
         smE[i] = Math.max(smE[i] * Math.pow(0.03, dt / 1000), wave * 0.14 * p.power);
         const v = smE[i] * p.power;
         if (P.fx === 'add') col.copy(hueCol[i % 5]).multiplyScalar(v * 0.48);
@@ -640,12 +641,13 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
   let running = false, raf = 0, last = performance.now();
   function render(now: number) {
     const dt = Math.min(64, now - last); last = now;
+    if (!held) amb += dt;
     // Frames running long for two seconds: draw at a lower resolution (down to 60%).
     slow = dt > 26 ? slow + dt : Math.max(0, slow - dt * 0.5);
     if (slow > 2000 && quality > 0.61) { quality -= 0.2; slow = 0; resize(); }
     if (pointer) { S.mx += ((pointer.x - 0.5) - S.mx) * 0.05; S.my += ((pointer.y - 0.5) - S.my) * 0.05; }
     settleTurn(now);
-    const target = rig(now);
+    const target = rig();
     frameCamera(target);
     animateModels(now, dt);
     syncGrid();
@@ -703,6 +705,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     get keys() { return order; },
     setKeys(list: string[]) { order = list.filter((k) => KEYS[k]); bakeKeys(); },
     resize() { resize(); bakeKeys(); }, applyTheme, start, stop,
+    hold(on: boolean) { held = on; },
     setScalebar(el: HTMLElement) { scalebar = el; },
     // Palettes: the drawing in a template's dark and light colour ([dark, light], hex).
     setDuo(a: string[]) {

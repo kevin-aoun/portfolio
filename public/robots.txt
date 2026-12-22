@@ -1,0 +1,5 @@
+# Everyone may read this site: search engines, AI search and AI training.
+User-agent: *
+Allow: /
+
+Sitemap: https://kevinaoun.dev/sitemap.xml

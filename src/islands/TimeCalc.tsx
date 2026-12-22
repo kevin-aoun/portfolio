@@ -23,7 +23,7 @@ export function TimeCalc({ lang }: { lang: Lang }) {
       </div>
       <div className="ask-row">
         <p>{t.hours} <span className="ask-now">{t.each(hours)}</span></p>
-        <Slider dir={dir} min={1} max={20} step={1} value={[hours]} onValueChange={([h]) => choose({ hours: h, counted: true })} aria-label={t.hours} className="bite" />
+        <Slider dir={dir} min={1} max={20} step={1} value={[hours]} onValueChange={([h]) => choose({ hours: h, counted: true })} aria-label={t.hours} aria-valuetext={t.each(hours)} className="bite" />
       </div>
       {/* The weeks are crossed off one after another as the screen comes up, then follow the hand. */}
       <div className="year" data-live={counted} aria-hidden="true">

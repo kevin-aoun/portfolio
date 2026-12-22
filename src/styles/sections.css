@@ -50,6 +50,7 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s5) clamp(40px, 7vw, 128px); align-items: start; }
 .split-head { display: grid; justify-items: start; gap: var(--s3); }
 .sec .split-head :is(h2, h3) { margin: 0; }
+.sec .split-head h2 { font-size: calc(var(--step-head) * 0.86 * var(--title-scale)); }
 .lead { font-size: var(--step-lead); line-height: 1.45; max-width: 26ch; text-wrap: pretty; }
 .sec-faq .split-head { position: sticky; top: calc(var(--bar-top) + var(--bar-h) + var(--s4)); gap: var(--s4); }
 .faq-item { border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
@@ -70,6 +71,8 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .cal .rdp-day.rdp-disabled button { font-weight: 400; cursor: default; }
 .cal .rdp-today:not([data-selected='true']) { background: none; }
 .times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 10px; max-height: 372px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+/* Room inside the scrolling box for the focus line. */
+.times { margin: -6px; padding: 6px; max-height: 384px; }
 .times > p { grid-column: 1 / -1; }
 .time { min-height: 48px; border-radius: 12px; border: 0; background: var(--bg-3); color: var(--ink); font: var(--strong) 1.0625rem / 1 var(--text-face); font-variant-numeric: tabular-nums; box-shadow: none; cursor: pointer; }
 .time:hover { background: var(--ink); color: var(--bg); }
@@ -82,7 +85,7 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .field-tall { height: auto; padding-block: 12px; }
 .book-big { font: var(--display-weight) var(--step-stat) / 1.15 var(--display-face); letter-spacing: var(--display-tracking); }
 .book-back { margin-top: calc(-1 * var(--s2)); padding: 6px 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-.book-out { white-space: nowrap; }
+.book-out { white-space: nowrap; text-decoration: underline; }
 .book-done { display: grid; align-content: center; gap: var(--s2); }
 
 /* ---- Writing instead: the message read back as tokens. */
@@ -94,16 +97,17 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .composer textarea:focus-visible { outline: 2px solid var(--c4); outline-offset: 2px; }
 .reader { display: grid; gap: 12px; margin-top: 8px; }
 .reader .tokview { max-width: none; min-height: calc(1.75em * 1 + 32px); padding: 16px 20px; border-radius: var(--radius-panel); background: var(--bg-2); transition: background-color 400ms; }
-/* An empty field: the counts read 0 and the view shows the placeholder's tokens, faded like the placeholder
-   (0.8 keeps every token at AA contrast in both themes). */
-.reader.sample .tk { opacity: 0.8; }
+/* An empty field: the counts read 0 and the view shows the placeholder's tokens on paler tints (AA in both themes). */
+.reader.sample .tk { background: color-mix(in oklab, var(--ink) var(--tint), var(--bg-2)); }
+.reader.sample .tk0 { --tint: 20%; } .reader.sample .tk1 { --tint: 16%; } .reader.sample .tk2 { --tint: 12%; } .reader.sample .tk3 { --tint: 8%; } .reader.sample .tk4 { --tint: 4%; }
 .reader-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .composer .btn { justify-self: start; margin-top: 16px; }
 .ct-sent { font-size: var(--step-small); color: var(--muted); }
 .ct-sent button { display: inline-block; padding: 8px 0; margin: -8px 0; border: 0; background: none; color: var(--ink); font-weight: var(--strong); text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; cursor: pointer; }
 /* Links out, as on Kevin's blog (its .site-footer): an 18px arrow, the name, muted until pointed at, the rows
    0.55rem apart. */
-.ln { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 150ms ease; }
+.ln { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 150ms ease; }
+.ln::after { content: ''; position: absolute; inset: -5px -8px; }
 .ln-icon { width: 18px; height: 18px; flex: none; }
 @media (hover: hover) and (pointer: fine) { .ln:hover { color: var(--ink); } }
 .ct-links .ln { overflow-wrap: anywhere; }
@@ -149,7 +153,7 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
     }
   }
 }
-@keyframes pj-slide { 0%, 100% { opacity: 0.4; scale: 0.94; } 32%, 68% { opacity: 1; scale: 1; } }
+@keyframes pj-slide { 0%, 100% { opacity: 0.8; scale: 0.94; } 32%, 68% { opacity: 1; scale: 1; } }
 /* Without JavaScript the reader cannot read anything, so only the form is left. */
 @media (scripting: none) {
   .reader { display: none; }
@@ -173,7 +177,7 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
   .lead { max-width: none; }
   .book { min-height: 0; margin-inline: calc(-1 * (var(--margin) - 8px)); padding: 20px; }
   .book-pick { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
-  .times { max-height: 280px; }
+  .times { max-height: 292px; }
   .book-two { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -213,7 +217,7 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
   .cal .rdp-day { aspect-ratio: auto; height: 42px; }
   .cal .rdp-day button { height: 40px; aspect-ratio: auto; }
   .cal .rdp-week { margin-top: 2px; }
-  .times { max-height: 236px; gap: 8px; }
+  .times { max-height: 248px; gap: 8px; }
   .book-zone { margin-top: 14px; font-size: 0.8125rem; }
   .book-form { gap: 16px; }
   .book-big { font-size: 1.375rem; }

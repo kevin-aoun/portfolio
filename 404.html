@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · Kevin Aoun</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#8a2b12">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fonts.css">
+  <link rel="stylesheet" href="/src/styles/app.css">
+  <link rel="stylesheet" href="/src/styles/plan.css">
+  <link rel="stylesheet" href="/src/styles/about.css">
+</head>
+<!-- What Cloudflare answers for an address that isn't there (not_found_handling in wrangler.jsonc). -->
+<body data-pal="rust">
+  <main class="plan">
+    <p class="plan-back"><a href="/">Kevin Aoun</a></p>
+    <h1>This page doesn’t exist</h1>
+    <p class="about-lead">The link may be old or mistyped.</p>
+    <p class="plan-end"><a class="btn" href="/">Go to the main page</a> <a class="btn" href="/ar/" lang="ar" hreflang="ar">عربي</a></p>
+  </main>
+</body>
+</html>

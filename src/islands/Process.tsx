@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { copy, type Lang, type OfferId } from '../content';
 import { choose, useChoice } from '../lib/choice';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type Flowchart from './ProcessFlow';
 
 const H = 124; // a step's height in the flowchart
@@ -33,19 +33,19 @@ export function Process({ lang }: { lang: Lang }) {
   const height = Math.ceil(steps.length / 2) * (H + size.gapY) - size.gapY;
 
   return (
-    <div className="process">
-      <Tabs value={tab} onValueChange={(v) => choose({ offer: v as OfferId })} dir={rtl ? 'rtl' : 'ltr'}>
+    <Tabs className="process block" value={tab} onValueChange={(v) => choose({ offer: v as OfferId })} dir={rtl ? 'rtl' : 'ltr'}>
         <TabsList className="tabs" aria-label={t.pick}>
           {(Object.keys(t.tabs) as OfferId[]).map((id) => <TabsTrigger key={id} value={id} className="tab">{t.tabs[id]}</TabsTrigger>)}
         </TabsList>
-      </Tabs>
+      <TabsContent value={tab}>
       <div ref={box} className="flow" dir="ltr" aria-hidden="true" style={{ height }}>
         {Flow && <Flow key={tab} steps={steps} reached={reached} rtl={rtl} height={height} H={H} {...size} />}
       </div>
       <ol className="steps">
         {steps.map((s, i) => <li key={s.title} data-on={i <= reached} data-now={i === reached}><p className="step-title">{s.title}</p><p className="step-text">{s.text}</p></li>)}
       </ol>
+      </TabsContent>
       <Button asChild variant="cta" size="cta"><a href="#contact">{copy[lang].cta.process}</a></Button>
-    </div>
+    </Tabs>
   );
 }

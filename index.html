@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!--slot:head-->
+  <!-- The title's font, fetched with the stylesheet instead of after it: the title is the page's largest paint. Preloading the text's font as well measured no faster. -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/fonts/bitcount-grid-double-latin-500.woff2">
   <meta name="theme-color" content="#8a2b12">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <!-- Link previews (LinkedIn, X, Slack), 1200 × 630: the opening itself, made by scripts/og.mjs. -->
