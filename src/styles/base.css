@@ -88,6 +88,8 @@
   color: var(--ink);
 }
 
+@media (max-width: 900px) { :root { --bar-top: 0px; --bar-h: 56px; } } /* the phone bar, at the end of this file */
+
 @layer base {
 *, *::before, *::after { box-sizing: border-box; }
 /* Proximity snapping on each section's heading (sections.css): a scroll that ends near one settles on it. */
@@ -190,8 +192,6 @@ ol, ul { padding: 0; list-style: none; }
   .bar { padding-inline: 14px 4px; max-width: calc(100vw - 16px); }
   .wordmark { margin-inline-end: 4px; }
   .bar nav .bar-wide { display: none; } /* on a phone the page is one scroll, and the bar is full */
-  /* The way to the calendar is a button here, and always in reach. */
-  .bar nav .bar-call, .bar nav .bar-call:hover, .bar nav .bar-call[aria-current='true'] { display: grid; place-items: center; min-height: 36px; padding: 0 16px; background: var(--ink); color: var(--bg); }
   .bar nav a { padding: 8px 8px; }
 }
 
@@ -201,5 +201,14 @@ ol, ul { padding: 0; list-style: none; }
    inherited change, visibility included, into a transition.) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Phones: no floating pill. The bar lies flat across the top in the colours of the block under it (palettes.ts), with
+   one button in it, the way to the calendar, always in reach. */
+@media (max-width: 900px) {
+  .bar { left: 0; right: 0; max-width: none; padding-inline: var(--margin); transform: none; gap: 4px; border: 0; border-radius: 0; background: var(--bg); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+  .wordmark { margin-inline-end: auto; }
+  .bar nav { order: 3; align-items: center; margin-inline-start: 6px; font-size: 1rem; }
+  .bar nav .bar-call, .bar nav .bar-call:hover, .bar nav .bar-call[aria-current='true'] { display: grid; place-items: center; min-height: 40px; padding: 0 18px; background: var(--ink); color: var(--bg); }
 }
 }

@@ -1,4 +1,5 @@
-// The live parts in the browser, each its own download: the story's at once, those further down as the visitor nears.
+// The live parts in the browser, each its own download: the story's at once, those further down
+// once the page is up, or as the visitor nears them if that is sooner.
 import type { ComponentType } from 'react';
 import type { Lang } from '../content';
 import type { IslandName } from './index';

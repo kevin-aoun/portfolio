@@ -1,11 +1,12 @@
 // The offer as a flowchart: three situations in the buyer's words with what Kevin does about each, and dotted arrows
 // that run from them down to the two answers. Picking a card opens its path in "How a project usually goes" and goes
-// into the booking's note. Its parts come on one by one (data-step, story.ts); on phones the newest card is open and
-// the others keep only their question (story.css).
+// into the booking's note. Its parts come on one by one (data-step, story.ts). On phones the cards are a
+// carousel, one filling the screen with the other two at its edges: the scroll turns it, and so does a swipe.
 import { useEffect, useRef, useState } from 'react';
 import { copy, type Lang } from '../content';
 import { choose, useChoice } from '../lib/choice';
 import { Button } from '@/components/ui/button';
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import { Pixels } from '../sections/Pixels';
 
 const DOT = 14; // from one dot to the next, px
@@ -57,21 +58,35 @@ function Arrows() {
   );
 }
 
+const PHONE = '(max-width: 900px)';
+
 export function Offers({ lang }: { lang: Lang }) {
-  const t = copy[lang], { offer } = useChoice();
+  const t = copy[lang], { offer, card } = useChoice();
+  const [api, setApi] = useState<CarouselApi>(), [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (!api) return;
+    const seen = () => setShown(api.selectedScrollSnap());
+    api.on('select', seen);
+    return () => { api.off('select', seen); };
+  }, [api]);
+  useEffect(() => { api?.scrollTo(card); }, [api, card]); // the story has reached this card
   return (
     <>
-      <ol className="offers">
-        {t.offer.options.map((o, i) => (
-          <li key={o.id} data-step={i}>
-            <button type="button" className="offer" aria-pressed={offer === o.id} onClick={() => choose({ offer: offer === o.id ? null : o.id })}>
-              <Pixels name={o.icon} />
-              <span className="offer-you">{o.you}</span>
-              <span className="offer-me">{o.me}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <Carousel className="cards" aria-label={t.offer.title} setApi={setApi} opts={{ active: false, loop: true, align: 'center', direction: t.dir, breakpoints: { [PHONE]: { active: true } } }}>
+        <CarouselContent className="offers">
+          {t.offer.options.map((o, i) => (
+            <CarouselItem key={o.id} className="offer-slot" data-step={i} data-shown={shown === i}>
+              {/* A card at the edge comes to the middle first; the one in the middle is picked. */}
+              <button type="button" className="offer" aria-pressed={offer === o.id} onClick={() => (matchMedia(PHONE).matches && shown !== i ? api?.scrollTo(i) : choose({ offer: offer === o.id ? null : o.id }))}>
+                <Pixels name={o.icon} />
+                <span className="offer-you">{o.you}</span>
+                <span className="offer-me">{o.me}</span>
+              </button>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <div className="card-dots" aria-hidden="true">{t.offer.options.map((o, i) => <i key={o.id} data-shown={shown === i} />)}</div>
+      </Carousel>
       <div className="answers" data-step={3}>
         <Arrows />
         <div className="verdict">

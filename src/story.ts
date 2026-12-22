@@ -139,7 +139,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   }
   const seek = (pn: Panel, t: number) => { if (t !== pn.t) { pn.t = t; pn.tl.seek(t); } };
   // Where each card's top sits, so a phone can frame the subject in the space above it.
-  const bands = () => stage?.setBands(Object.fromEntries(panels.flatMap((pn) => [pn.g, ...segs.filter((x) => x.on === pn.g.panel)].map((g) => [g.key, pn.g.first ? pn.el.querySelector<HTMLElement>('.open-words')!.offsetTop : pn.el.offsetTop]))));
+  const bands = () => stage?.setBands(Object.fromEntries(panels.filter((pn) => !pn.g.first).flatMap((pn) => [pn.g, ...segs.filter((x) => x.on === pn.g.panel)].map((g) => [g.key, pn.el.offsetTop]))));
   bands();
   // Keyboard users: tabbing into a panel that is off stage brings the story to it.
   const go = (x: number, behavior: ScrollBehavior) => scrollTo({ top: story.getBoundingClientRect().top + scrollY + (toScroll(x) / length) * (story.offsetHeight - innerHeight), behavior });
@@ -182,7 +182,9 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
       if (on) {
         // The newest parts are the current ones; those before them stay, quieter where the panel wants that.
         const n = Math.max(-Infinity, ...pn.steps.filter((st) => x >= st.at).map((st) => st.at));
-        if (n !== pn.n) { pn.n = n; pn.steps.forEach((st) => { st.el.classList.toggle('on', st.at <= n); st.el.classList.toggle('now', st.at === n); }); }
+        if (n !== pn.n) { pn.n = n; pn.steps.forEach((st) => { st.el.classList.toggle('on', st.at <= n); st.el.classList.toggle('now', st.at === n); });
+          if (pn.g.key === 'offer') choose({ card: Math.min(2, Math.max(0, pn.steps.filter((st) => st.at <= n).length - 1)) });
+        }
       }
     }
     const at = reduced ? 1 : Math.round(clamp((x - from) / (to - from)) * 60) / 60;

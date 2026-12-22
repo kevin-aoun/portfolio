@@ -30,7 +30,10 @@ async function boot() {
   // The palettes have a side for each theme, so a new theme repaints them too.
   initTheme((t) => { stage?.applyTheme(t); story?.repaint(); edges?.(); });
   // The live parts, over the HTML they were rendered to at build time (src/Page.tsx).
+  const awake = new Set<HTMLElement>();
   const wake = async (el: HTMLElement) => {
+    if (awake.has(el)) return;
+    awake.add(el);
     const name = el.dataset.island as IslandName, Part = await load[name]();
     hydrateRoot(el, <Part lang={lang} />, { identifierPrefix: name });
   };
@@ -67,6 +70,9 @@ async function boot() {
   edges = followBlocks();
   keepPlace();
   switchInPlace();
+  // The page is up: load the parts further down too, so none of them is still asleep when a finger gets there.
+  const rest = () => document.querySelectorAll<HTMLElement>('.sec [data-island]').forEach(wake);
+  if ('requestIdleCallback' in window) requestIdleCallback(rest, { timeout: 3000 }); else setTimeout(rest, 1500);
   document.fonts?.ready.then(() => story?.rebuild());
 }
 

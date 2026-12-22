@@ -57,8 +57,11 @@
 .badges img { width: 72px; height: 72px; object-fit: contain; }
 
 /* The offer, as a flowchart: three cards side by side, dotted arrows down from them all, and the two answers. */
-.offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
-.offers li { display: grid; }
+.offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin: 0; }
+.offer-slot { display: grid; padding: 0; }
+.card-dots { display: none; }
+/* The buyer's words, and Kevin's reply: spoken, so italic. Arabic has no italic; it stays upright. */
+:root:lang(en) :is(.offer-you, .offer-me, .verdict-say) { font-style: italic; }
 .offer { display: grid; grid-template-rows: auto auto 1fr; gap: var(--s2); width: 100%; padding: var(--s3); border-radius: 16px; background: var(--bg-2); text-align: start; cursor: pointer; transition: background-color 160ms, color 160ms; }
 .offer-you { font: var(--display-weight) var(--step-sub) / 1.18 var(--display-face); letter-spacing: var(--sub-tracking); text-wrap: balance; }
 :lang(ar) :is(.offer-you, .verdict-say) { line-height: 1.45; }
@@ -190,26 +193,33 @@ html:not(.js) .steps { position: static; width: auto; height: auto; clip-path: n
   .btn-cta { width: 100%; }
 
   .open-panel.panel { inset: 0 !important; padding: 0; border-radius: 0; background: none; }
-  .open-words { align-self: end; max-width: none; margin-bottom: var(--s3); }
-  .open-text { margin-top: 14px; font-size: 1.125rem; line-height: 1.4; }
-  .open-call { margin-top: 20px; }
+  .open-words { align-self: center; max-width: none; padding-top: 72px; } /* under the certificates' row */
+  .open-text { margin-top: 20px; font-size: 1.1875rem; line-height: 1.42; }
+  .open-call { margin-top: 28px; }
   .open-calm, .work-note { display: none; } /* here the message and its button are enough */
-  .open-title { font-size: calc(var(--step-hero) * 0.9 * var(--title-scale)); }
+  .open-title { font-size: calc(clamp(2.625rem, 12.4vw, 5rem) * var(--title-scale)); }
   .ribbon { gap: 8px; padding-block: 10px 14px; }
   .ribbon > p { font-size: 0.75rem; }
   .logo { --area: 44px; }
-  .badges { top: calc(var(--bar-top) + var(--bar-h) + 12px); flex-direction: column; gap: 8px; } /* down the edge, clear of the drawing */
-  .badges img { width: 36px; height: 36px; }
+  .badges { top: calc(var(--bar-h) + 14px); inset-inline: var(--margin) auto; gap: 10px; } /* a row; the drawing has the other corner */
+  .badges img { width: 40px; height: 40px; }
 
-  /* The offer: a column. The newest card is open, the others keep their question, so all of it and both answers fit. */
-  .offer-panel.panel { inset-inline: var(--margin) !important; top: calc(var(--bar-top) + var(--bar-h) + 14px); bottom: 8px; padding: 0; background: none; }
+  /* The offer: a carousel, one card filling the screen and the other two at its edges, over the arrows and answers. */
+  .offer-panel.panel { inset-inline: var(--margin) !important; top: var(--bar-h); bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 0; background: none; }
   .offer-panel .ptitle { font-size: clamp(1.5rem, 7.2vw, 2.25rem); }
-  .offers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .offer { grid-template: auto auto / 28px minmax(0, 1fr); align-items: center; gap: 0 14px; min-height: 56px; padding: 12px 16px; }
-  .offer .px { width: 28px; }
-  .offer-you { font-size: 1.0625rem; text-wrap: pretty; }
-  .offer-me { grid-column: 2; padding-top: 6px; font-size: 0.9375rem; line-height: 1.4; }
-  .js .offers li:not(.now) .offer[aria-pressed='false'] .offer-me { display: none; }
+  .cards { margin-inline: calc(-1 * var(--margin)); }
+  .cards [data-slot='carousel-content'] { touch-action: pan-y pinch-zoom; }
+  .offers { display: flex; gap: 0; }
+  .js .offer-slot { flex: 0 0 min(80%, 27rem); padding-inline: 5px; opacity: 1; translate: none; pointer-events: auto; transition: none; }
+  .offer { align-content: start; gap: 12px; min-height: 212px; padding: 20px; transition: opacity 240ms, background-color 160ms, color 160ms; }
+  .offer-slot[data-shown='false'] .offer { opacity: 0.6; }
+  .js .answers { opacity: 1; translate: none; pointer-events: auto; } /* there from the start: here the cards do the moving */
+  .offer .px { width: 40px; }
+  .offer-you { font-size: 1.375rem; }
+  .offer-me { font-size: 1rem; line-height: 1.45; }
+  .card-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+  .card-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--faint); transition: width 240ms var(--ease-out), background-color 240ms; }
+  .card-dots i[data-shown='true'] { width: 20px; background: var(--ink); }
   .links { height: clamp(84px, 15svh, 130px); }
   .links path { stroke-width: 7; }
   .verdict { padding: 0; }
@@ -257,22 +267,20 @@ html:not(.js) .steps { position: static; width: auto; height: auto; clip-path: n
   .process .btn-cta { margin-top: 12px; }
   .scalebar { right: auto; left: 16px; top: calc(var(--bar-top) + var(--bar-h) + 12px); bottom: auto; }
 }
-/* Tablets and the tallest phones have room for every card open, in the middle of the screen. */
-@media (max-width: 900px) and (min-height: 880px) {
-  .offer-panel.panel { display: grid; align-content: center; }
-  .js .offers li:not(.now) .offer[aria-pressed='false'] .offer-me { display: block; }
-}
 /* Under about 740px there is no room for the chip above the calculator, so its card takes the screen. */
 @media (max-width: 900px) and (max-height: 740px) {
-  .time-panel.panel { top: 8px; display: grid; align-content: space-evenly; padding-top: calc(var(--bar-top) + var(--bar-h)); }
+  .time-panel.panel { top: var(--bar-h); display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-evenly; }
 }
 /* The smallest phones. */
 @media (max-width: 900px) and (max-height: 620px) {
   .panel { padding: 14px 16px; }
   .open-title { font-size: calc(var(--step-hero) * 0.82 * var(--title-scale)); }
-  .offer { min-height: 48px; padding: 8px 14px; }
-  .offer-you { font-size: 1.0625rem; }
-  .offers { gap: 5px; }
+  .offer-panel .ptitle { margin-bottom: 10px; }
+  .offer { gap: 8px; min-height: 0; padding: 14px 16px; }
+  .offer .px { width: 28px; }
+  .offer-you { font-size: 1.1875rem; }
+  .offer-me { font-size: 0.9375rem; line-height: 1.4; }
+  .card-dots { margin-top: 8px; }
   .links { height: 58px; }
   .verdict-say { margin-bottom: 4px; font-size: 1rem; }
   .answer > p:last-child { font-size: 0.875rem; line-height: 1.3; }

@@ -61,8 +61,8 @@ const hold = (name: string, k: Key, orbit = 0.12): Record<string, Key> => ({ [`$
 const BASE = { tOn: 1, eOn: 0, arr: 1, wires: 1, nand: 0, toC: 1, toD: 1, pkg: 1, sub: 1, expl: 0, board: 1, power: 1, dim: 0 };
 const ROB = { ...BASE, board: 0, sub: 0 };
 const KEYS: Record<string, Key> = {
-  // The opening: the transistor beside the words (above them on a phone).
-  open: { in: 'T', t: [0, 0.75, 0], dir: [6.4, 4.4, 8.2], d: 20, f: [0.755, 0.5], pf: [0.5, 0.29], pz: 2.4, lf: [0.78, 0.5], lz: 1, fov: 3.05e-7, p: { tOn: 0, eOn: 1, pace: 0 } },
+  // The opening: the transistor beside the words; on a phone small and faint in the corner above them.
+  open: { in: 'T', t: [0, 0.75, 0], dir: [6.4, 4.4, 8.2], d: 20, f: [0.755, 0.5], pf: [0.8, 0.165], pz: 6.6, lf: [0.78, 0.5], lz: 1, fov: 3.05e-7, p: { tOn: 0, eOn: 1, pace: 0 } },
   // The offer fills the screen, so the transistor fades out behind it.
   offer: { in: 'T', t: [0, 0.75, 0], dir: [7.2, 4.0, 7.4], d: 13, f: [0.5, 0.5], pf: [0.5, 0.5], pz: 2, fov: 2.9e-7, p: { tOn: 0, eOn: 0, dim: 1.25 } },
   ...hold('logic', { in: 'L', t: [3, 0, 2], dir: [0.36, 0.64, 0.68], d: 250, f: [0.32, 0.5], fov: 5.3e-6, p: { tOn: 1, arr: 1, wires: 1, nand: 1 } }),
@@ -360,6 +360,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     const win = (name: Param | 'cam', dflt: number) => { const w = kB.win?.[name]; return w ? EASE[w[2] ?? 'inOut'](Math.min(1, Math.max(0, (f0 - w[0]) / (w[1] - w[0])))) : dflt; };
     const f = win('cam', f0);
     for (const p of PARAMS) params[p] = (kA.p[p] ?? 0) + ((kB.p[p] ?? 0) - (kA.p[p] ?? 0)) * win(p, sm(f0));
+    if (phone && !land) params.dim = Math.max(params.dim, 0.62 * params.eOn); // on a phone the opening belongs to its words
     // Phone zooms were set for a 390 x 844 screen; wider portrait screens (tablets) need less pull-back,
     // and a phone on its side, with a third of the height to give the subject, needs a little more.
     const shape = phone ? (land ? 1.15 : Math.min(1, Math.max(0.5, 0.46 / (W / H)))) : 1;
@@ -386,7 +387,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     // On a phone on its side the subject sits in the middle of the space between the bar and its card.
     const fy = (k: WorldKey) => (k.id !== 'offer' && topOf(k) > barBottom ? (barBottom + topOf(k)) / 2 / H : k.pf[1]);
     const side = ([x, y]: number[]) => (rtl ? [1 - x, y] : [x, y]); // in Arabic the words are on the right, so the subject is on the left
-    const fOf = (k: WorldKey): number[] => (!phone ? side(k.fs && H < 820 ? k.fs : k.f) : land && k.lf ? side(k.lf) : [k.pf[0], fy(k)]);
+    const fOf = (k: WorldKey): number[] => (!phone ? side(k.fs && H < 820 ? k.fs : k.f) : land && k.lf ? side(k.lf) : [side(k.pf)[0], fy(k)]);
     const fa = fOf(a), fb = fOf(b);
     frame = [fa[0] + (fb[0] - fa[0]) * sm(f), fa[1] + (fb[1] - fa[1]) * sm(f)];
     // Field of view in metres for the scale bar: interpolate the keys' widths in log space.

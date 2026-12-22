@@ -19,6 +19,7 @@
     "animejs": "^4.5.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "embla-carousel-react": "^8.6.0",
     "js-tiktoken": "^1.0.21",
     "lucide-react": "^1.94.0",
     "radix-ui": "^1.9.1",

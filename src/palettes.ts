@@ -45,9 +45,12 @@ export function initPalettes() {
 export function followBlocks() {
   const blocks = [...document.querySelectorAll<HTMLElement>('.story, .sec, .foot')], meta = document.querySelector('meta[name="theme-color"]');
   let last = '';
+  // On phones the bar lies flat across the top (base.css), so there the edges follow the block under it, and so does it.
+  const phone = matchMedia('(max-width: 900px)'), bar = document.querySelector<HTMLElement>('.bar');
   const paint = () => {
-    const mid = innerHeight / 2;
-    const el = blocks.find((b) => { const r = b.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }) ?? blocks[0];
+    const at = phone.matches ? 28 : innerHeight / 2;
+    const el = blocks.find((b) => { const r = b.getBoundingClientRect(); return r.top <= at && r.bottom > at; }) ?? blocks[0];
+    if (bar) { if (phone.matches) bar.dataset.pal = el.dataset.pal; else delete bar.dataset.pal; }
     const [ground, ink] = palettes.colours(el.dataset.pal as PaletteName) ?? [], key = ground + ink;
     if (!ground || key === last) return;
     last = key;
