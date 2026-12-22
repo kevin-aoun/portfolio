@@ -1,0 +1,38 @@
+/* The site's one stylesheet. shadcn's components are drawn with Tailwind utilities; the site's own classes come
+   after them (layer site), so a component takes the page's look wherever the page gives it one. */
+@layer theme, base, components, utilities, site;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tw-animate-css';
+@import '@xyflow/react/dist/base.css' layer(components);
+@import './base.css';
+@import './story.css' layer(site);
+@import './sections.css' layer(site);
+@import './footer.css' layer(site);
+
+@custom-variant dark (&:is([data-theme='dark'] *));
+
+/* shadcn's colour names, each one of the palette's: the ground, the ink or a tint of the ink. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--bg-2);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--bg-2);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--bg-3);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--bg-2);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--bg-3);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--ink);
+  --color-border: var(--faint);
+  --color-input: var(--faint);
+  --color-ring: var(--ink);
+  --font-sans: var(--text-face);
+  --font-weight-medium: var(--strong);
+}

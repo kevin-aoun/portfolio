@@ -14,7 +14,7 @@
       document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
     })();
   </script>
-  <script type="module" src="/src/plan.js"></script>
+  <script type="module" src="/src/plan.tsx"></script>
 </head>
 <!-- The sample plan behind the chip calculator's "Open a sample plan" (src/content.js, chip). The firm is the
      workbook's invented one, and its costs are the workbook's default case (1 × H200); the rest is made up and says so. -->
@@ -38,6 +38,7 @@
 
     <h2>What it costs to run</h2>
     <p>One H200, rented, for a medium-sized model and 500 people: about $3,862 a month. If one of my guesses about how they’ll use it is wrong, that moves to somewhere between $1,587 and $5,020. The spreadsheet shows which guess matters most.</p>
+    <!--slot:gpu-->
 
     <h2>Dates</h2>
     <ol class="plan-dates">
@@ -50,7 +51,7 @@
     <h2>How we’ll know it works</h2>
     <p>The associates time a contract before and after, on the same kind of contract. If it doesn’t save each of them a few hours a week, we stop there, and they keep the plan.</p>
 
-    <p class="plan-end"><a class="btn btn-cta" href="https://cal.com/kevin-aoun" target="_blank" rel="noopener">Book a call</a> <a class="btn" href="/">Back to the page</a></p>
+    <p class="plan-end"><a class="btn btn-cta" href="/#contact">Book a call</a> <a class="btn" href="/">Back to the page</a></p>
   </main>
 </body>
 </html>

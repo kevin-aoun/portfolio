@@ -47,19 +47,11 @@
 }
 :root {
   --hue: var(--c4);
-  --text-face: 'Albert Sans Variable', 'Albert Sans', system-ui, sans-serif;
-  --display-face: 'Albert Sans Variable', 'Albert Sans', system-ui, sans-serif;
   --mono-face: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
-  --display-weight: 600;
-  --display-tracking: -0.035em;
-  --display-leading: 1;
-  /* Five sizes for the whole page. */
-  --step-small: 1rem;
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
-  --step-head: clamp(2.25rem, 1.3rem + 2.6vw, 3.75rem);
-  --margin: clamp(16px, 3.2vw, 56px);
-  --gap-section: clamp(96px, 10vw, 160px);
+  /* Space: one outer margin for every screen, and one scale inside them (each step about 1.6 times the last). */
+  --margin: clamp(20px, 5.5vw, 112px);
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 104px;
+  --gap-section: clamp(80px, 10vw, 152px);
   --bar-top: 16px;
   --bar-h: 48px;
   --radius: 999px;
@@ -67,75 +59,9 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-/* Proximity snapping on each section's heading (sections.css): a scroll that ends near one settles on it. */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-top) + var(--bar-h) + 24px); scroll-snap-type: y proximity; background-color: var(--bg); transition: background-color 400ms; }
-body { margin: 0; color: var(--ink); font-family: var(--text-face); font-size: var(--step-body); line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; transition: color 400ms; }
-img, svg, canvas { display: block; max-width: 100%; }
-a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
-h1, h2, h3, p, ol, ul, figure { margin: 0; }
-ol, ul { padding: 0; list-style: none; }
-button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--c4); outline-offset: 3px; border-radius: 4px; }
-::selection { background: var(--tk0); color: var(--ink); } /* a selection reads as a token */
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.skip { position: absolute; left: var(--margin); top: -100px; z-index: 60; background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: var(--radius); text-decoration: none; font-weight: 500; }
-.skip:focus { top: 12px; }
-
-/* The bar: a small pane of glass floating over the stage. */
-.bar { position: fixed; z-index: 40; top: var(--bar-top); left: 50%; transform: translateX(-50%); height: var(--bar-h); display: flex; align-items: center; gap: 2px; padding: 0 4px 0 16px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); font-size: var(--step-small); white-space: nowrap; transition: background-color 400ms, border-color 400ms; }
-/* The mark (Kevin's tree, in ink) leads the name: 20px tall in the 48px bar, so it sits 14px from top and bottom
-   and 16px from the bar's rounded end; 12px to the name. The viewBox is the mark's own bounds, so it centres
-   on its ink, not on the margin the drawing had. The link stays 44px tall to tap. */
-.wordmark { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; text-decoration: none; margin-right: 16px; }
-.wordmark .mark { flex: none; width: 16px; height: 20px; fill: currentColor; }
-.bar nav { display: flex; }
-.bar nav a { padding: 8px 12px; color: var(--muted); text-decoration: none; border-radius: var(--radius); transition: color 200ms; }
-.bar nav .bar-call { color: var(--ink); font-weight: 500; }
-.bar nav a:hover, .bar nav a[aria-current="true"] { color: var(--ink); }
-.theme { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: 4px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: color 200ms, background-color 200ms; }
-.theme:hover { color: var(--ink); background: var(--glass-edge); }
-.theme svg { width: 18px; height: 18px; }
-.theme .moon { display: none; }
-[data-theme="light"] .theme .sun { display: none; }
-[data-theme="light"] .theme .moon { display: block; }
-
-/* Buttons wear the bar's glass (same tint, edge and blur); their colour only tints the edge on hover. */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; background: var(--glass); color: var(--ink); text-decoration: none; font-weight: 500; border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); cursor: pointer; border-radius: var(--radius); transition: transform 160ms var(--ease-out), background-color 200ms, border-color 200ms; white-space: nowrap; }
-.btn:active { transform: translateY(1px) scale(0.98); }
-/* The main call to action (Book a call), the one primary button: filled with the text colour, its label in
-   the ground's, and a light in Kevin's red that runs round its edge (a conic gradient on the border box,
-   turned by an animated angle; in a palette block the red is the ink, so the light is a deeper ink). Without
-   @property support the light just sits still. */
-@property --cta-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.btn-cta {
-  --cta-fill: var(--ink);
-  --cta-light: color-mix(in oklab, var(--c3) 70%, var(--bg));
-  color: var(--bg);
-  border: 2px solid transparent;
-  background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box,
-    conic-gradient(from var(--cta-a), var(--cta-fill) 0% 64%, var(--cta-light) 78%, var(--cta-fill) 92%) border-box;
-  box-shadow: 0 12px 32px -16px color-mix(in oklab, var(--ink) 60%, transparent);
-  animation: cta-light 4s linear infinite;
-}
-@keyframes cta-light { to { --cta-a: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .btn-cta { animation: none; } }
-@media (hover: hover) and (pointer: fine) {
-  .btn:not(.btn-cta, .btn-solid):hover { background: var(--glass-strong); border-color: color-mix(in oklab, var(--hue) 55%, var(--glass-edge)); }
-  .btn-cta:hover { --cta-fill: color-mix(in oklab, var(--ink) 86%, var(--bg)); }
-}
-/* A quieter filled button, for a second action beside the main one. */
-.btn-solid { background: var(--ink); color: var(--bg); border-color: transparent; }
-/* A list's items take the five colours in order, round again after the fifth. */
-.hues > :nth-child(5n+1) { --hue: var(--c0); }
-.hues > :nth-child(5n+2) { --hue: var(--c1); }
-.hues > :nth-child(5n+3) { --hue: var(--c2); }
-.hues > :nth-child(5n+4) { --hue: var(--c3); }
-.hues > :nth-child(5n+5) { --hue: var(--c4); }
-
-/* The palettes (src/palettes.js): blocks in Kevin's two-colour templates. In a palette block everything is its ground
+/* The palettes (src/palettes.ts): blocks in Kevin's two-colour templates. In a palette block everything is its ground
    (--pb) or its ink (--pi), or a tint of the ink: no third colour. Each palette has a side for each theme:
-   a dark ground with a light ink on the dark theme, the inverse on paper (the pairs are PALETTES in palettes.js).
+   a dark ground with a light ink on the dark theme, the inverse on paper (the pairs are PALETTES in palettes.ts).
    Muted text is as light as each side allows and still reads (--pm: AA on its ground and on its cards).
    The five token colours become the ink, and the token tints five steps of it. Every block is a palette. */
 [data-pal="wine"] { --pb: #6e0a30; --pi: #ffa0c9; --pm: 87%; }
@@ -162,7 +88,81 @@ button { font: inherit; color: inherit; }
   color: var(--ink);
 }
 
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+/* Proximity snapping on each section's heading (sections.css): a scroll that ends near one settles on it. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-top) + var(--bar-h) + 24px); scroll-snap-type: y proximity; background-color: var(--bg); transition: background-color 400ms; }
+body { margin: 0; color: var(--ink); font-family: var(--text-face); font-size: var(--step-body); line-height: var(--text-leading); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; transition: color 400ms; }
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
+h1, h2, h3, p, ol, ul, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--c4); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--tk0); color: var(--ink); } /* a selection reads as a token */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: var(--margin); top: -100px; z-index: 60; background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: var(--radius); text-decoration: none; font-weight: var(--strong); }
+.skip:focus { top: 12px; }
+}
+
+@layer site {
+/* The bar: a small pane of glass floating over the stage. */
+.bar { position: fixed; z-index: 40; top: var(--bar-top); left: 50%; transform: translateX(-50%); height: var(--bar-h); display: flex; align-items: center; gap: 2px; padding-inline: 16px 4px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); font-size: var(--step-small); white-space: nowrap; transition: background-color 400ms, border-color 400ms; }
+/* The mark (Kevin's tree, in ink) stands for the name: 20px tall in the 48px bar, so it sits 14px from top and
+   bottom and 16px from the bar's rounded end. The viewBox is the mark's own bounds, so it centres
+   on its ink, not on the margin the drawing had. The link stays 44px tall to tap. */
+.wordmark { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: var(--strong); text-decoration: none; margin-inline-end: 8px; }
+.wordmark .mark { flex: none; width: 16px; height: 20px; fill: currentColor; }
+.bar nav { display: flex; }
+.bar nav a { padding: 8px 12px; color: var(--muted); text-decoration: none; border-radius: var(--radius); transition: color 200ms; }
+.bar nav .bar-call { color: var(--ink); font-weight: var(--strong); }
+.bar nav a:hover, .bar nav a[aria-current="true"] { color: var(--ink); }
+.lang { display: grid; place-items: center; min-height: 40px; padding-inline: 12px; color: var(--muted); text-decoration: none; transition: color 200ms; }
+.lang:hover { color: var(--ink); }
+.theme { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-inline-start: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: color 200ms, background-color 200ms; }
+.theme:hover { color: var(--ink); background: var(--glass-edge); }
+.theme svg { width: 18px; height: 18px; }
+.theme .moon { display: none; }
+[data-theme="light"] .theme .sun { display: none; }
+[data-theme="light"] .theme .moon { display: block; }
+
+/* Buttons wear the bar's glass (same tint, edge and blur); their colour only tints the edge on hover. */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; background: var(--glass); color: var(--ink); text-decoration: none; font-weight: var(--strong); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); cursor: pointer; border-radius: var(--radius); transition: transform 160ms var(--ease-out), background-color 200ms, border-color 200ms; white-space: nowrap; }
+.btn:active { transform: translateY(1px) scale(0.98); }
+/* The main call to action (Book a call), the one primary button: filled with the text colour, its label in
+   the ground's, and a light in Kevin's red that runs round its edge (a conic gradient on the border box,
+   turned by an animated angle; in a palette block the red is the ink, so the light is a deeper ink). Without
+   @property support the light just sits still. */
+@property --cta-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.btn-cta:disabled { opacity: 0.6; }
+.btn-cta {
+  --cta-fill: var(--ink);
+  --cta-light: color-mix(in oklab, var(--c3) 70%, var(--bg));
+  color: var(--bg);
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid transparent;
+  background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box,
+    conic-gradient(from var(--cta-a), var(--cta-fill) 0% 64%, var(--cta-light) 78%, var(--cta-fill) 92%) border-box;
+  box-shadow: 0 12px 32px -16px color-mix(in oklab, var(--ink) 60%, transparent);
+  animation: cta-light 4s linear infinite;
+}
+@keyframes cta-light { to { --cta-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .btn-cta { animation: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(.btn-cta, .btn-solid):hover { background: var(--glass-strong); border-color: color-mix(in oklab, var(--hue) 55%, var(--glass-edge)); }
+  .btn-cta:hover { --cta-fill: color-mix(in oklab, var(--ink) 86%, var(--bg)); }
+}
+/* A quieter filled button, for a second action beside the main one. */
+.btn-solid { background: var(--ink); color: var(--bg); border-color: transparent; }
+/* A list's items take the five colours in order, round again after the fifth. */
+.hues > :nth-child(5n+1) { --hue: var(--c0); }
+.hues > :nth-child(5n+2) { --hue: var(--c1); }
+.hues > :nth-child(5n+3) { --hue: var(--c2); }
+.hues > :nth-child(5n+4) { --hue: var(--c3); }
+.hues > :nth-child(5n+5) { --hue: var(--c4); }
+
 /* The tokenizer view: OpenAI's five token colours, exactly, on either theme. */
+:lang(ar) .tokview { font-family: var(--text-face); }
 .tokview { font-family: var(--mono-face); font-size: var(--tk-size, var(--step-small)); line-height: 1.75; color: var(--ink); overflow-wrap: anywhere; }
 .tk { white-space: pre-wrap; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 :root { --tk0: rgba(107, 64, 216, 0.4); --tk1: rgba(104, 222, 122, 0.5); --tk2: rgba(244, 172, 54, 0.5); --tk3: rgba(239, 65, 70, 0.5); --tk4: rgba(39, 181, 234, 0.5); }
@@ -183,33 +183,23 @@ button { font: inherit; color: inherit; }
 .tokswitch button[aria-pressed="true"] { background: var(--glass-edge); color: var(--ink); }
 .tokswitch button:hover { color: var(--ink); }
 .counts { display: flex; gap: 32px; font-variant-numeric: tabular-nums; }
-.counts dt { font-weight: 500; font-size: var(--step-small); }
+.counts dt { font-weight: var(--strong); font-size: var(--step-small); }
 .counts dd { margin: 0; font-size: var(--step-lead); line-height: 1.2; }
 
 @media (max-width: 720px) {
-  .bar { padding: 0 4px 0 14px; max-width: calc(100vw - 16px); }
-  .wordmark { margin-right: 4px; padding-right: 4px; }
-  .bar-do { display: none; } /* on a phone the offer is one swipe from the top, and the bar is full */
-  .wordmark .full { display: none; } /* the mark alone stands for the name */
+  .bar { padding-inline: 14px 4px; max-width: calc(100vw - 16px); }
+  .wordmark { margin-inline-end: 4px; }
+  .bar nav .bar-wide { display: none; } /* on a phone the page is one scroll, and the bar is full */
+  /* The way to the calendar is a button here, and always in reach. */
+  .bar nav .bar-call, .bar nav .bar-call:hover, .bar nav .bar-call[aria-current='true'] { display: grid; place-items: center; min-height: 36px; padding: 0 16px; background: var(--ink); color: var(--bg); }
   .bar nav a { padding: 8px 8px; }
 }
-/* Phones: the links and the theme button share the bar, so each gives a little. */
-@media (max-width: 480px) {
-  .bar nav { font-size: 0.8125rem; }
-  .bar nav a { padding: 8px 6px; }
-  .theme { width: 36px; height: 36px; margin-left: 0; }
-}
-@media (max-width: 380px) {
-  .bar nav a { padding: 8px 4px; }
-}
-@media (max-width: 370px) {
-  .bar { padding-left: 8px; }
-  .wordmark { display: none; }
-}
+
 
 
 /* Reduced motion: no transitions or keyframes at all. (A tiny duration instead would still turn every
    inherited change, visibility included, into a transition.) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
 }

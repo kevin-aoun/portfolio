@@ -1,11 +1,11 @@
 /* Projects, contact and the footer: what follows the story. Every colour is a
    token from base.css, so every look works. Space and tone steps divide things; nothing is ruled off. */
 
-.sec { padding: 0 var(--margin) var(--gap-section); }
-.sec h2 { font-family: var(--display-face); font-weight: var(--display-weight); font-size: var(--step-head); line-height: var(--display-leading); letter-spacing: var(--display-tracking); margin-bottom: clamp(36px, 4.5vw, 64px); }
+.sec { padding: var(--gap-section) var(--margin); }
+.sec h2 { font: var(--title-weight) calc(var(--step-head) * var(--title-scale)) / var(--title-leading) var(--title-face); letter-spacing: var(--title-tracking); text-wrap: balance; margin-bottom: var(--s5); }
 /* Each heading is a snap point (proximity, base.css), landing just under the bar with its block filling the screen. */
 .sec h2 { scroll-snap-align: start; scroll-margin-top: 24px; }
-.sec h3 { font-size: var(--step-lead); font-weight: 500; line-height: 1.2; }
+.sec h3 { font: var(--display-weight) var(--step-stat) / 1.12 var(--display-face); letter-spacing: var(--display-tracking); text-wrap: balance; }
 .sec p { max-width: 62ch; }
 
 /* Links in lists keep a quiet underline at rest, so they read as links on a touch screen too. */
@@ -19,7 +19,7 @@
 .pj { --pj-gap: clamp(40px, 6vw, 112px); container-type: inline-size; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--pj-gap); align-items: start; }
 .pj-row { padding: 0 0 clamp(32px, 3.4vw, 48px); }
 .pj-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 24px; max-width: none; }
-.pj-name { font-size: var(--step-lead); font-weight: 500; }
+.pj-name { font-size: var(--step-lead); font-weight: var(--strong); }
 .pj-meta { font-size: var(--step-small); color: var(--muted); }
 .pj-text { margin-top: 8px; max-width: 52ch; }
 .pj-stage { position: sticky; top: max(calc(var(--bar-top) + var(--bar-h) + 16px), calc(50svh - (100cqw - var(--pj-gap)) * 5 / 24)); aspect-ratio: 1; border-radius: var(--radius-panel); background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
@@ -29,7 +29,7 @@ a.pj-card { text-decoration: none; }
 a.pj-card:hover .pj-repo { color: var(--hue); }
 .pj-card .art { width: 100%; height: 100%; min-height: 0; }
 .orb { display: block; color: var(--hue); }
-.pj-title { margin-top: 20px; font-family: var(--display-face); font-weight: var(--display-weight); font-size: var(--step-head); line-height: 1; letter-spacing: var(--display-tracking); text-wrap: balance; }
+.pj-title { margin-top: 20px; font: var(--display-weight) var(--step-stat) / 1.12 var(--display-face); letter-spacing: var(--display-tracking); text-wrap: balance; }
 .pj-repo { margin-top: 8px; font-size: var(--step-small); color: var(--muted); }
 .pj-inline { display: none; }
 .art .fa { fill: var(--hue); }
@@ -46,38 +46,72 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
   .pj-main { padding-bottom: max(0px, calc((100cqw - var(--pj-gap)) * 5 / 24 - 88px)); }
 }
 
-/* ---- Contact: the composer, read back as tokens, and the ways to reach me. */
-/* The last section sits on its own field, one tone up: the page's one change of ground. */
-.sec-contact { background: var(--band); padding-top: calc(var(--gap-section) * 0.6); padding-bottom: calc(var(--gap-section) * 0.6); transition: background-color 400ms; }
-.sec-contact h2 { margin-bottom: 28px; }
-.sec .ct-lead, .sec .sec-lead { font-size: var(--step-lead); line-height: 1.4; max-width: 44ch; margin-bottom: clamp(36px, 4vw, 56px); }
-.ct { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(40px, 6vw, 112px); align-items: start; }
+/* ---- Questions and contact: the heading on one side, what it is about on the other. */
+.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s5) clamp(40px, 7vw, 128px); align-items: start; }
+.split-head { display: grid; justify-items: start; gap: var(--s3); }
+.sec .split-head :is(h2, h3) { margin: 0; }
+.lead { font-size: var(--step-lead); line-height: 1.45; max-width: 26ch; text-wrap: pretty; }
+.sec-faq .split-head { position: sticky; top: calc(var(--bar-top) + var(--bar-h) + var(--s4)); gap: var(--s4); }
+.faq-item { border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
+.faq-item:first-child .faq-q { padding-top: 0; }
+.faq-q { padding-block: var(--s3); font: var(--strong) var(--step-lead) / 1.3 var(--text-face); text-align: start; cursor: pointer; }
+.faq-q svg { width: 22px; height: 22px; color: var(--ink); }
+.js .faq-item > [data-state='closed'][role='region'] { display: none; }
+.faq-a { max-width: 60ch; padding-bottom: var(--s3); font: 400 var(--step-body) / var(--text-leading) var(--text-face); text-wrap: pretty; }
+
+/* ---- The calendar. */
+.book { min-height: 420px; padding: var(--s4); border-radius: 20px; background: var(--bg-2); }
+.book-pick { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s4); }
+.cal { --cell-size: 44px !important; width: 100%; padding: 0; background: none; }
+.cal .rdp-root, .cal .rdp-months { width: 100%; }
+.cal .rdp-caption_label { font: var(--strong) 1.125rem / 1 var(--text-face); }
+.cal .rdp-weekday { font-size: 0.875rem; }
+.cal .rdp-day button { border-radius: 12px; font: var(--strong) 1.0625rem / 1 var(--text-face); cursor: pointer; }
+.cal .rdp-day.rdp-disabled button { font-weight: 400; cursor: default; }
+.cal .rdp-today:not([data-selected='true']) { background: none; }
+.times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 10px; max-height: 372px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+.times > p { grid-column: 1 / -1; }
+.time { min-height: 48px; border-radius: 12px; border: 0; background: var(--bg-3); color: var(--ink); font: var(--strong) 1.0625rem / 1 var(--text-face); font-variant-numeric: tabular-nums; box-shadow: none; cursor: pointer; }
+.time:hover { background: var(--ink); color: var(--bg); }
+.book-zone { margin-top: var(--s3); font-size: var(--step-small); color: var(--muted); }
+.book-form { display: grid; justify-items: start; gap: var(--s3); }
+.book-form > div { width: 100%; }
+.book-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.book label { display: block; margin-bottom: var(--s1); font: var(--strong) var(--step-small) / 1.3 var(--text-face); }
+.field { height: 52px; padding-inline: 16px; border: 0; border-radius: 12px; background: var(--bg); color: var(--ink); font: 400 1.0625rem / 1.45 var(--text-face); box-shadow: none; }
+.field-tall { height: auto; padding-block: 12px; }
+.book-big { font: var(--display-weight) var(--step-stat) / 1.15 var(--display-face); letter-spacing: var(--display-tracking); }
+.book-back { margin-top: calc(-1 * var(--s2)); padding: 6px 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.book-out { white-space: nowrap; }
+.book-done { display: grid; align-content: center; gap: var(--s2); }
+
+/* ---- Writing instead: the message read back as tokens. */
+.split-mail { margin-top: var(--s6); }
 .composer { display: grid; gap: 12px; }
-.composer label { font-weight: 500; }
-.composer textarea { font: inherit; color: var(--ink); background: var(--bg); border: 0; border-radius: var(--radius-panel); padding: 16px 20px; min-height: 5.5em; resize: vertical; transition: background-color 400ms; }
+.composer label { font-weight: var(--strong); }
+.composer textarea { font: inherit; color: var(--ink); background: var(--bg-2); border: 0; border-radius: var(--radius-panel); padding: 16px 20px; min-height: 5.5em; resize: vertical; transition: background-color 400ms; }
 .composer textarea::placeholder { color: var(--muted); opacity: 1; }
 .composer textarea:focus-visible { outline: 2px solid var(--c4); outline-offset: 2px; }
 .reader { display: grid; gap: 12px; margin-top: 8px; }
-.reader .tokview { max-width: none; min-height: calc(1.75em * 1 + 32px); padding: 16px 20px; border-radius: var(--radius-panel); background: var(--bg); transition: background-color 400ms; }
+.reader .tokview { max-width: none; min-height: calc(1.75em * 1 + 32px); padding: 16px 20px; border-radius: var(--radius-panel); background: var(--bg-2); transition: background-color 400ms; }
 /* An empty field: the counts read 0 and the view shows the placeholder's tokens, faded like the placeholder
    (0.8 keeps every token at AA contrast in both themes). */
 .reader.sample .tk { opacity: 0.8; }
 .reader-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .composer .btn { justify-self: start; margin-top: 16px; }
 .ct-sent { font-size: var(--step-small); color: var(--muted); }
-.ct-sent button { display: inline-block; padding: 8px 0; margin: -8px 0; border: 0; background: none; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; cursor: pointer; }
+.ct-sent button { display: inline-block; padding: 8px 0; margin: -8px 0; border: 0; background: none; color: var(--ink); font-weight: var(--strong); text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; cursor: pointer; }
 /* Links out, as on Kevin's blog (its .site-footer): an 18px arrow, the name, muted until pointed at, the rows
    0.55rem apart. */
 .ln { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 150ms ease; }
 .ln-icon { width: 18px; height: 18px; flex: none; }
 @media (hover: hover) and (pointer: fine) { .ln:hover { color: var(--ink); } }
-.ct-links { padding-top: 2.1em; line-height: 1.3; }
-.ct-links li { margin: 0.55rem 0; }
 .ct-links .ln { overflow-wrap: anywhere; }
-.ct-links .ct-call { margin: 0 0 24px; }
 /* The band is a tone up; every token colour keeps AA on it in both themes. */
 .ct-sent button:hover { color: var(--hue); }
 
+.ct-links { display: grid; grid-template-columns: repeat(2, auto); gap: 10px var(--s4); }
+.reader-foot .counts dd { font-size: 1.125rem; }
 /* ---- The footer: the name across the width, and one line. */
 /* The grove grows right up to the contact band; its faded top rows are the only rest before the footer. */
 .foot { padding: clamp(16px, 2vw, 28px) var(--margin) clamp(28px, 3vw, 44px); }
@@ -85,11 +119,6 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .foot-note { margin-top: 4px; font-size: var(--step-small); color: var(--muted); }
 
 
-@media (max-width: 959px) {
-  .ct { grid-template-columns: minmax(0, 1fr); }
-  .ct-links { padding-top: 0; margin-top: 40px; }
-  .ct-links .ct-call { display: flex; justify-content: center; }
-}
 /* A desktop without JavaScript: no card can follow the list, so each project shows its own drawing. */
 @media (min-width: 960px) and (scripting: none) {
   .pj { grid-template-columns: minmax(0, 1fr); }
@@ -132,22 +161,69 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 /* The palettes (src/palettes.js): every section is a block in its own colours, full width, with the template's paper
    grain over its ground and under its words. The contact band and the footer share one block. */
 .sec, .foot { position: relative; isolation: isolate; background-color: var(--bg); }
-.sec { padding-top: var(--gap-section); }
 .sec::before, .foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--grain); mix-blend-mode: overlay; opacity: 0.6; pointer-events: none; }
 
 
-/* ---- How I think: Kevin's words, beside his photo once there is one; the certificates small, under them. */
-.th { display: grid; grid-template-columns: minmax(0, 34em); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.th:has(.th-photo) { grid-template-columns: clamp(180px, 22vw, 300px) minmax(0, 34em); }
-.th-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-panel); }
-.th-words p { font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.4375rem); line-height: 1.45; text-wrap: pretty; }
-.th-words p + p { margin-top: 18px; }
-.th-certs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: clamp(24px, 3vw, 36px); }
-.th-certs p { font-size: var(--step-small); color: var(--muted); }
-.badges { display: flex; gap: 12px; }
-.badges a { display: block; }
-.badges img { width: 56px; height: 56px; object-fit: contain; }
-@media (max-width: 720px) {
-  .th:has(.th-photo) { grid-template-columns: minmax(0, 1fr); }
-  .th-photo { width: 180px; }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .split-mail { margin-top: var(--s5); }
+  .sec h2 { margin-bottom: var(--s4); }
+  .sec-faq .split-head { position: static; gap: var(--s3); }
+  .lead { max-width: none; }
+  .book { min-height: 0; margin-inline: calc(-1 * (var(--margin) - 8px)); padding: 20px; }
+  .book-pick { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .times { max-height: 280px; }
+  .book-two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Room for a thumb. */
+@media (max-width: 900px) {
+  .ct-links { gap: 0 var(--s4); }
+  .ct-links .ln { min-height: 44px; font-size: 1.0625rem; }
+  .theme { width: 44px; height: 44px; }
+  .pj-dots button { width: 36px; height: 44px; }
+}
+
+/* Phones: only what leads to the calendar. Smaller text, tighter gaps, and what is a nicety elsewhere is left out. */
+@media (max-width: 900px) {
+  .wide { display: none; }
+  .sec { padding-block: 60px; }
+  .sec h2 { margin-bottom: 24px; }
+  .sec h3 { font-size: 1.5rem; }
+  .split { gap: 24px; }
+  .split-head { gap: 12px !important; }
+  .lead { font-size: 1.0625rem; }
+
+  .pj-row { padding: 12px 12px 18px; }
+  .pj-row .pj-inline { aspect-ratio: 16 / 10; margin-bottom: 14px; padding: 6%; }
+  .pj-text { font-size: 0.9375rem; line-height: 1.45; }
+  .js .pj-dots { margin-top: 6px; }
+  .sec-projects { padding-bottom: 36px; }
+
+  /* The questions first, then the button, on the way down to the calendar. */
+  .sec-faq .split-head { display: contents; }
+  .sec-faq .split-head h2 { order: 0; }
+  .sec-faq [data-island] { order: 1; }
+  .sec-faq .btn-cta { order: 2; }
+  .faq-q { padding-block: 14px; font-size: 1.0625rem; }
+  .faq-a { padding-bottom: 14px; font-size: 0.9375rem; line-height: 1.5; }
+
+  .book { padding: 16px; }
+  .cal .rdp-day { aspect-ratio: auto; height: 42px; }
+  .cal .rdp-day button { height: 40px; aspect-ratio: auto; }
+  .cal .rdp-week { margin-top: 2px; }
+  .times { max-height: 236px; gap: 8px; }
+  .book-zone { margin-top: 14px; font-size: 0.8125rem; }
+  .book-form { gap: 16px; }
+  .book-big { font-size: 1.375rem; }
+
+  .split-mail { margin-top: 48px; }
+  .split-mail .composer { order: 1; }
+  .reader, .composer label { display: none; }
+  .composer textarea { min-height: 4.5em; }
+  .composer .btn { width: 100%; margin-top: 4px; }
+  .ct-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .ln-icon { display: none; }
+  .foot-note { display: none; }
 }
