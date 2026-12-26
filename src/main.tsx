@@ -5,14 +5,12 @@ import { hydrateRoot } from 'react-dom/client';
 import type { Lang } from './content';
 import type { IslandName } from './islands';
 import { load } from './islands/load';
-import { onChoice, getChoice } from './lib/choice';
+import { choose, getChoice, type Choice } from './lib/choice';
 import { initTheme } from './theme';
 import { initStory } from './story';
-import { initContact } from './contact';
 import { initSections } from './sections/motion';
 import { initOrbs } from './sections/orb';
 import { initField } from './footer/field';
-import { bindTokenSwitches } from './tokens';
 import { initBrush } from './brush';
 import { initPalettes, followBlocks } from './palettes';
 import type { Stage } from './scene/scene';
@@ -24,9 +22,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stage: Stage | null = null, story: ReturnType<typeof initStory> | null = null, edges: (() => void) | null = null;
 
 async function boot() {
-  initBrush();
   initPalettes();
-  bindTokenSwitches();
   // The palettes have a side for each theme, so a new theme repaints them too.
   initTheme((t) => { stage?.applyTheme(t); story?.repaint(); edges?.(); });
   // The live parts, over the HTML they were rendered to at build time (src/Page.tsx).
@@ -40,33 +36,45 @@ async function boot() {
   const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); wake(e.target as HTMLElement); } }), { rootMargin: '1500px 0px' });
   document.querySelectorAll<HTMLElement>('.sec [data-island]').forEach((el) => near.observe(el));
   const told = Promise.all([...document.querySelectorAll<HTMLElement>('.story [data-island]')].map(wake)); // before the story moves them
-  // The 3D chunk starts loading now; only the story waits for it, the sections below it do not.
-  const scene = import('./scene/scene');
-  initContact(lang);
+  initBrush();
   initSections({ reduced });
   initOrbs({ reduced });
   initField({ reduced });
   const canvas = document.querySelector<HTMLCanvasElement>('.gl')!;
+  // CPU rasterizers can accept WebGL but block scrolling for hundreds of ms per frame.
+  // Decide before downloading Three or decoding the CAD meshes.
+  const query = new URLSearchParams(location.search);
+  const profileGL = query.has('debug') && query.has('webgl');
   try {
-    const { createStage } = await scene;
-    const made = createStage(canvas, { reducedMotion: reduced, theme: root.dataset.theme, rtl });
-    stage = made;
-    made.setScalebar(document.querySelector<HTMLElement>('.scalebar')!);
-    // Draw only while the story is on screen.
-    new IntersectionObserver(([e]) => (e.isIntersecting ? made.start() : made.stop())).observe(document.querySelector('.story')!);
+    const gl = canvas.getContext('webgl2', { alpha: true, depth: false, antialias: false, failIfMajorPerformanceCaveat: !profileGL });
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    const software = gl && info && /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    if (gl && (profileGL || !software)) {
+      // Platform-specific chunk: non-accelerated browsers only need the baked poses.
+      const { createStage } = await import('./scene/scene');
+      stage = createStage(canvas, { reducedMotion: reduced, theme: root.dataset.theme, rtl });
+    }
   } catch (err) {
-    // No WebGL: the panels still tell the story over an empty stage, with no scale bar to measure it.
     console.warn('3D stage unavailable', err);
-    canvas.remove();
-    document.querySelector('.scalebar')?.remove();
-    stage = null;
   }
+  if (!stage) canvas.remove();
   await told.catch((err) => console.warn('a live part did not load', err)); // its HTML still reads
-  // The calculator's chips: one for each person stuck with the task, bigger the longer it takes them.
-  const chips = () => { const { people, hours } = getChoice(); stage?.setChips(people, hours >= 20 ? 1.1 : hours >= 10 ? 0.95 : hours >= 5 ? 0.8 : 0.65); };
-  onChoice(chips);
-  chips();
   story = initStory(stage, { reduced, rtl });
+  if (stage) {
+    const made = stage;
+    const observer = new IntersectionObserver(([e]) => (e.isIntersecting ? stage?.start() : stage?.stop()));
+    observer.observe(document.querySelector('.story')!);
+    const release = () => {
+      if (!stage) return;
+      observer.disconnect();
+      stage.stop();
+      stage = null;
+      story!.useFrames();
+    };
+    made.ready.catch(release);
+    canvas.addEventListener('webglcontextlost', release, { once: true });
+    made.onSlow(release);
+  }
   edges = followBlocks();
   keepPlace();
   switchInPlace();
@@ -79,11 +87,17 @@ async function boot() {
 // The language switch opens the other page at the same place: how far down this one, as a fraction, is handed over.
 function switchInPlace() {
   const far = () => document.documentElement.scrollHeight - innerHeight;
-  document.querySelector('.lang')?.addEventListener('click', () => { try { sessionStorage.setItem('place', String(scrollY / far())); } catch { /* it opens at the top instead */ } });
+  document.querySelector('.lang')?.addEventListener('click', () => {
+    const { offer, estimate } = getChoice();
+    try { sessionStorage.setItem('place', JSON.stringify({ progress: scrollY / far(), offer, estimate })); } catch { /* it opens at the top instead */ }
+  });
   try {
-    const place = Number(sessionStorage.getItem('place'));
+    const saved = sessionStorage.getItem('place');
+    if (!saved) return;
     sessionStorage.removeItem('place');
-    if (place) scrollTo({ top: place * far(), behavior: 'instant' });
+    const { progress, offer, estimate }: Pick<Choice, 'offer' | 'estimate'> & { progress: number } = JSON.parse(saved);
+    choose({ offer, estimate });
+    scrollTo({ top: progress * far(), behavior: 'instant' });
   } catch { /* storage blocked */ }
 }
 

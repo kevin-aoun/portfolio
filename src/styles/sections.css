@@ -8,9 +8,6 @@
 .sec h3 { font: var(--display-weight) var(--step-stat) / 1.12 var(--display-face); letter-spacing: var(--display-tracking); text-wrap: balance; }
 .sec p { max-width: 62ch; }
 
-/* Links in lists keep a quiet underline at rest, so they read as links on a touch screen too. */
-.pj-name { text-decoration-color: var(--faint); transition: color 200ms, text-decoration-color 200ms; }
-.pj-name:hover { color: var(--hue); text-decoration-color: currentColor; }
 
 /* ---- Projects: the index and the card that follows it. */
 /* The heading sits in the list's column so the square starts level with it, in full view; from there it holds the
@@ -23,14 +20,11 @@
 .pj-meta { font-size: var(--step-small); color: var(--muted); }
 .pj-text { margin-top: 8px; max-width: 52ch; }
 .pj-stage { position: sticky; top: max(calc(var(--bar-top) + var(--bar-h) + 16px), calc(50svh - (100cqw - var(--pj-gap)) * 5 / 24)); aspect-ratio: 1; border-radius: var(--radius-panel); background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
-.pj-card { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; padding: clamp(24px, 2.6vw, 40px); opacity: 0; visibility: hidden; transition: opacity 280ms var(--ease-out), visibility 280ms; }
+.pj-card { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: clamp(24px, 2.6vw, 40px); opacity: 0; visibility: hidden; transition: opacity 280ms var(--ease-out), visibility 280ms; }
 .pj-card.on { opacity: 1; visibility: visible; }
-a.pj-card { text-decoration: none; }
-a.pj-card:hover .pj-repo { color: var(--hue); }
 .pj-card .art { width: 100%; height: 100%; min-height: 0; }
 .orb { display: block; color: var(--hue); }
 .pj-title { margin-top: 20px; font: var(--display-weight) var(--step-stat) / 1.12 var(--display-face); letter-spacing: var(--display-tracking); text-wrap: balance; }
-.pj-repo { margin-top: 8px; font-size: var(--step-small); color: var(--muted); }
 .pj-inline { display: none; }
 .art .fa { fill: var(--hue); }
 .art .fm { fill: var(--muted); }
@@ -47,6 +41,18 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 }
 
 /* ---- Questions and contact: the heading on one side, what it is about on the other. */
+.faq-intro { display: grid; place-items: center; min-height: 78svh; }
+.faq-intro p { max-width: 13em; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-intro p { animation: question-in linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  }
+}
+@keyframes question-in {
+  0% { opacity: 0; transform: translateY(5svh); }
+  32%, 62% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6svh); }
+}
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s5) clamp(40px, 7vw, 128px); align-items: start; }
 .split-head { display: grid; justify-items: start; gap: var(--s3); }
 .sec .split-head :is(h2, h3) { margin: 0; }
@@ -61,6 +67,17 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .faq-a { max-width: 60ch; padding-bottom: var(--s3); font: 400 var(--step-body) / var(--text-leading) var(--text-face); text-wrap: pretty; }
 
 /* ---- The calendar. */
+.sec-contact { padding-bottom: var(--s5); }
+#contact-title a { text-decoration: none; }
+#contact-title a:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.zones { width: min(100%, 21rem); margin-top: var(--s3); }
+.zones > p { color: var(--muted); font-size: var(--step-small); margin-bottom: 8px; }
+.city-clocks { display: grid; gap: 4px; }
+.city-clocks button { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; min-height: 52px; gap: 6px; font-size: 1.0625rem; border-radius: 12px; cursor: pointer; touch-action: manipulation; background: var(--bg-2); }
+.city-clocks time { font: 500 1.625rem/1 'Title', monospace; }
+@media (hover: hover) { .city-clocks button:hover { background: var(--bg-3); } }
+.city-clocks button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.zone-reset { color: var(--muted); font-size: var(--step-small); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; cursor: pointer; }
 .book { min-height: 420px; padding: var(--s4); border-radius: 20px; background: var(--bg-2); }
 .book-pick { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s4); }
 .cal { --cell-size: 44px !important; width: 100%; padding: 0; background: none; }
@@ -88,36 +105,7 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 .book-out { white-space: nowrap; text-decoration: underline; }
 .book-done { display: grid; align-content: center; gap: var(--s2); }
 
-/* ---- Writing instead: the message read back as tokens. */
-.split-mail { margin-top: var(--s6); }
-.composer { display: grid; gap: 12px; }
-.composer label { font-weight: var(--strong); }
-.composer textarea { font: inherit; color: var(--ink); background: var(--bg-2); border: 0; border-radius: var(--radius-panel); padding: 16px 20px; min-height: 5.5em; resize: vertical; transition: background-color 400ms; }
-.composer textarea::placeholder { color: var(--muted); opacity: 1; }
-.composer textarea:focus-visible { outline: 2px solid var(--c4); outline-offset: 2px; }
-.reader { display: grid; gap: 12px; margin-top: 8px; }
-.reader .tokview { max-width: none; min-height: calc(1.75em * 1 + 32px); padding: 16px 20px; border-radius: var(--radius-panel); background: var(--bg-2); transition: background-color 400ms; }
-/* An empty field: the counts read 0 and the view shows the placeholder's tokens on paler tints (AA in both themes). */
-.reader.sample .tk { background: color-mix(in oklab, var(--ink) var(--tint), var(--bg-2)); }
-.reader.sample .tk0 { --tint: 20%; } .reader.sample .tk1 { --tint: 16%; } .reader.sample .tk2 { --tint: 12%; } .reader.sample .tk3 { --tint: 8%; } .reader.sample .tk4 { --tint: 4%; }
-.reader-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
-.composer .btn { justify-self: start; margin-top: 16px; }
-.ct-sent { font-size: var(--step-small); color: var(--muted); }
-.ct-sent button { display: inline-block; padding: 8px 0; margin: -8px 0; border: 0; background: none; color: var(--ink); font-weight: var(--strong); text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; cursor: pointer; }
-/* Links out, as on Kevin's blog (its .site-footer): an 18px arrow, the name, muted until pointed at, the rows
-   0.55rem apart. */
-.ln { position: relative; display: inline-flex; align-items: center; gap: 0.55rem; color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 150ms ease; }
-.ln::after { content: ''; position: absolute; inset: -5px -8px; }
-.ln-icon { width: 18px; height: 18px; flex: none; }
-@media (hover: hover) and (pointer: fine) { .ln:hover { color: var(--ink); } }
-.ct-links .ln { overflow-wrap: anywhere; }
-/* The band is a tone up; every token colour keeps AA on it in both themes. */
-.ct-sent button:hover { color: var(--hue); }
-
-.ct-links { display: grid; grid-template-columns: repeat(2, auto); gap: 10px var(--s4); }
-.reader-foot .counts dd { font-size: 1.125rem; }
-/* ---- The footer: the name across the width, and one line. */
-/* The grove grows right up to the contact band; its faded top rows are the only rest before the footer. */
+/* Social links sit above the interactive grove. */
 .foot { padding: clamp(16px, 2vw, 28px) var(--margin) clamp(28px, 3vw, 44px); }
 .foot-line { margin-top: 28px; font-size: var(--step-small); color: var(--muted); }
 .foot-note { margin-top: 4px; font-size: var(--step-small); color: var(--muted); }
@@ -154,10 +142,6 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
   }
 }
 @keyframes pj-slide { 0%, 100% { opacity: 0.8; scale: 0.94; } 32%, 68% { opacity: 1; scale: 1; } }
-/* Without JavaScript the reader cannot read anything, so only the form is left. */
-@media (scripting: none) {
-  .reader { display: none; }
-}
 @media (max-width: 720px) {
   .pj-name { display: inline-block; padding: 8px 0; }
 }
@@ -171,7 +155,10 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 
 @media (max-width: 900px) {
   .split { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-  .split-mail { margin-top: var(--s5); }
+  .zones { width: 100%; margin-top: 8px; }
+  .city-clocks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .city-clocks button { flex-direction: column; padding: 10px 4px; font-size: 0.9375rem; }
+  .city-clocks time { font-size: clamp(1.25rem, 5.4vw, 1.625rem); }
   .sec h2 { margin-bottom: var(--s4); }
   .sec-faq .split-head { position: static; gap: var(--s3); }
   .lead { max-width: none; }
@@ -183,15 +170,12 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
 
 /* Room for a thumb. */
 @media (max-width: 900px) {
-  .ct-links { gap: 0 var(--s4); }
-  .ct-links .ln { min-height: 44px; font-size: 1.0625rem; }
   .theme { width: 44px; height: 44px; }
   .pj-dots button { width: 36px; height: 44px; }
 }
 
 /* Phones: only what leads to the calendar. Smaller text, tighter gaps, and what is a nicety elsewhere is left out. */
 @media (max-width: 900px) {
-  .wide { display: none; }
   .sec { padding-block: 60px; }
   .sec h2 { margin-bottom: 24px; }
   .sec h3 { font-size: 1.5rem; }
@@ -222,12 +206,6 @@ a.pj-card:hover .pj-repo { color: var(--hue); }
   .book-form { gap: 16px; }
   .book-big { font-size: 1.375rem; }
 
-  .split-mail { margin-top: 48px; }
-  .split-mail .composer { order: 1; }
-  .reader, .composer label { display: none; }
-  .composer textarea { min-height: 4.5em; }
-  .composer .btn { width: 100%; margin-top: 4px; }
-  .ct-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
-  .ln-icon { display: none; }
+  .sec-contact { padding-bottom: 20px; }
   .foot-note { display: none; }
 }

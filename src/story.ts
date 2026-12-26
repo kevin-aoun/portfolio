@@ -1,40 +1,35 @@
 // Scroll choreography. The story's scroll drives a single progress value (anime.js moves the words); everything on stage is a function of it: the camera keys, the panels that alternate
 // sides, and the parts of them that come on one after another. Scrolling back plays it in reverse.
-import { createTimeline, stagger, splitText, utils } from 'animejs';
+import { createTimeline, stagger, splitText, utils, type Timeline } from 'animejs';
 import { palettes, type PaletteName } from './palettes';
 import { choose } from './lib/choice';
-import { initStill, isStill, onStill } from './lib/still';
+import { isStill, onStill } from './lib/still';
+import { initResults } from './lib/results';
 import type { Stage } from './scene/scene';
+import { robotFrames } from './scene/frames';
 
 type Beat = {
-  kind: 'hold' | 'move'; len: number; key: string; single?: boolean; panel?: string; first?: boolean; final?: boolean; flow?: boolean; on?: string;
-  steps?: number[]; h0: number; h1: number;
+  kind: 'hold' | 'move'; len: number; key: string; single?: boolean; panel?: string; first?: boolean; final?: boolean; on?: string;
+  h0: number; h1: number;
 };
 type Panel = {
-  el: HTMLElement; tl: ReturnType<typeof createTimeline>; g: Beat; steps: { el: Element; at: number }[]; t: number; live: boolean; n?: number;
+  el: HTMLElement; tl: Timeline; g: Beat; t: number; live: boolean;
   in0: number; in1: number; out0: number; out1: number;
 };
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const inOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
-// The story in screens (svh). A 'move' carries the camera to the next beat while the subject crosses
-// the screen; a 'hold' keeps it on one side while that beat's panel is up. A 'flow' move is not eased, so
-// the chip builds itself in one continuous pull-out instead of stopping at every scale.
+// Scroll distances in svh. The ASCII field carries the first four panels; the camera opens on the wrist.
 function schedule(): Beat[] {
-  // The opening is on screen from the start, over the transistor; then the offer, its rows one by one.
-  const s: Partial<Beat>[] = [{ kind: 'hold', key: 'open', len: 26, single: true, panel: '#open', first: true }];
-  s.push({ kind: 'move', len: 40 }, { kind: 'hold', key: 'offer', len: 96, single: true, panel: '#offer', steps: [0, 12, 24, 40] });
-  // From the logic gate the chip builds itself in one quick pull-out, without words, until the finished board,
-  // where the results come up.
-  s.push({ kind: 'move', len: 50 }, { kind: 'hold', key: 'logic', len: 6 });
-  for (const [key, len] of [['core', 3], ['die', 3], ['package', 10]] as [string, number][]) s.push({ kind: 'move', len: 20, flow: true }, { kind: 'hold', key, len });
-  s.push({ kind: 'move', len: 24, flow: true }, { kind: 'hold', key: 'board', len: 70, panel: '#work' });
-  // The board drops away and the chip stands beside the calculator, one for each person stuck with the task.
-  s.push({ kind: 'move', len: 60 }, { kind: 'hold', key: 'chip', len: 84, panel: '#time' });
+  const s: Partial<Beat>[] = [{ kind: 'hold', key: 'open', len: 16, single: true, panel: '#open', first: true }];
+  s.push({ kind: 'move', len: 22 }, { kind: 'hold', key: 'offer', len: 152, single: true, panel: '#offer' });
+  s.push({ kind: 'hold', key: 'work', len: 84, single: true, panel: '#work' });
+  s.push({ kind: 'move', len: 60 }, { kind: 'hold', key: 'time', len: 154, single: true, panel: '#time' });
   // The robot assembles around the chip (arms, torso, legs, then the chip into its head) and lights up on the last
   // stage, while the process beside it is told one step at a time. One panel stays up for all of it.
-  s.push({ kind: 'move', len: 66 }, { kind: 'hold', key: 'arm', len: 36, panel: '#process', final: true });
+  s.push({ kind: 'move', len: 42 }, { kind: 'hold', key: 'wrist', len: 78 });
+  s.push({ kind: 'move', len: 44 }, { kind: 'hold', key: 'arm', len: 36, panel: '#process', final: true });
   for (const [key, move, len] of [['torso', 20, 26], ['legs', 20, 26], ['brain', 26, 30], ['body', 30, 46]] as [string, number, number][]) s.push({ kind: 'move', len: move }, { kind: 'hold', key, len, on: '#process' });
   return s as Beat[];
 }
@@ -43,27 +38,27 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   const story = document.querySelector<HTMLElement>('.story')!;
   const track = story.querySelector<HTMLElement>('.track')!;
   const exact = reduced || new URLSearchParams(location.search).has('shot');
-  const S = stage?.S ?? { k: 0 };
-  initStill();
   stage?.hold(isStill());
-  onStill((still) => stage?.hold(still));
+  let offerReady = false;
+  onStill((still) => {
+    stage?.hold(still);
+    if (offerReady) choose({ offerPlaying: !still });
+  });
 
   // --- the schedule: camera marks, panel windows ---
   const segs = schedule();
-  const keys: string[] = [], marks: { u: number; k: number; move: boolean; flow?: boolean }[] = [], panels: Panel[] = [];
+  const keys: string[] = [], marks: { u: number; k: number; move: boolean }[] = [], panels: Panel[] = [];
   let u = 0;
-  segs.forEach((g, i) => {
+  for (const g of segs) {
     if (g.kind === 'hold') {
       const a = keys.push(g.single ? g.key : `${g.key}A`) - 1;
       const b = g.single ? a : keys.push(`${g.key}B`) - 1;
-      marks.push({ u, k: a, move: false }, { u: u + g.len, k: b, move: false, flow: !!segs[i + 1]?.flow });
+      marks.push({ u, k: a, move: false }, { u: u + g.len, k: b, move: true });
       g.h0 = u; g.h1 = u + g.len;
     }
     u += g.len;
-  });
+  }
   const total = u;
-  // Moves sit between a hold's end mark and the next hold's start mark; ease those, keep holds linear.
-  for (let i = 0; i < marks.length - 1; i++) marks[i].move = !marks[i].flow && marks[i + 1].u > marks[i].u && marks[i].k !== marks[i + 1].k && keys[marks[i].k].replace(/[AB]$/, '') !== keys[marks[i + 1].k].replace(/[AB]$/, '');
   stage?.setKeys(keys);
 
   function keyAt(x: number) {
@@ -75,19 +70,69 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   }
 
   // --- panels: words rise out of clip masks on the way in and leave upwards on the way out ---
+  const callFade = 460;
   for (const g of segs) {
     if (!g.panel) continue;
     const el = story.querySelector<HTMLElement>(g.panel);
     if (!el) continue;
-    // Parts that come on one at a time (data-step): each at its place in the story; CSS does the moving.
-    const parts = [...el.querySelectorAll<HTMLElement>('[data-step]')];
-    const at = g.steps ? g.steps.map((d) => g.h0 - 14 + d) : [g, ...segs.filter((x) => x.on === g.panel)].map((x) => x.h0);
-    const steps = parts.map((el, i) => ({ el, at: reduced ? -1 : at[el.dataset.step ? +el.dataset.step : i] }));
     // The opening is there before any scroll, so it only has a way out.
     if (g.first) {
-      const tl = createTimeline({ autoplay: false, defaults: { ease: 'inQuad' } });
-      tl.add([...el.children], { opacity: [1, 0], y: reduced ? 0 : [0, -24], duration: 460 }, 1000).add({}, { duration: 1 }, 2000);
-      panels.push({ el, tl, g, steps, t: -1, live: false, in0: -2, in1: -1, out0: g.h1 - 14, out1: g.h1 + 12 });
+      const tl = createTimeline({ autoplay: false });
+      // Clear the supporting copy first so the next heading can rise into the space below the claim.
+      tl.add(el.querySelectorAll('.open-text, .open-credentials, .open-call'), { opacity: [1, 0], duration: callFade, ease: 'inOutSine' }, 1000);
+      tl.add(el.querySelector('.open-title')!, {
+        opacity: { from: 1, to: 0, duration: reduced ? 500 : 1000, ease: 'inQuad' },
+        y: reduced ? 0 : ['0%', '-68%'], duration: 1000, ease: 'inOutSine',
+      }, 1000);
+      panels.push({ el, tl, g, t: -1, live: true, in0: -2, in1: -1, out0: 0, out1: g.h1 + 22 });
+      continue;
+    }
+    // Reuse the same heading-to-content handoff for the questions and the tailored calculation.
+    if (g.key === 'offer' || g.key === 'time') {
+      const costing = g.key === 'time';
+      const intro = el.querySelector('.offer-intro, .cost-intro')!, deck = el.querySelector('[data-island]')!;
+      const tl = createTimeline({ autoplay: false });
+      // The holds are explicit keyframes: a fast reverse scroll can land directly in one.
+      tl.add(intro, {
+        opacity: [
+          { from: 0, to: 1, duration: 320, ease: 'outCubic' },
+          { to: 1, duration: 260 },
+          { to: 0, duration: reduced ? 130 : 240, ease: 'inOutSine' },
+        ],
+        ...(!reduced && {
+          y: [
+            { from: '15svh', to: '0svh', duration: 360, ease: 'outQuad' },
+            { to: '0svh', duration: 140 },
+            { to: '-22svh', duration: 320, ease: 'inOutSine' },
+          ],
+          scale: { from: 1, to: 0.72, delay: 500, duration: 320, ease: 'inOutSine' },
+        }),
+      }, 0);
+      const enter = reduced ? 690 : 580;
+      tl.add(deck, {
+        opacity: [
+          { from: 0, to: 0, duration: enter },
+          { to: 1, duration: 1000 - enter, ease: 'outQuad' },
+          { to: 1, duration: 100 },
+          { to: 0, duration: 420, ease: 'inQuad' },
+        ],
+        ...(!reduced && { y: [
+          { from: '65%', to: '65%', duration: enter },
+          { to: '0%', duration: 1000 - enter, ease: 'inOutSine' },
+          { to: '0%', duration: 100 },
+          { to: '-8%', duration: 420, ease: 'inQuad' },
+        ] }),
+      }, 0);
+      const exit = g.h1 - (costing ? 44 : 0);
+      panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 22, in1: g.h0 + (costing ? 46 : 76), out0: exit - 22, out1: exit + 10 });
+      continue;
+    }
+    if (g.key === 'work') {
+      const tl = createTimeline({ autoplay: false });
+      tl.add(el, { opacity: [0, 1], y: reduced ? 0 : [32, 0], duration: 1000, ease: 'outQuad' }, 0);
+      tl.add(el, { opacity: [1, 0], y: reduced ? 0 : [0, -32], duration: 1000, ease: 'inOutSine' }, 1000);
+      // Begin the results just before the questions finish fading; no empty scroll between them.
+      panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 8, in1: g.h0 + 18, out0: g.h1 - 26, out1: g.h1 });
       continue;
     }
     const side = el.dataset.side;
@@ -95,7 +140,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     const title = el.querySelector('.ptitle'), text = el.querySelector('.ptext');
     const tw = title ? splitText(title, { words: { wrap: 'clip' } }).words : [];
     const pw = text ? splitText(text, { words: { wrap: 'clip' } }).words : [];
-    const rest = [...el.children].filter((c) => c !== title && c !== text && !c.matches('[data-step]') && !c.querySelector('[data-step]'));
+    const rest = [...el.children].filter((c) => c !== title && c !== text);
     const dx = (side === 'start' ? -28 : side === 'end' ? 28 : 0) * (rtl ? -1 : 1);
     if (reduced) {
       tl.add(el, { opacity: [0, 1], duration: 1000, ease: 'linear' }, 0);
@@ -108,18 +153,17 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
         if (tw.length) tl.add(tw, { y: ['0%', '-110%'], duration: 520, delay: stagger(30), ease: 'inQuad' }, 1050);
         if (pw.length) tl.add(pw, { y: ['0%', '-110%'], duration: 460, delay: stagger(4), ease: 'inQuad' }, 1080);
         if (rest.length) tl.add(rest, { opacity: [1, 0], x: [0, -dx * 0.5], duration: 420, ease: 'inQuad' }, 1100);
-        if (parts.length) tl.add([...new Set(parts.map((x) => x.parentElement!))], { opacity: [1, 0], duration: 420, ease: 'inQuad' }, 1100); // their holders, so it never fights the parts' own fade
       }
       tl.add({}, { duration: 1 }, 2000); // pin the timeline's length so seeks map 1:1
     }
     // The panel arrives as the subject settles and leaves before the camera moves on.
-    panels.push({ el, tl, g, steps, t: -1, live: false, in0: g.h0 - 22, in1: g.h0 + 20, out0: g.h1 - 22, out1: g.h1 + 10 });
+    panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 22, in1: g.h0 + 20, out0: g.h1 - 22, out1: g.h1 + 10 });
   }
   // Around each panel's words the story slows down: a short band as they settle and another as they start to
   // leave, where the scroll moves the story at half its pace, so a scroll that overshoots has room to come
   // back before the words are gone. Bands are in the story's svh; the track is the story plus what they add.
   const RATE = 1 / 2;
-  const slow = panels.flatMap((pn): number[][] => [...(pn.g.first ? [] : [[pn.in1 - 10, pn.in1 + 8]]), ...(pn.g.final ? [] : [[pn.out0 - 8, pn.out0 + 10]])])
+  const slow = panels.flatMap((pn): number[][] => [...(pn.g.first ? [] : [[pn.in1 - 10, pn.in1 + 8]]), ...(pn.g.final ? [] : [[Math.max(0, pn.out0 - 8), pn.out0 + 10]])])
     .sort((a, b) => a[0] - b[0]).reduce<number[][]>((m, b) => { const l = m[m.length - 1]; if (l && b[0] <= l[1]) l[1] = Math.max(l[1], b[1]); else m.push([...b]); return m; }, []);
   const toScroll = (x: number) => x + slow.reduce((a, [b0, b1]) => a + (Math.min(Math.max(x, b0), b1) - b0) * (1 / RATE - 1), 0);
   const fromScroll = (y: number) => {
@@ -133,25 +177,43 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   };
   const length = toScroll(total);
   track.style.setProperty('--track', `${length + 100}svh`);
-  // Between two beats in different palettes the colours change in one hard cut, halfway between the last words
-  // leaving and the next ones coming in.
+  const [opening, offer, work, time, process] = panels;
+  const bridge = story.querySelector<HTMLElement>('.process-intro')!;
+  const bridgeStart = time.out0 + 12;
+  const wrist = segs.find((g) => g.key === 'wrist')!;
+  const bridgeEnd = wrist.h0;
+  const projectIntro = createTimeline({ autoplay: false })
+    .add(bridge, { opacity: [0, 1], duration: 230, ease: 'inOutSine' }, 0)
+    .add(bridge, { opacity: [1, 0], duration: 260, ease: 'inOutSine' }, 740);
+  if (!reduced) projectIntro.add(bridge.querySelector('p')!, { y: [
+    { from: '14svh', to: '0svh', duration: 340, ease: 'outQuad' },
+    { to: '0svh', duration: 330 },
+    { to: '-18svh', duration: 330, ease: 'inQuad' },
+  ] }, 0);
+  const showResults = initResults(work.el, rtl, reduced);
   const beats = panels.filter((pn) => palettes.story[pn.g.key]);
-  const cuts = beats.slice(1).map((b, i) => ({ at: (beats[i].out1 + b.in0) / 2, to: palettes.story[b.g.key] }));
+  const cuts = beats.slice(1).map((b, i) => ({ at: b === process ? bridgeStart : (beats[i].out1 + b.in0) / 2, to: palettes.story[b.g.key] }));
   if (new URLSearchParams(location.search).has('debug')) {
     (window as { __story?: unknown }).__story = { segs, total, length, toScroll }; // for test pages: each beat's place, in story svh; toScroll gives the scroll's
     for (let x = 0; x <= total; x += 0.5) console.assert(Math.abs(fromScroll(toScroll(x)) - x) < 1e-6, 'slow bands: scroll and story disagree at', x);
   }
   const seek = (pn: Panel, t: number) => { if (t !== pn.t) { pn.t = t; pn.tl.seek(t); } };
   // Where each card's top sits, so a phone can frame the subject in the space above it.
-  const bands = () => stage?.setBands(Object.fromEntries(panels.filter((pn) => !pn.g.first).flatMap((pn) => [pn.g, ...segs.filter((x) => x.on === pn.g.panel)].map((g) => [g.key, pn.el.offsetTop]))));
+  const frames = () => robotFrames(process.el.parentElement!, keys, reduced, rtl);
+  let robot = stage ? null : frames();
+  const bands = () => {
+    robot?.fit(process.el, bar);
+    if (stage) stage.setBands(Object.fromEntries(panels.filter((pn) => !pn.g.first).flatMap((pn) => [pn.g, ...segs.filter((x) => x.on === pn.g.panel)].map((g) => [g.key, pn.el.offsetTop]))));
+  };
   // A panel scrolls inside itself only when its words do not fit between the bar and the foot of the screen: a big
   // zoom, wider text spacing, a phone on its side. Measured from where its parts sit in the layout, so nothing that
   // slides or hangs out of it counts, nor the card's own padding.
   const bar = document.querySelector<HTMLElement>('.bar')!;
   const fits = (el: HTMLElement) => {
-    const room = el.parentElement!.clientHeight, parts = ([...el.children] as HTMLElement[]).filter((c) => c.offsetHeight && !c.matches('.badges'));
+    const room = el.parentElement!.clientHeight, parts = ([...el.children] as HTMLElement[]).filter((c) => c.offsetHeight);
     if (el.id === 'open') return parseFloat(getComputedStyle(el).paddingTop) + parts.reduce((h, c) => h + c.offsetHeight, 0) <= room + 1;
-    const top = el.offsetTop - (getComputedStyle(el).translate === 'none' ? 0 : el.offsetHeight / 2);
+    const style = getComputedStyle(el);
+    const top = el.offsetTop - (style.translate === 'none' ? 0 : el.offsetHeight / 2);
     return top + Math.min(...parts.map((c) => c.offsetTop)) >= bar.getBoundingClientRect().bottom - 1 && top + Math.max(...parts.map((c) => c.offsetTop + c.offsetHeight)) <= room + 1;
   };
   const fit = () => {
@@ -164,17 +226,23 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   // Keyboard users: tabbing into a panel that is off stage brings the story to it.
   const go = (x: number, behavior: ScrollBehavior) => scrollTo({ top: story.getBoundingClientRect().top + scrollY + (toScroll(x) / length) * (story.offsetHeight - innerHeight), behavior });
   let arriving = false; // a heading focused by a link on its way here, not by a hand
-  panels.forEach((pn) => pn.el.addEventListener('focusin', (e) => {
+  panels.forEach((pn) => pn.el.addEventListener('focusin', () => {
     if (arriving) return;
-    const part = pn.steps.find((st) => st.el.contains(e.target as globalThis.Node));
-    if (pn.live && (!part || part.el.classList.contains('on'))) return;
-    go(part ? Math.max(pn.in1, part.at) + 2 : (pn.g.h0 + pn.g.h1) / 2, 'instant');
+    if (pn.g.first) {
+      if (pn.t >= 1000 + callFade) go(0, 'instant');
+    } else if (!pn.live || ((pn === offer || pn === time) && !pn.el.hasAttribute('data-ready'))) go(pn.in1 + 8, 'instant');
   }));
   // Links to a panel (the bar's, or an address ending in #offer) go to its beat once all of it is up.
   const show = (hash: string, behavior: ScrollBehavior) => {
+    if (hash === '#wrist') {
+      go(wrist.h0 + wrist.len * 0.75, behavior);
+      return true;
+    }
     const pn = hash.length > 1 && panels.find((x) => x.g.panel === hash);
     if (pn) {
-      go(pn.g.first ? 0 : Math.max(pn.in1, ...pn.steps.map((st) => st.at)) + 8, behavior);
+      const dest = pn.g.first ? 0 : pn.in1 + 8;
+      if ((pn === time && offer.live) || (pn === offer && time.live)) shortcut(pn, dest);
+      else go(dest, behavior);
       // The focus goes along, so the next Tab is in the panel and not back in the bar.
       const head = pn.el.querySelector<HTMLElement>('h1, h2')!;
       head.tabIndex = -1;
@@ -190,15 +258,14 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   });
   if (location.hash) show(location.hash, 'instant');
 
-  // --- everything, as a function of where the reader is ---
-  const scalebar = story.querySelector('.scalebar');
-  const zoomFrom = segs.find((g) => g.key === 'offer')!.h1, zoomEnd = segs.find((g) => g.key === 'board')!.h0 - 20;
-  // How far the scroll is through the process, whose steps come on one by one: from its first beat to the robot's last.
-  const from = segs.find((g) => g.key === 'arm')!.h0, to = segs.find((g) => g.key === 'body')!.h0 + 6;
+  // One process step at a time, from the arms through the final robot reveal.
+  const from = process.g.h0, to = segs.find((g) => g.key === 'body')!.h0 + 6;
   let through = -1;
-  function apply(p: number) {
+  function apply(p: number, handoff?: number) {
     const x = fromScroll(p * length);
-    S.k = keyAt(x);
+    const key = keyAt(x);
+    if (robot) robot.seek(key);
+    else stage?.seek(key);
     for (const pn of panels) {
       let t;
       if (x <= pn.in0) t = 0;
@@ -207,42 +274,121 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
       else if (x < pn.out1) t = 1000 + ((x - pn.out0) / (pn.out1 - pn.out0)) * 1000;
       else t = 2000;
       const on = t > 0 && t < 2000;
-      if (on !== pn.live) { pn.live = on; pn.el.classList.toggle('live', on); }
-      if (on || pn.t !== t) seek(pn, t);
-      if (on) {
-        // The newest parts are the current ones; those before them stay, quieter where the panel wants that.
-        const n = Math.max(-Infinity, ...pn.steps.filter((st) => x >= st.at).map((st) => st.at));
-        if (n !== pn.n) { pn.n = n; pn.steps.forEach((st) => { st.el.classList.toggle('on', st.at <= n); st.el.classList.toggle('now', st.at === n); });
-          if (pn.g.key === 'offer') choose({ card: Math.min(2, Math.max(0, pn.steps.filter((st) => st.at <= n).length - 1)) });
-        }
+      if (on !== pn.live) {
+        pn.live = on;
+        pn.el.classList.toggle('live', on);
+        if (pn === work) showResults(on);
       }
+      if (on || pn.t !== t) seek(pn, t);
     }
+    // Hand the CTA to the toolbar as soon as it has faded, not when the last word leaves.
+    const showCall = opening.t < 1000 + callFade;
+    if (bar.hasAttribute('data-opening') !== showCall) {
+      bar.toggleAttribute('data-opening', showCall);
+      opening.el.toggleAttribute('data-past-call', !showCall);
+    }
+    const ready = offer.t >= 840 && offer.t <= 1200;
+    if (ready !== offerReady) {
+      offerReady = ready;
+      offer.el.toggleAttribute('data-ready', ready);
+      if (!isStill()) choose({ offerPlaying: ready });
+    }
+    const progress = clamp((x - bridgeStart) / (bridgeEnd - bridgeStart));
+    if (progress * 1000 !== projectIntro.currentTime) {
+      bridge.toggleAttribute('data-active', progress > 0 && progress < 1);
+      projectIntro.seek(progress * 1000);
+    }
+    const costing = time.t >= 840 && time.t <= 1200;
+    if (time.el.hasAttribute('data-ready') !== costing) time.el.toggleAttribute('data-ready', costing);
     const at = reduced ? 1 : Math.round(clamp((x - from) / (to - from)) * 60) / 60;
     if (at !== through) { through = at; choose({ stage: at }); }
-    // The scale bar belongs to the zoom: on from the transistor out to the board, off once there are words again.
-    const sb = x > zoomFrom && x < zoomEnd;
-    if (scalebar && sb !== scalebar.classList.contains('on')) scalebar.classList.toggle('on', sb);
-    palette(x);
+    palette(x, handoff);
   }
-  // Each beat's palette holds from one cut to the next; the words take it too (data-pal).
+  // Keep type, ASCII ink and ground on the same colour curve through the opening, even on reverse.
+  const blendEnd = opening.out1 + (opening.out1 - offer.in0) / 2;
+  function blend(a: string, b: string, f: number) {
+    const left = parseInt(a.slice(1), 16), right = parseInt(b.slice(1), 16);
+    const channel = (shift: number) => Math.round(((left >> shift) & 255) * (1 - f) + ((right >> shift) & 255) * f);
+    return `#${((channel(16) << 16) | (channel(8) << 8) | channel(0)).toString(16).padStart(6, '0')}`;
+  }
   let lastDuo = '';
-  function palette(x: number) {
-    let pal: PaletteName = palettes.story[beats[0].g.key];
+  function palette(x: number, handoff?: number) {
+    let pal: PaletteName = palettes.story[opening.g.key];
     for (const c of cuts) if (x >= c.at) pal = c.to;
-    const light = document.documentElement.dataset.theme === 'light', key = `${light}|${pal}`;
+    const toWork = handoff === undefined && x >= offer.out0 && x < work.in1;
+    const f = inOutSine(clamp(handoff !== undefined ? handoff / 0.42
+      : toWork ? (x - offer.out0) / (work.in1 - offer.out0) : x / blendEnd));
+    const light = document.documentElement.dataset.theme === 'light', key = `${light}|${pal}|${f}|${handoff !== undefined}|${toWork}`;
     if (key === lastDuo) return;
     lastDuo = key;
+    let [ground, ink] = palettes.colours(pal);
+    if (f > 0 && f < 1) {
+      const a = palettes.colours(palettes.story[handoff !== undefined || toWork ? offer.g.key : opening.g.key]);
+      const b = palettes.colours(palettes.story[handoff !== undefined ? time.g.key : toWork ? work.g.key : offer.g.key]);
+      ground = blend(a[0], b[0], f);
+      ink = blend(a[1], b[1], f);
+      story.style.color = ink;
+      story.style.backgroundColor = ground;
+    } else {
+      story.style.removeProperty('color');
+      story.style.removeProperty('background-color');
+    }
     // The shader wants the dark colour first: the ground in the dark theme, the ink in the light one.
-    const [ground, ink] = palettes.colours(pal);
     stage?.setDuo(light ? [ink, ground] : [ground, ink]);
-    story.dataset.pal = pal;
+    if (story.dataset.pal !== pal) story.dataset.pal = pal;
   }
   // The story follows the scroll with a little ease, and always arrives: it runs until it is where the scroll is,
   // however slowly the machine draws. (anime.js's own scroll sync gives up half a second after the last scroll event,
   // which left slow machines between two screens, with no words.)
-  const EASE = 130; // ms to cover about two thirds of what is left
+  const EASE = 65; // ms to cover about two thirds of what is left
   const scrolled = () => clamp(-story.getBoundingClientRect().top / Math.max(1, story.offsetHeight - innerHeight));
   let p = scrolled(), raf = 0, last = 0;
+  // An explicit selection skips the results and goes straight to the estimate.
+  // Skip the intervening track when the words are out of view. Scrolling through it on every
+  // frame makes the sticky canvas lag behind on phones and strands interrupted trips in Work.
+  let travelling = false;
+  function shortcut(dest: Panel, x: number) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    travelling = false;
+    if (reduced || isStill()) {
+      go(x, 'instant');
+      p = scrolled();
+      apply(p);
+      return;
+    }
+    const forward = dest === time, start = performance.now();
+    const source = forward ? offer : time, split = forward ? 0.18 : 0.45;
+    const endOfExit = source.out0 + (source.out1 - source.out0) * 0.52;
+    let crossed = false;
+    p = scrolled();
+    travelling = true;
+    function move(now: number) {
+      const t = clamp((now - start) / (forward ? 2200 : 720));
+      const interrupted = scrolled() !== p;
+      if (interrupted || isStill() || t === 1) {
+        if (!interrupted) go(x, 'instant');
+        travelling = false;
+        raf = 0;
+        p = scrolled();
+        apply(p);
+        return;
+      }
+      if (!crossed && t >= split) {
+        // Park on the bridge, so a swipe continues naturally from the question.
+        go(forward ? (time.in0 + time.in1) / 2 : x, 'instant');
+        p = scrolled();
+        crossed = true;
+      }
+      const enter = (t - split) / (1 - split);
+      const beat = !crossed
+        ? source.out0 + (endOfExit - source.out0) * (t / split)
+        : dest.in0 + (dest.in1 - dest.in0) * (forward ? enter : 0.58 + 0.42 * enter);
+      apply(toScroll(beat) / length, forward ? t : 0.42 * (1 - t));
+      raf = requestAnimationFrame(move);
+    }
+    raf = requestAnimationFrame(move);
+  }
   function follow(now: number) {
     const goal = scrolled();
     p += (goal - p) * (1 - Math.exp(-Math.min(200, now - last) / EASE));
@@ -252,11 +398,19 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     raf = p === goal ? 0 : requestAnimationFrame(follow);
   }
   addEventListener('scroll', () => {
+    if (travelling) return;
     if (exact) { p = scrolled(); apply(p); } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
   }, { passive: true });
   apply(p);
 
   return {
+    useFrames() {
+      stage = null;
+      story.querySelector('.gl')?.remove();
+      robot = frames();
+      robot.fit(process.el, bar);
+      apply(p);
+    },
     // The theme changed: the stage and the words take the palette's side for it.
     repaint() { lastDuo = ''; apply(p); },
     rebuild() {

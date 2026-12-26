@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6e0a30">
+  <title>Kevin Aoun · Datum monograms</title>
+  <link rel="stylesheet" href="../src/styles/fonts.css">
+  <style>
+    :root {
+      --ground: #6e0a30;
+      --ink: #ffa0c9;
+      --margin: clamp(20px, 5vw, 96px);
+      background: var(--ground);
+      color: var(--ink);
+      font: 400 1rem/1.25 var(--text-face);
+    }
+    ::selection { background: var(--ink); color: var(--ground); }
+    body, figure, h1 { margin: 0; }
+    body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: clamp(24px, 5svh, 64px) var(--margin);
+      font-size: clamp(1.1rem, 1.7vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+    h1 { font: 500 clamp(2.5rem, 5.1vw, 6rem)/1 var(--title-face); }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr auto auto;
+    }
+    figure { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+    svg { display: block; fill: currentColor; }
+    .display {
+      place-self: center;
+      width: min(24vw, 42svh, 460px);
+      aspect-ratio: 1;
+      margin-block: 2rem;
+    }
+    figcaption {
+      font-size: clamp(1.25rem, 2vw, 2.25rem);
+      letter-spacing: -0.025em;
+      text-align: center;
+      padding-bottom: clamp(28px, 6svh, 80px);
+    }
+    .sizes {
+      background: var(--ink);
+      color: var(--ground);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(20px, 2.5vw, 52px);
+      padding-block: clamp(24px, 5svh, 64px);
+    }
+    .sizes span {
+      display: grid;
+      grid-template-rows: 48px auto;
+      place-items: center;
+      gap: 0.7rem;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 680px) {
+      header { flex-wrap: wrap; row-gap: 0.4rem; padding-block: 1.5rem; font-size: 1rem; }
+      h1 { font-size: clamp(1.75rem, 8.5vw, 3.5rem); }
+      main { grid-template: repeat(3, 1fr) / 1fr 1fr; }
+      figure { grid-column: span 2; grid-row: auto; grid-template: 1fr auto / subgrid; }
+      .display { width: min(38vw, 18svh); margin: 1rem 0 0.75rem; }
+      figcaption { font-size: 1.1rem; padding-bottom: 1rem; }
+      .sizes { grid-area: 1 / 2 / 3; gap: 3vw; padding: 0; font-size: 0.875rem; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1>Kevin Aoun</h1>Datum monograms</header>
+  <main>
+    <figure>
+      <svg class="display" viewBox="0 0 32 32" role="img" aria-label="Original Datum with a square dot and a short bevel">
+        <!-- Five-unit stems. A 3.5 × 3.5 diagonal terminal is optically the same weight. -->
+        <path id="datum" d="M13.5 0h5v5h-5Z
+          M13.5 8h5v5L24 7.5l3.5 3.5-5.5 5.5H29v5h-7L27.5 27 24 30.5 18.5 25v7h-5v-5L8 21.5H3v-5h7L4.5 11 8 7.5l5.5 5.5Z"/>
+      </svg>
+      <figcaption>Original Datum</figcaption>
+    </figure>
+    <figure>
+      <svg class="display" viewBox="0 0 32 32" role="img" aria-label="Datum with a square dot and a full 45-degree triangle from the left edge to the foot">
+        <path id="square" d="M13.5 0h5v5h-5Z
+          M13.5 8h5v5L24 7.5l3.5 3.5-5.5 5.5H29v5h-7L27.5 27 24 30.5 18.5 25v7h-5L3 21.5v-5h7L4.5 11 8 7.5l5.5 5.5Z"/>
+      </svg>
+      <figcaption>Datum · Square</figcaption>
+    </figure>
+    <figure>
+      <svg class="display" role="img" aria-label="Datum with a triangular base and a small diamond seated directly between the two branches">
+        <path id="diamond"/>
+      </svg>
+      <figcaption>Datum · Diamond</figcaption>
+    </figure>
+  </main>
+  <script type="module">
+    import { MARK_PATH, MARK_VIEWBOX } from '../src/footer/mark.ts';
+
+    const diamond = document.getElementById('diamond');
+    diamond.ownerSVGElement.setAttribute('viewBox', MARK_VIEWBOX);
+    diamond.setAttribute('d', MARK_PATH);
+    for (const mark of document.querySelectorAll('.display')) {
+      const box = mark.getAttribute('viewBox');
+      const id = mark.querySelector('path').id;
+      const sizes = [48, 32, 16].map(size => `
+        <span><svg width="${size}" height="${size}" viewBox="${box}" aria-hidden="true">
+          <use href="#${id}"/>
+        </svg>${size} px</span>`).join('');
+      mark.parentElement.insertAdjacentHTML('beforeend', `<div class="sizes">${sizes}</div>`);
+    }
+  </script>
+</body>
+</html>

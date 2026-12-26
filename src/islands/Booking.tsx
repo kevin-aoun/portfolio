@@ -2,9 +2,9 @@
 // same booking is one link away on cal.com.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { arSA, enUS } from 'react-day-picker/locale';
-import { copy, type Lang } from '../content';
-import { book, calLink, dayKey, freeSlots, zone, type Slots } from '../lib/cal';
-import { getChoice, useChoice } from '../lib/choice';
+import { copy, person, type Lang } from '../content';
+import { book, calLink, dayKey, freeSlots, groupSlots, zone } from '../lib/cal';
+import { useChoice } from '../lib/choice';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
@@ -24,12 +24,65 @@ const AR_WORDS = {
 
 const DAYS = 45; // how far ahead the calendar looks
 
+function Clocks({ lang, timeZone, select }: { lang: Lang; timeZone: string; select: (zone: string) => void }) {
+  const t = copy[lang].contact;
+  const [now, setNow] = useState<number>();
+  const clocks = useMemo(() => Object.entries(t.cities).map(([id, city]) => ({
+    id, city, clock: new Intl.DateTimeFormat('en-GB', { timeZone: id, hour: '2-digit', minute: '2-digit' }),
+  })), [t]);
+  useEffect(() => {
+    let timer: number;
+    function tick() {
+      const stamp = Date.now();
+      setNow(stamp);
+      timer = window.setTimeout(tick, 60000 - stamp % 60000);
+    }
+    tick();
+    return () => clearTimeout(timer);
+  }, []);
+  if (!now) return null;
+  return (
+    <div className="zones" role="group" aria-label={t.times}>
+      <p>{t.times}</p>
+      <div className="city-clocks">
+        {clocks.map(({ id, city, clock }) => (
+          <button key={id} type="button" aria-pressed={timeZone === id} onClick={() => select(id)}>
+            <span>{city}</span><time dir="ltr">{clock.format(now)}</time>
+          </button>
+        ))}
+      </div>
+      {timeZone !== zone() && <button className="zone-reset" type="button" onClick={() => select(zone())}>{t.local}</button>}
+    </div>
+  );
+}
+
 export function Booking({ lang }: { lang: Lang }) {
+  const t = copy[lang].contact;
+  const [timeZone, setTimeZone] = useState(zone);
+  return (
+    <div className="split">
+      <div className="split-head">
+        <h2 id="contact-title"><a href={person.call} target="_blank" rel="noopener">{t.title}</a></h2>
+        <p className="lead">{t.text}</p>
+        <Clocks lang={lang} timeZone={timeZone} select={setTimeZone} />
+      </div>
+      <Schedule lang={lang} timeZone={timeZone} />
+    </div>
+  );
+}
+
+// DayPicker uses local calendar dates. Only convert the day label, never the appointment itself.
+const calendarDay = (key: string) => new Date(`${key}T12:00:00`);
+
+function Schedule({ lang, timeZone }: { lang: Lang; timeZone: string }) {
   const t = copy[lang].booking, dir = copy[lang].dir;
   const root = useRef<HTMLDivElement>(null), head = useRef<HTMLParagraphElement>(null), taken = useRef<HTMLParagraphElement>(null);
-  const [slots, setSlots] = useState<Slots | null>(null);
+  const [starts, setStarts] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [day, setDay] = useState<Date>();
+  const [anchor, setAnchor] = useState<string>();
+  const { days: slots, date } = useMemo(() => groupSlots(starts ?? [], timeZone), [starts, timeZone]);
+  const selected = anchor ?? starts?.[0];
+  const day = selected && date.format(new Date(selected));
   const [start, setStart] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'taken' | 'unsure'>('idle');
   const [sentTo, setSentTo] = useState('');
@@ -41,7 +94,7 @@ export function Booking({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (next.current === 'head' && head.current) { head.current.focus(); next.current = null; }
     if (next.current === 'taken' && taken.current) { taken.current.focus(); next.current = null; }
-    if (next.current === 'times' && slots) {
+    if (next.current === 'times' && starts) {
       const list = [...root.current!.querySelectorAll<HTMLElement>('.time')];
       (list.find((b) => b.dataset.at === last.current) ?? list[0] ?? root.current!.querySelector<HTMLElement>('.rdp-day [tabindex="0"]'))?.focus();
       next.current = null;
@@ -52,9 +105,8 @@ export function Booking({ lang }: { lang: Lang }) {
   useEffect(() => {
     const stop = new AbortController();
     const load = () => freeSlots(new Date(), DAYS, stop.signal).then((s) => {
-      setSlots(s);
-      const first = Object.keys(s).sort()[0];
-      if (first) setDay((d) => (d && s[dayKey(d)] ? d : new Date(`${first}T12:00:00`)));
+      setStarts(s);
+      setAnchor((old) => old && s.includes(old) ? old : s[0]);
     }).catch(() => { if (!stop.signal.aborted) setFailed(true); });
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '1200px 0px' });
     io.observe(root.current!);
@@ -62,23 +114,26 @@ export function Booking({ lang }: { lang: Lang }) {
   }, [round]);
 
   // What they already told the page, offered as the note's first draft: visible, and theirs to change.
-  const { offer, counted, people, hours } = useChoice();
+  const { offer, estimate } = useChoice();
   const draft = useMemo(() => [
     offer && copy[lang].offer.options.find((o) => o.id === offer)!.you,
-    counted && t.task(people, hours),
-  ].filter(Boolean).join('\n'), [offer, counted, people, hours, lang, t]);
+    estimate && copy[lang].time[offer ?? 'build'].note(estimate.first, estimate.second),
+  ].filter(Boolean).join('\n'), [offer, estimate, lang]);
 
   const locale = lang === 'ar' ? 'ar-LB-u-nu-latn' : 'en-US';
-  const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
-  const long = (iso: string) => new Date(iso).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
-  const times = day && slots ? slots[dayKey(day)] ?? [] : [];
+  const clock = useMemo(() => new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric', minute: '2-digit' }), [locale, timeZone]);
+  const time = (iso: string) => clock.format(new Date(iso));
+  const long = (iso: string) => new Date(iso).toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long' });
+  const times = day ? slots[day] ?? [] : [];
+  const city = Object.entries(copy[lang].contact.cities).find(([id]) => id === timeZone)?.[1] ?? timeZone.replace(/_/g, ' ');
+  const today = calendarDay(date.format(new Date()));
 
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!start || state === 'sending') return;
     const f = new FormData(e.currentTarget), email = String(f.get('email')).trim();
     setState('sending');
-    const result = await book({ start, lang, email, name: String(f.get('name')).trim(), notes: String(f.get('notes')).trim() });
+    const result = await book({ start, lang, email, timeZone, name: String(f.get('name')).trim(), notes: String(f.get('notes')).trim() });
     setSentTo(email);
     setState(result);
     if (result === 'done') next.current = 'head';
@@ -90,16 +145,16 @@ export function Booking({ lang }: { lang: Lang }) {
   if (state === 'done' && start) return (
     <div ref={root} className="book book-done" role="status">
       <p className="book-big" ref={head} tabIndex={-1}>{t.done}</p>
-      <p>{long(start)}, <bdi>{time(start)}</bdi></p>
+      <p>{long(start)}, <bdi>{time(start)}</bdi> · <bdi>{city}</bdi></p>
       <p>{t.doneText} <bdi>{sentTo}</bdi>.</p>
     </div>
   );
 
   return (
-    <div ref={root} className="book" data-choice={getChoice().offer ?? undefined}>
+    <div ref={root} className="book" data-choice={offer ?? undefined}>
       {start ? (
         <form className="book-form" onSubmit={send}>
-          <p className="book-big" ref={head} tabIndex={-1}>{long(start)}, <bdi>{time(start)}</bdi></p>
+          <p className="book-big" role="status" ref={head} tabIndex={-1}>{long(start)}, <bdi>{time(start)}</bdi> · <bdi>{city}</bdi></p>
           <button type="button" className="book-back" onClick={() => { next.current = 'times'; setStart(null); setState('idle'); }}>{t.back}</button>
           <div className="book-two">
             <div><Label htmlFor="bk-name">{t.name}</Label><Input id="bk-name" name="name" required autoComplete="name" className="field" /></div>
@@ -111,23 +166,24 @@ export function Booking({ lang }: { lang: Lang }) {
         </form>
       ) : failed ? (
         <p role="alert" className="book-wait">{t.failed} {out()}</p>
-      ) : !slots ? (
+      ) : !starts ? (
         <p className="book-wait" role="status">{t.loading} {out()}</p>
       ) : (
         <>
           <div className="book-pick">
             <Calendar
-              mode="single" required selected={day} onSelect={setDay} month={undefined} defaultMonth={day} dir={dir}
+              key={timeZone} mode="single" required selected={day ? calendarDay(day) : undefined} onSelect={(d) => setAnchor(slots[dayKey(d)][0])}
+              today={today} defaultMonth={day ? calendarDay(day) : today} dir={dir}
               locale={lang === 'ar' ? arSA : enUS} showOutsideDays={false} {...(lang === 'ar' ? AR_WORDS : {})} disabled={(d: Date) => !slots[dayKey(d)]}
-              startMonth={new Date()} endMonth={new Date(Date.now() + DAYS * 864e5)} className="cal"
+              startMonth={today} endMonth={calendarDay(date.format(new Date(starts.at(-1) ?? Date.now())))} className="cal"
             />
-            <div className="times" role="group" aria-label={day ? long(day.toISOString()) : undefined}>
-              {times.length ? times.map((s) => <Button key={s} variant="outline" className="time" data-at={s} onClick={() => { next.current = 'head'; last.current = s; setStart(s); setState('idle'); }}><bdi>{time(s)}</bdi></Button>) : <p>{t.none}</p>}
+            <div className="times" role="group" aria-label={selected && long(selected)}>
+              {times.length ? times.map((s) => <Button key={s} variant="outline" className="time" data-at={s} onClick={() => { next.current = 'head'; last.current = s; setAnchor(s); setStart(s); setState('idle'); }}><bdi>{time(s)}</bdi></Button>) : <p>{t.none}</p>}
             </div>
           </div>
-          <p className="sr-only" role="status">{day && `${long(day.toISOString())}: ${times.length ? `${time(times[0])} – ${time(times[times.length - 1])}` : t.none}`}</p>
+          <p className="sr-only" role="status">{selected && `${long(selected)}: ${times.length ? `${time(times[0])} – ${time(times[times.length - 1])}` : t.none}`}</p>
           {state === 'taken' && <p role="alert" ref={taken} tabIndex={-1}>{t.taken}</p>}
-          <p className="book-zone">{t.zone} <bdi>{zone().replace(/_/g, ' ')}</bdi></p>
+          <p className="book-zone" role="status">{t.zone} <bdi>{city}</bdi></p>
         </>
       )}
     </div>

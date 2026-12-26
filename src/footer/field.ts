@@ -1,5 +1,5 @@
 // The footer's grove: rows of Kevin's tree mark, small, filled and upright, fading up from the line of
-// links. One mark stays in Kevin's token colour, a signature over the ©. The trees follow the pointer: the
+// links. The bottom-left mark stays in the footer's ink. The trees follow the pointer: the
 // ones near it lean away from it, pivoting on their trunks, grow a little and glow faintly, and now and then
 // one lights up in a token colour instead; then they settle back as it moves on. Every change is eased toward its target, never sprung, so nothing shakes. A tap does the same
 // where it lands. The trees grow in from their trunks the first time the footer comes into view.
@@ -11,8 +11,8 @@ const CELLS = 70 * 5; // five full rows up to 3840 px wide; the grid shows whole
 
 export const fieldMarkup = () => `
 <div class="grove" aria-hidden="true">
-  <svg class="tf-defs" width="0" height="0"><symbol id="tree-mark" viewBox="${MARK_VIEWBOX.join(' ')}"><path d="${MARK_PATH}"/></symbol></svg>
-  <div class="grove-grid">${`<span class="tc"><svg viewBox="${MARK_VIEWBOX.join(' ')}"><use href="#tree-mark"/></svg></span>`.repeat(CELLS)}</div>
+  <svg class="tf-defs" width="0" height="0"><symbol id="tree-mark" viewBox="${MARK_VIEWBOX}"><path d="${MARK_PATH}"/></symbol></svg>
+  <div class="grove-grid">${`<span class="tc"><svg viewBox="${MARK_VIEWBOX}"><use href="#tree-mark"/></svg></span>`.repeat(CELLS)}</div>
 </div>`;
 
 export function initField({ reduced }: { reduced: boolean }) {
@@ -34,8 +34,9 @@ export function initField({ reduced }: { reduced: boolean }) {
     rows = tops.size;
     cols = Math.round(cells.length / Math.max(1, rows));
     all.forEach((el) => el.classList.remove('acc'));
-    // The signature: the bottom-left tree, straight above the ©.
-    cells[(rows - 1) * cols]?.classList.add('acc');
+    // The first cell in an RTL grid is on the right.
+    const left = getComputedStyle(grid).direction === 'rtl' ? cells.length - 1 : cells.length - cols;
+    cells[left]?.classList.add('acc');
     // Centres in the grove's own box, where the pointer is measured too.
     ctr = cells.map((el) => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + el.offsetHeight / 2]);
     pitch = cells[0]?.offsetWidth || 56;
@@ -112,6 +113,7 @@ export function initField({ reduced }: { reduced: boolean }) {
     if (!(h >= 0) || el.classList.contains('acc')) return; // only a tree showing a colour answers
     if (h !== ORDER[pins.size]) {
       for (const p of pins.size === ORDER.length ? cells : pins.keys()) {
+        if (p.classList.contains('acc')) continue;
         const { color, opacity, filter } = getComputedStyle(p);
         p.classList.remove('pin');
         p.animate([{ color, opacity, filter, offset: 0 }], { duration: 350, easing: 'ease-out' });

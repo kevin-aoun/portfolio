@@ -1,5 +1,5 @@
 // Procedural surfaces, drawn on canvases in the active look's colours: the GH100-style die floorplan,
-// the interposer's through-silicon vias and the board's traces.
+// and the interposer's through-silicon vias.
 import * as THREE from 'three';
 
 export const DIE_MM = 28.5; // GH100 is 814 mm², about 28.5 mm on a side
@@ -101,26 +101,3 @@ export function dotsTexture(bg: string, dot: string, n = 64, r = 0.18) {
   return t;
 }
 
-export function tracesTexture(bg: string, line: string, alpha = 0.35) {
-  const S = 1024, c = document.createElement('canvas');
-  c.width = c.height = S;
-  const g = c.getContext('2d')!;
-  g.fillStyle = bg; g.fillRect(0, 0, S, S);
-  g.strokeStyle = line; g.globalAlpha = alpha; g.lineWidth = 2; g.lineCap = 'round';
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 140; i++) {
-    let x = rnd() * S, y = rnd() * S;
-    g.beginPath(); g.moveTo(x, y);
-    for (let k = 0; k < 4; k++) {
-      const len = 40 + rnd() * 160, dir = Math.floor(rnd() * 4);
-      if (dir === 0) x += len; else if (dir === 1) y += len; else if (dir === 2) { x += len * 0.7; y += len * 0.7; } else { x += len * 0.7; y -= len * 0.7; }
-      g.lineTo(x, y);
-    }
-    g.stroke();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}

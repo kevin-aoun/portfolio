@@ -3,25 +3,31 @@
 import { person, type Lang } from '../content';
 
 const API = 'https://api.cal.com/v2';
-export type Slots = Record<string, string[]>; // free start times by day (YYYY-MM-DD in the visitor's time zone)
+// Re-group the same instants when the visitor changes zone. A late slot can move to another day or month.
+export function groupSlots(starts: string[], timeZone: string) {
+  const date = new Intl.DateTimeFormat('sv-SE', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  const days: Record<string, string[]> = {};
+  for (const iso of starts) (days[date.format(new Date(iso))] ??= []).push(iso);
+  return { days, date };
+}
 
 export const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export async function freeSlots(from: Date, days: number, signal?: AbortSignal): Promise<Slots> {
+export async function freeSlots(from: Date, days: number, signal?: AbortSignal): Promise<string[]> {
   const end = new Date(from);
   end.setDate(end.getDate() + days);
   const q = new URLSearchParams({ eventTypeId: String(person.eventTypeId), start: dayKey(from), end: dayKey(end), timeZone: zone() });
   const res = await fetch(`${API}/slots?${q}`, { headers: { 'cal-api-version': '2024-09-04' }, signal });
   if (!res.ok) throw new Error(`cal.com slots: ${res.status}`);
   const { data } = (await res.json()) as { data: Record<string, { start: string }[]> };
-  return Object.fromEntries(Object.entries(data).filter(([, list]) => list.length).map(([day, list]) => [day, list.map((s) => s.start)]));
+  return Object.values(data).flatMap((list) => list.map((s) => s.start)).sort((a, b) => Date.parse(a) - Date.parse(b));
 }
 
-export type Booking = { start: string; name: string; email: string; notes: string; lang: Lang };
+export type Booking = { start: string; name: string; email: string; notes: string; lang: Lang; timeZone: string };
 // 'taken': someone else got there first, so another time will do. 'unsure': no clear answer, so it may have gone
 // through, and trying again could book twice.
-export async function book({ start, name, email, notes, lang }: Booking): Promise<'done' | 'taken' | 'unsure'> {
+export async function book({ start, name, email, notes, lang, timeZone }: Booking): Promise<'done' | 'taken' | 'unsure'> {
   try {
     const res = await fetch(`${API}/bookings`, {
       method: 'POST',
@@ -29,7 +35,7 @@ export async function book({ start, name, email, notes, lang }: Booking): Promis
       body: JSON.stringify({
         start: new Date(start).toISOString(),
         eventTypeId: person.eventTypeId,
-        attendee: { name, email, timeZone: zone(), language: lang },
+        attendee: { name, email, timeZone, language: lang },
         ...(notes ? { bookingFieldsResponses: { notes } } : {}),
       }),
     });

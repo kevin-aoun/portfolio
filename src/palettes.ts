@@ -21,7 +21,7 @@ export const PALETTES: Record<PaletteName, { dark: [string, string]; light: [str
 const root = document.documentElement;
 export const palettes = {
   // Each story beat's palette, by its hold's key; the opening takes the first one's.
-  story: { open: 'rust', offer: 'azure', board: 'wine', chip: 'forest', arm: 'aubergine' } as Record<string, PaletteName>,
+  story: { open: 'rust', offer: 'azure', work: 'wine', time: 'forest', arm: 'aubergine' } as Record<string, PaletteName>,
   // A palette's [ground, ink] in the theme now showing.
   colours: (name: PaletteName): [string, string] => PALETTES[name]?.[root.dataset.theme === 'light' ? 'light' : 'dark'],
 };
@@ -46,12 +46,11 @@ export function initPalettes() {
 export function followBlocks() {
   const blocks = [...document.querySelectorAll<HTMLElement>('.story, .sec, .foot')], meta = document.querySelector('meta[name="theme-color"]');
   let last = '';
-  // On phones the bar lies flat across the top (base.css), so there the edges follow the block under it, and so does it.
-  const phone = matchMedia('(max-width: 900px)'), bar = document.querySelector<HTMLElement>('.bar');
+  // On phones the browser chrome follows the block at the top edge.
+  const phone = matchMedia('(max-width: 900px)');
   const paint = () => {
     const at = phone.matches ? 28 : innerHeight / 2;
     const el = blocks.find((b) => { const r = b.getBoundingClientRect(); return r.top <= at && r.bottom > at; }) ?? blocks[0];
-    if (bar) { if (phone.matches) bar.dataset.pal = el.dataset.pal; else delete bar.dataset.pal; }
     const [ground, ink] = palettes.colours(el.dataset.pal as PaletteName) ?? [], key = ground + ink;
     if (!ground || key === last) return;
     last = key;
@@ -62,7 +61,8 @@ export function followBlocks() {
   addEventListener('scroll', paint, { passive: true });
   addEventListener('resize', paint);
   // The story changes palette between beats as it eases to the scroll, after the scroll events have stopped.
-  new MutationObserver(paint).observe(blocks[0], { attributes: true, attributeFilter: ['data-pal'] });
+  const changes = new MutationObserver(paint);
+  changes.observe(blocks[0], { attributes: true, attributeFilter: ['data-pal'] });
   paint();
   return () => { last = ''; paint(); };
 }

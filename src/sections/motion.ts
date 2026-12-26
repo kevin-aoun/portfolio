@@ -58,7 +58,7 @@ function carousel(reduced: boolean) {
   dots.forEach((d, i) => d.addEventListener('click', () => track.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: reduced ? 'instant' : 'smooth' })));
 }
 
-// Projects: the row you point at or focus brings up its card; scrolling, the row level with the square's middle does.
+// Projects: point at a row or scroll it past the middle of the drawing to show its card.
 function projectCards(reduced: boolean) {
   const rows = [...document.querySelectorAll('.pj-row')];
   const cards = [...document.querySelectorAll('.pj-card')];
@@ -72,15 +72,11 @@ function projectCards(reduced: boolean) {
     const lines = cards[i].querySelectorAll('.art > *'); // none on the orb, which draws itself
     if (!reduced && lines.length) animate(lines, { opacity: [0.25, 1], duration: 420, delay: stagger(5), ease: 'outQuad' });
   };
-  rows.forEach((r, i) => {
-    r.addEventListener('pointerenter', () => pick(i));
-    r.addEventListener('focusin', () => pick(i));
-  });
-  // Scrolling steers only while the reader is not pointing at or tabbing through the list.
+  rows.forEach((r, i) => r.addEventListener('pointerenter', () => pick(i)));
   const list = rows[0].parentElement!, stage = document.querySelector('.pj-stage')!;
   const level = () => {
     const s = stage.getBoundingClientRect();
-    if (!s.height || s.bottom < 0 || s.top > innerHeight || list.matches(':hover, :focus-within')) return; // hidden (phones) or off screen
+    if (!s.height || s.bottom < 0 || s.top > innerHeight || list.matches(':hover')) return;
     const y = s.top + s.height / 2;
     const gap = (r: Element) => { const b = r.getBoundingClientRect(); return Math.max(b.top - y, y - b.bottom, 0); };
     pick(rows.reduce((best, r, k) => (gap(r) < gap(rows[best]) ? k : best), 0));

@@ -5,7 +5,6 @@ body { background: var(--bg); min-height: 100svh; }
 .plan-back a { text-decoration: none; }
 .plan h1 { margin-top: var(--s5); font: var(--title-weight) calc(var(--step-head) * 0.8 * var(--title-scale)) / var(--title-leading) var(--title-face); letter-spacing: var(--title-tracking); text-wrap: balance; }
 .plan-made { margin-top: 20px; padding: 16px 20px; border-radius: var(--radius-panel); background: var(--bg-2); }
-.plan-made a { text-decoration: underline; }
 .plan h2 { margin-top: 40px; margin-bottom: 8px; font-size: var(--step-lead); font-weight: var(--strong); line-height: 1.25; }
 .plan p, .plan li { text-wrap: pretty; }
 .plan-dates { display: grid; gap: 10px; }

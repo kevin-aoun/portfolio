@@ -20,8 +20,9 @@ type Header = { grp: Group; side: number; j: number; name: string; vAt: number; 
 type Part = {
   mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; home: THREE.Vector3; off: THREE.Vector3; grp: Group; j: number; f: number; flash: number;
   hue: number; tone: number; spin: THREE.Quaternion; kin: number; delay: number; k: number;
+  spread: THREE.Vector3 | null;
 };
-export type Pose = Record<'robIn' | 'arm' | 'torso' | 'legs' | 'head' | 'chipUp' | 'glow', number>;
+export type Pose = Record<'robIn' | 'arm' | 'torso' | 'legs' | 'head' | 'chipUp' | 'glow' | 'detail', number>;
 function exploded({ grp, side: s, j, name }: Header): [number, number, number] {
   if (grp === 'arm') return [s * (110 + 30 * j), 40 - 36 * j, 8 * j];
   if (grp === 'legs') return [s * (40 + 16 * j), -110 - 56 * j, 22 * j + (name.includes('ankle_roll') ? 60 : 0)];
@@ -33,6 +34,7 @@ export function buildRobot() {
   const group = new THREE.Group();
   const parts: Part[] = [];
   let span: Partial<Record<Group, number>> = {};
+  const wristCenter = new THREE.Vector3(215, -530, 105);
   // The parts arrive with the file; until then the robot is just empty.
   async function load(url: string) {
     const buf = await (await fetch(url)).arrayBuffer();
@@ -41,6 +43,9 @@ export function buildRobot() {
     const at = 4 + hl, [cx, cy, cz] = head.center, [hx, hy, hz] = head.half;
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    // Computing creased normals for the whole model in one task stalls the first scroll.
+    let slice = performance.now();
+    const loaded: Part[] = [];
     for (const h of head.parts) {
       const q = new Int16Array(buf, at + h.vAt, h.nv * 3);
       const pv = new THREE.Vector3(...h.pivot);
@@ -60,16 +65,29 @@ export function buildRobot() {
       mesh.frustumCulled = false;
       mesh.visible = false;
       const off = new THREE.Vector3(...exploded(h));
-      parts.push({
-        mesh, home: pv, off, grp: h.grp, j: h.j, f: -1, flash: -1e9, hue: parts.length % 5,
+      // In the close-up separate the three wrist axes, palm and phalanges about the palm.
+      // Store the delta from the full-body explosion so the same meshes can carry both views.
+      const spread = h.grp === 'arm' && h.side === 1 && h.j >= 4
+        ? mid.clone().sub(wristCenter).multiplyScalar(1.25).sub(off)
+        : null;
+      if (spread && h.name.includes('thumb')) spread.x -= 56;
+      if (spread && h.j < 7) spread.x += (5 - h.j) * 46;
+      loaded.push({
+        mesh, home: pv, off, spread, grp: h.grp, j: h.j, f: -1, flash: -1e9, hue: loaded.length % 5,
         // Shells light, the small links between them (motors, brackets) darker.
         tone: h.grp === 'head' || h.grp === 'torso' ? 1 : Math.round(h.j) % 2 ? 3 : 1,
         spin: h.grp === 'head' ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.45) : new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 0.7, rnd() * 0.7, rnd() * 0.7)),
         kin: clamp(off.clone().add(mid).length() / 1500), // nearer the chip, sooner on
         delay: ((90 - mid.y) / 1320) * 620, // the light-up runs head to toe
       } as Part);
-      group.add(mesh);
+      if (performance.now() - slice > 5) {
+        // ES2023: a task boundary lets input run while the rest of the meshes decode.
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        slice = performance.now();
+      }
     }
+    for (const part of loaded) group.add(part.mesh);
+    parts.push(...loaded);
     span = {};
     for (const p of parts) span[p.grp] = Math.max(span[p.grp] ?? 0, p.j);
     for (const p of parts) p.k = span[p.grp] ? p.j / span[p.grp]! : 0;
@@ -105,14 +123,17 @@ export function buildRobot() {
       const { mesh } = part;
       const t = part.grp === 'head' ? headT : p[part.grp];
       const sp = Math.max(1, span[part.grp]! * 0.5);
-      const f = ease(clamp(t * (1 + sp) - part.k * sp));
+      const f = part.spread && p.detail === 1
+        ? ease(clamp(t * 1.15 - (part.j - 4) * 0.027))
+        : ease(clamp(t * (1 + sp) - part.k * sp));
       if (f >= 1 && part.f < 1 && part.f >= 0 && !reduced) part.flash = now;
       part.f = f;
-      const pop = ease(clamp(p.robIn * 2.2 - part.kin * 1.2));
+      const pop = ease(clamp(p.robIn * 2.2 - part.kin * 1.2)) * (part.spread ? 1 : 1 - p.detail);
       mesh.visible = pop > 0.001;
       if (!mesh.visible) continue;
       mesh.position.copy(part.home).addScaledVector(part.off, 1 - f);
-      mesh.quaternion.copy(_q.set(0, 0, 0, 1).slerp(part.spin, 1 - f));
+      if (part.spread) mesh.position.addScaledVector(part.spread, (1 - f) * p.detail);
+      mesh.quaternion.copy(_q.set(0, 0, 0, 1).slerp(part.spin, (1 - f) * (1 - p.detail)));
       mesh.scale.setScalar(pop);
       // Colour: a part's flash as it locks in, then the light-up sweeping past.
       let k = 0, c: THREE.Color | null = null;

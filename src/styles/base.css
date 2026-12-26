@@ -112,17 +112,13 @@ ol, ul { padding: 0; list-style: none; }
    component's own shadow or reset can take it off. A heading or a message that is only handed the focus shows none. */
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; --tw-ring-shadow: 0 0 #0000; }
 [tabindex='-1']:not(a, button, input, textarea, [role]):focus { outline: none; }
-.bite [data-slot='slider-thumb']:focus-visible { outline-offset: 7px; } /* clear of the ring it always has */
-.offer:focus-visible { outline-color: currentColor; outline-offset: -7px; border-radius: 16px; } /* inside: the carousel clips */
 
 @layer site {
 /* The bar: a small pane of glass floating over the stage. */
 .bar { position: fixed; z-index: 40; top: var(--bar-top); left: 50%; transform: translateX(-50%); height: var(--bar-h); display: flex; align-items: center; gap: 2px; padding-inline: 16px 4px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); font-size: var(--step-small); white-space: nowrap; transition: background-color 400ms, border-color 400ms; }
-/* The mark (Kevin's tree, in ink) stands for the name: 20px tall in the 48px bar, so it sits 14px from top and
-   bottom and 16px from the bar's rounded end. The viewBox is the mark's own bounds, so it centres
-   on its ink, not on the margin the drawing had. The link stays 44px tall to tap. */
+/* The square monogram stays centred in a 44px-tall tap target. */
 .wordmark { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: var(--strong); text-decoration: none; margin-inline-end: 8px; }
-.wordmark .mark { flex: none; width: 16px; height: 20px; fill: currentColor; }
+.wordmark .mark { flex: none; width: 20px; height: 20px; fill: currentColor; }
 .bar nav { display: flex; }
 .bar nav a { padding: 8px 12px; color: var(--muted); text-decoration: none; border-radius: var(--radius); transition: color 200ms; }
 .bar nav .bar-call { color: var(--ink); font-weight: var(--strong); }
@@ -158,17 +154,9 @@ ol, ul { padding: 0; list-style: none; }
   box-shadow: 0 12px 32px -16px color-mix(in oklab, var(--ink) 60%, transparent);
 }
 /* Once round, when the button comes on, and the edge is plain again. */
-:is(.panel.live :not([data-step]) > .btn-cta, .panel.live .on .btn-cta, .lit, .book-form .btn-cta, .plan .btn-cta) { animation: cta-light 4s linear; }
+:is(.panel.live .btn-cta, .lit, .book-form .btn-cta, .plan .btn-cta) { animation: cta-light 4s linear; }
 @keyframes cta-light { 0% { --cta-a: 0deg; --cta-on: 0%; } 12%, 85% { --cta-on: 100%; } 100% { --cta-a: 360deg; --cta-on: 0%; } }
 @media (prefers-reduced-motion: reduce) { .btn-cta { animation: none !important; } }
-[data-still] .btn-cta { animation: none; }
-/* The pause button: an icon in the ink, quieter than any button that leads somewhere. */
-.hold { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: color 200ms, background-color 200ms; }
-.hold:hover { color: var(--ink); background: var(--glass-edge); }
-.hold svg { width: 12px; height: 12px; }
-html:not([data-still]) .hold-play, [data-still] .hold-pause { display: none; }
-html:not(.js) .hold { display: none; }
-@media (prefers-reduced-motion: reduce) { .hold { display: none; } }
 @media (hover: hover) and (pointer: fine) {
   .btn:not(.btn-cta, .btn-solid):hover { background: var(--glass-strong); border-color: color-mix(in oklab, var(--hue) 55%, var(--glass-edge)); }
   .btn-cta:hover { --cta-fill: color-mix(in oklab, var(--ink) 86%, var(--bg)); }
@@ -182,30 +170,7 @@ html:not(.js) .hold { display: none; }
 .hues > :nth-child(5n+4) { --hue: var(--c3); }
 .hues > :nth-child(5n+5) { --hue: var(--c4); }
 
-/* The tokenizer view: OpenAI's five token colours, exactly, on either theme. */
-:lang(ar) .tokview { font-family: var(--text-face); }
-.tokview { font-family: var(--mono-face); font-size: var(--tk-size, var(--step-small)); line-height: 1.75; color: var(--ink); overflow-wrap: anywhere; }
-.tk { white-space: pre-wrap; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-:root { --tk0: rgba(107, 64, 216, 0.4); --tk1: rgba(104, 222, 122, 0.5); --tk2: rgba(244, 172, 54, 0.5); --tk3: rgba(239, 65, 70, 0.5); --tk4: rgba(39, 181, 234, 0.5); }
-.tk0 { background: var(--tk0); }
-.tk1 { background: var(--tk1); }
-.tk2 { background: var(--tk2); }
-.tk3 { background: var(--tk3); }
-.tk4 { background: var(--tk4); }
-/* Token IDs: each ID on its token's colour, a small gap between them. Only real tokens carry an ID; the
-   system prompt's "2,048 tokens" chip stays as it is. */
-.show-ids .tk[data-id] { font-size: 0; }
-.show-ids .tk[data-id]::after { content: attr(data-id); font-size: var(--tk-size, var(--step-small)); padding: 0 0.3em; margin-right: 0.3rem; background: inherit; box-shadow: inherit; }
-/* Where the IDs come from, said only while they are shown. */
-.idnote { display: none; font-size: var(--step-small); color: var(--muted); }
-.show-ids .idnote, .show-ids + .idnote { display: block; }
-.tokswitch { display: inline-flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); font-size: var(--step-small); }
-.tokswitch button { border: 0; background: transparent; color: var(--muted); padding: 4px 12px; border-radius: 8px; cursor: pointer; transition: color 200ms, background-color 200ms; min-height: 36px; }
-.tokswitch button[aria-pressed="true"] { background: var(--glass-edge); color: var(--ink); }
-.tokswitch button:hover { color: var(--ink); }
-.counts { display: flex; gap: 32px; font-variant-numeric: tabular-nums; }
-.counts dt { font-weight: var(--strong); font-size: var(--step-small); }
-.counts dd { margin: 0; font-size: var(--step-lead); line-height: 1.2; }
+:root { --tk0: rgba(107, 64, 216, 0.4); }
 
 @media (max-width: 720px) {
   .bar { padding-inline: 14px 4px; max-width: calc(100vw - 16px); }
@@ -222,12 +187,28 @@ html:not(.js) .hold { display: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Phones: no floating pill. The bar lies flat across the top in the colours of the block under it (palettes.ts), with
-   one button in it, the way to the calendar, always in reach. */
+/* The calendar link moves to the bar once the opening button leaves. */
+.bar[data-opening] .bar-call { display: none; }
+.bar[data-opening] .wordmark .mark { width: 26px; height: 26px; }
+.bar { width: max-content; color: var(--ink); }
+.bar :is(.lang, .theme, nav a) { color: var(--ink); }
+/* Float inside the existing 56px reserved by the mobile story camera. */
 @media (max-width: 900px) {
-  .bar { left: 0; right: 0; max-width: none; padding-inline: var(--margin); transform: none; gap: 4px; border: 0; border-radius: 0; background: var(--bg); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
-  .wordmark { margin-inline-end: auto; }
-  .bar nav { order: 3; align-items: center; margin-inline-start: 6px; font-size: 1rem; }
-  .bar nav .bar-call, .bar nav .bar-call:hover, .bar nav .bar-call[aria-current='true'] { display: grid; place-items: center; min-height: 40px; padding: 0 18px; background: var(--ink); color: var(--bg); }
+  .bar { top: 6px; height: 48px; padding-inline: 4px; gap: 2px; }
+  .wordmark { min-width: 44px; justify-content: center; margin: 0; }
+  .bar nav { order: 3; align-items: center; font-size: 1rem; }
+  .bar:not([data-opening]) nav .bar-call { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; background: var(--ink); color: var(--bg); }
+  .lang { padding-inline: 6px; min-height: 44px; }
 }
+@media (max-width: 360px) {
+  .bar { gap: 0; }
+  .bar .lang { padding-inline: 2px; min-width: 44px; }
+  .bar:not([data-opening]) nav .bar-call { padding-inline: 8px; font-size: 0.875rem; }
+}
+:is(a.btn-cta, .bar-call, .book-out, .composer .btn, .about-links a, .about-facts a[href^='mailto:'], .foot-links a)::after {
+  content: ''; display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.14em; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19 19 5M5 5h14v14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:is(.bar-call, .book-out, .composer .btn, .about-links a, .about-facts a[href^='mailto:'], .plan .btn-cta)::after { margin-inline-start: 0.4em; }
+:dir(rtl):is(a.btn-cta, .bar-call, .book-out, .composer .btn)::after { transform: scaleX(-1); }
 }

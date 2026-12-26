@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kevin Aoun · Footer</title>
+  <link rel="stylesheet" href="../src/styles/fonts.css">
+  <link rel="stylesheet" href="../src/styles/app.css">
+  <style>
+    body { min-height: 100svh; display: grid; align-items: center; background: var(--bg); }
+  </style>
+</head>
+<body data-pal="ice">
+  <!--slot:footer-->
+  <script type="module">
+    import { initField } from '../src/footer/field.ts';
+    import { initPalettes } from '../src/palettes.ts';
+    initPalettes();
+    initField({ reduced: matchMedia('(prefers-reduced-motion: reduce)').matches });
+  </script>
+</body>
+</html>

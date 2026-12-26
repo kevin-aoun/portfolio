@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kevin Aoun · What I do</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../src/styles/fonts.css">
+  <link rel="stylesheet" href="../src/styles/app.css">
+  <style>
+    /* Each concept already reserves space for the bar. */
+    html { scroll-padding-top: 0; }
+    body { background: var(--bg); color: var(--ink); }
+    main { margin-inline: auto; width: min(88%, 78rem); }
+    section { min-height: 100svh; display: grid; align-content: center; padding-block: 92px 56px; }
+    h1, h2, dt { font: var(--title-weight) var(--size)/1.03 var(--title-face); letter-spacing: -0.025em; text-wrap: balance; }
+    :lang(ar):is(h1, h2, dt) { letter-spacing: normal; line-height: 1.12; font-size: calc(var(--size) * 1.16); }
+    h1, h2 { --size: clamp(2.5rem, 6.7vw, 6rem); }
+    dd, section p { font-size: var(--step-lead); line-height: 1.46; text-wrap: pretty; }
+    :lang(ar):is(dd, p) { line-height: 1.7; }
+    .pairs { display: grid; gap: clamp(36px, 9svh, 104px); }
+    .pairs > div { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 6%; }
+    dt { --size: clamp(1.875rem, 3.75vw, 3.3125rem); }
+    .dialogue { display: grid; grid-template-columns: 2fr 3fr; gap: 8%; align-items: start; }
+    .dialogue h2 { --size: min(5.6vw, 5rem); max-inline-size: 6em; }
+    .questions { display: grid; gap: clamp(18px, 4svh, 40px); }
+    summary { cursor: pointer; list-style: none; display: flex; gap: 1.25rem; align-items: baseline; justify-content: space-between; min-height: 44px; text-wrap: pretty; font-size: clamp(1.25rem, 2.12vw, 2rem); line-height: 1.25; letter-spacing: var(--display-tracking); }
+    summary:lang(ar) { line-height: 1.5; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ''; display: block; flex: none; width: 0.7em; height: 0.7em; align-self: flex-start; margin-block-start: 0.32em; background: currentColor; clip-path: polygon(43% 0,57% 0,57% 43%,100% 43%,100% 57%,57% 57%,57% 100%,43% 100%,43% 57%,0 57%,0 43%,43% 43%); }
+    details[open] summary::after { clip-path: inset(43% 0); }
+    details:not([open]) summary { color: color-mix(in srgb, var(--ink) 76%, var(--bg)); }
+    details p { margin-block-start: 12px; padding-inline-end: 10%; font-size: var(--step-body); max-width: 49ch; }
+    #focus { justify-items: center; text-align: center; }
+    .topics { display: flex; justify-content: center; gap: clamp(16px, 4vw, 64px); margin-bottom: clamp(32px, 6svh, 64px); }
+    .topics label { position: relative; display: grid; align-items: center; min-height: 44px; cursor: pointer; font-size: var(--step-body); }
+    .topics input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .topics label:not(:has(:checked)) { color: var(--muted); }
+    .topics label:has(:checked) { text-decoration: underline; text-underline-offset: 0.45em; text-decoration-thickness: 0.12em; }
+    .topics label:has(:focus-visible) { outline: 2px solid; outline-offset: 5px; }
+    summary, .topics label { touch-action: manipulation; }
+    @media (hover:hover) and (pointer:fine) {
+      .topics label:not(:has(:checked)):hover, details:not([open]) summary:hover { color: var(--ink); }
+    }
+    #focus h2 { max-width: 15em; }
+    #focus p { margin-block-start: clamp(24px, 4svh, 48px); max-width: 40ch; text-wrap: balance; }
+    .responses { display: grid; justify-items: center; }
+    .responses article { grid-area: 1 / 1; display: grid; justify-items: center; align-content: center; }
+    .responses article[aria-hidden="true"] { visibility: hidden; }
+    @media (max-width: 900px) {
+      main { width: min(88%, 36rem); }
+      section { padding-block: 80px 36px; }
+      .pairs > div { grid-template-columns: 1fr; gap: 10px; }
+      dt { --size: clamp(1.5rem, 7.65vw, 2.875rem); }
+      .pairs { gap: clamp(32px, 6svh, 60px); }
+      dd { font-size: var(--step-body); }
+      .dialogue { grid-template-columns: 1fr; gap: clamp(28px, 5svh, 48px); }
+      .dialogue h2 { max-inline-size: none; --size: clamp(2rem, 9vw, 3.75rem); }
+      .questions { gap: clamp(20px, 3.75svh, 32px); }
+      summary { gap: 16px; align-items: center; }
+      summary::after { width: 16px; height: 16px; }
+      details p { padding-inline-end: 20px; }
+      #focus h2 { --size: clamp(1.625rem, 9.5vw, 3.75rem); }
+      .topics label { font-size: 1rem; }
+    }
+    @media (max-height: 680px) and (max-width: 900px) {
+      section { padding-block: 68px 24px; }
+      .questions { gap: 12px; }
+      .pairs { gap: 24px; }
+      summary { font-size: 1.125rem; }
+      dd, details p { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body data-pal="azure">
+  <main>
+    <section id="pairs"><h1 class="sr-only"></h1><dl class="pairs"></dl></section>
+    <section id="questions"><div class="dialogue"><h2></h2><div class="questions"></div></div></section>
+    <section id="focus">
+      <div class="topics" role="radiogroup"></div>
+      <div class="responses" aria-live="polite"></div>
+      <div class="open-call"><a class="btn-cta inline-flex items-center justify-center rounded-full min-h-13 text-lg"></a></div>
+    </section>
+  </main>
+  <script type="module">
+    import { copy } from '../src/content.ts';
+    import { initTheme } from '../src/theme.ts';
+
+    const ar = new URLSearchParams(location.search).get('lang') === 'ar';
+    const lang = ar ? 'ar' : 'en';
+    const t = copy[lang];
+    const home = ar ? '/ar/' : '/';
+    const root = document.documentElement;
+    root.lang = lang;
+    root.dir = t.dir;
+    const nav = fetch(home).then(response => response.text());
+    const cases = ar ? [
+      ['فاتورة الـ AI نطّت.', 'بلاقي ليش زادت الفاتورة وشو فينا نوفّر من دون ما يتراجع المنتج.'],
+      ['من وين منبلّش؟', 'بعطيكن خطّة مكتوبة: وين بيفيد الـ AI، شو منعمل بالأول، قدّيش بيكلّف وشو منترك.'],
+      ['ما عنّا وقت نبني.', t.offer.options[2].me],
+    ] : [
+      ['Our AI bill jumped.', 'I find out why and show you what to cut without making the product worse.'],
+      ['Where do we start?', 'You get a written plan: where AI helps, what to build first, what it costs and what to skip.'],
+      ['No time to build.', t.offer.options[2].me],
+    ];
+    document.querySelector('h1').textContent = t.nav.offer;
+    document.querySelector('.pairs').innerHTML = cases.map(([why, how]) => `<div><dt>${why}</dt><dd>${how}</dd></div>`).join('');
+    document.querySelector('.dialogue h2').textContent = ar ? 'هيدا وضعكن؟' : 'Sound like you?';
+    const extra = ar ? { you: 'بدّي AI بكل شي.', me: 'ما تحجز مكالمة. بس كمّل نزول، رح تعجبك الرسوم.' }
+      : { you: 'We want AI everywhere.', me: 'Don’t book a call. But keep scrolling, you’ll enjoy the animations.' };
+    document.querySelector('.questions').innerHTML = [...t.offer.options, extra].map(({you, me}, i) => `
+      <details name="situations" ${i === 0 ? 'open' : ''}><summary>${you}</summary><p>${me}</p></details>`).join('');
+    const topics = document.querySelector('.topics');
+    topics.setAttribute('aria-label', t.nav.offer);
+    topics.innerHTML = t.offer.options.map(({topic}, i) => `<label><input type="radio" name="topic" value="${i}" ${i === 0 ? 'checked' : ''}>${topic}</label>`).join('');
+    const responses = document.querySelector('.responses');
+    responses.innerHTML = t.offer.options.map(({question, me}, i) =>
+      `<article aria-hidden="${i !== 0}"><h2>${question}</h2><p>${me}</p></article>`
+    ).join('');
+    topics.addEventListener('change', event => {
+      for (const [i, panel] of [...responses.children].entries()) panel.ariaHidden = String(i !== Number(event.target.value));
+    });
+    const cta = document.querySelector('#focus a');
+    cta.href = home + '#contact';
+    cta.textContent = t.cta.offer;
+
+    // Show the actual portfolio toolbar in context.
+    const bar = new DOMParser().parseFromString(await nav, 'text/html').querySelector('.bar');
+    bar.removeAttribute('data-opening');
+    for (const link of bar.querySelectorAll('a[href^="#"]')) link.href = home + link.hash;
+    const language = bar.querySelector('.lang');
+    const syncLanguage = () => {
+      const active = [...document.querySelectorAll('section')].find(s => s.getBoundingClientRect().bottom > innerHeight / 2);
+      language.href = 'offer.html' + (ar ? '' : '?lang=ar') + '#' + active.id;
+    };
+    document.body.prepend(bar);
+    initTheme();
+    await document.fonts.ready;
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    syncLanguage();
+    language.addEventListener('click', syncLanguage);
+  </script>
+</body>
+</html>

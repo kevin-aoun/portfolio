@@ -1,44 +1,86 @@
-// The hated task, felt rather than counted: tap the people stuck with it, drag how much of their week it eats, and
-// watch it eat a year, week by week, until a date. The year is 48 work weeks of 40 hours, four to a month. It says
-// what the task takes, never how much of it AI would save.
+import { useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { copy, type Lang } from '../content';
 import { choose, useChoice } from '../lib/choice';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Pixels } from '../sections/Pixels';
 
-const CREW = [1, 2, 3, 4, 5, 6, 7, 8];
+const examples = {
+  bill: { first: 1000, second: 12, firstMax: 999999, secondMax: 60, step: 100 },
+  plan: { first: 3, second: 6, firstMax: 100, secondMax: 104, step: 1 },
+  build: { first: 3, second: 5, firstMax: 100, secondMax: 40, step: 1 },
+};
+const format = new Intl.NumberFormat('en-US');
+
+// Keep a single row even for a large team. The input carries the exact count for assistive tech.
+function Crew({ people }: { people: number }) {
+  const shown = Math.min(people, 8);
+  return (
+    <div className="cost-crew" aria-hidden="true">
+      {Array.from({ length: shown }, (_, i) => (
+        <svg key={i} viewBox="0 0 12 12" fill="currentColor">
+          <path d="M4 0h4v4H4zM2 5h8v4H8v3H7V9H5v3H4V9H2z" />
+        </svg>
+      ))}
+      {people > shown && <bdi dir="ltr">+{people - shown}</bdi>}
+    </div>
+  );
+}
+
+type FieldProps = { lang: Lang; label: string; value: number; max: number; step: number; change: (n: number) => void };
+
+function Quantity({ lang, label, value, max, step, change }: FieldProps) {
+  const { less, more } = copy[lang].time;
+  // Allow an empty field while replacing a number without committing invalid input to the booking.
+  const [editing, setEditing] = useState<string | null>(null);
+  const adjust = (delta: number) => change(Math.min(max, Math.max(1, value + delta)));
+  return (
+    <div className="quantity">
+      <span>{label}</span>
+      <div className="quantity-controls">
+        <button type="button" disabled={value <= 1} aria-label={`${less}: ${label}`} onClick={() => adjust(-step)}><Minus /></button>
+        <input dir="ltr" type="text" inputMode="numeric" role="spinbutton" aria-label={label} aria-valuemin={1} aria-valuemax={max} aria-valuenow={value}
+          value={editing ?? value} onFocus={(e) => e.target.select()} onBlur={() => setEditing(null)}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
+            if (!/^\d*$/.test(digits) || Number(digits) > max) return;
+            setEditing(digits);
+            if (Number(digits) > 0) change(Number(digits));
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+            e.preventDefault();
+            setEditing(null);
+            adjust(e.key === 'ArrowUp' ? step : -step);
+          }} />
+        <button type="button" disabled={value >= max} aria-label={`${more}: ${label}`} onClick={() => adjust(step)}><Plus /></button>
+      </div>
+    </div>
+  );
+}
 
 export function TimeCalc({ lang }: { lang: Lang }) {
-  const t = copy[lang].time, dir = copy[lang].dir, { people, hours, counted } = useChoice();
-  const weeks = Math.max(1, Math.round((people * hours * 48) / 40));
+  const { offer, estimate } = useChoice();
+  const path = offer ?? 'build', t = copy[lang].time, topic = t[path];
+  const example = examples[path];
+  const { first, second } = estimate ?? example;
+  const total = first * second * (path === 'build' ? 48 : 1);
   return (
-    <div className="calc">
-      <div className="ask-row">
-        <p id="calc-who">{t.people}</p>
-        <ToggleGroup type="single" dir={dir} value={String(people)} onValueChange={(v) => v && choose({ people: Number(v), counted: true })} aria-labelledby="calc-who" className="crew">
-          {CREW.map((n) => <ToggleGroupItem key={n} value={String(n)} className="mate" data-in={n <= people} aria-label={String(n)}><Pixels name="person" /></ToggleGroupItem>)}
-        </ToggleGroup>
+    <div className="cost" data-path={path}>
+      <div role="status" aria-atomic="true">
+        <h2 className="cost-result"><bdi dir="ltr">{path === 'bill' && '$'}{format.format(total)}</bdi>{path !== 'bill' && <> <span>{topic.unit(total)}</span></>}</h2>
+        <p className="cost-context">{topic.context}</p>
       </div>
-      <div className="ask-row">
-        <p>{t.hours} <span className="ask-now">{t.each(hours)}</span></p>
-        <Slider dir={dir} min={1} max={20} step={1} value={[hours]} onValueChange={([h]) => choose({ hours: h, counted: true })} aria-label={t.hours} aria-valuetext={t.each(hours)} className="bite" />
+      {path === 'build' && <Crew people={first} />}
+      <div className="cost-inputs" key={path}>
+        <Quantity lang={lang} label={topic.first} value={first} max={example.firstMax} step={example.step}
+          change={(n) => choose({ estimate: { first: n, second } })} />
+        <Quantity lang={lang} label={topic.second} value={second} max={example.secondMax} step={1}
+          change={(n) => choose({ estimate: { first, second: n } })} />
       </div>
-      {/* The weeks are crossed off one after another as the screen comes up, then follow the hand. */}
-      <div className="year" data-live={counted} aria-hidden="true">
-        {t.months.map((m, i) => (
-          <div key={m}>
-            {[0, 1, 2, 3].map((k) => <i key={k} data-gone={i * 4 + k < weeks} style={{ '--i': i * 4 + k } as React.CSSProperties} />)}
-            <span>{t.short[i]}</span>
-          </div>
-        ))}
-      </div>
-      <div role="status">
-        <p className="gone">{t.gone(weeks)}</p>
-        <p className="gone-note">{t.again} <span className="wide">{t.note(weeks)}</span></p>
-      </div>
-      <Button asChild variant="cta" size="cta"><a href="#contact">{copy[lang].cta.time}</a></Button>
+      <p className="cost-example" data-edited={!!estimate}>{t.example}</p>
+      <div className="open-call"><Button asChild variant="cta" size="cta"><a href="#contact">{topic.action}</a></Button></div>
+      <a className="cost-change" href="#offer">{t.change}</a>
     </div>
   );
 }

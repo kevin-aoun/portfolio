@@ -1,5 +1,5 @@
 // The projects (a drawing for each, beside the list on a wide screen, in a swiped carousel on phones). Their motion is in motion.ts, their look in styles/sections.css.
-import { copy, projectLinks, type Lang, type ProjectId } from '../content';
+import { copy, type Lang, type ProjectId } from '../content';
 
 // Drawn from what each project does. 480 × 300 units; colour comes from classes in sections.css (fa, fm, ff, ft fill
 // in the project's token colour, muted, faint or one tone up; sa, sm, sf stroke).
@@ -50,39 +50,34 @@ function Art({ id, inline = false }: { id: ProjectId; inline?: boolean }) {
 
 export function Projects({ lang }: { lang: Lang }) {
   const t = copy[lang].projects;
-  const where = (href: string) => (href.includes('github.com') ? t.where.github : href.includes('arxiv.org') ? t.where.arxiv : t.where.other);
-  const out = { target: '_blank', rel: 'noopener' };
   return (
     <section className="sec sec-projects" id="projects" data-pal="azure" aria-labelledby="projects-title">
       <div className="pj">
         <div className="pj-main">
           <h2 id="projects-title">{t.title}</h2>
           <ul className="pj-list hues">
-            {t.list.map((p, i) => {
-              const href = projectLinks[p.id];
-              return (
-                <li key={p.id} className={`pj-row${i ? '' : ' on'}`}>
-                  <p className="pj-head">
-                    {href ? <a className="pj-name" href={href} {...out}>{p.name}<span className="sr-only">, {where(href)}</span></a> : <span className="pj-name">{p.name}</span>}
-                    <span className="pj-meta">{p.kind}</span>
-                  </p>
-                  <p className="pj-text">{p.text}</p>
-                  <Art id={p.id} inline />
-                </li>
-              );
-            })}
+            {t.list.map((p, i) => (
+              <li key={p.id} className={`pj-row${i ? '' : ' on'}`}>
+                <p className="pj-head">
+                  <span className="pj-name">{p.name}</span>
+                  <span className="pj-meta">{p.kind}</span>
+                </p>
+                <p className="pj-text">{p.text}</p>
+                <Art id={p.id} inline />
+              </li>
+            ))}
           </ul>
         </div>
         <div className="pj-dots">
           {t.list.map((p, i) => <button key={p.id} type="button" aria-label={`${t.show} ${p.name}`} aria-current={i ? undefined : 'true'} />)}
         </div>
         <div className="pj-stage hues" aria-hidden="true">
-          {t.list.map((p, i) => {
-            const href = projectLinks[p.id], cls = `pj-card${i ? '' : ' on'}`;
-            const body = <><Art id={p.id} /><p className="pj-title">{p.name}</p></>;
-            // With a repo the card opens it too, out of the tab order: the list's link is the way in for keyboards.
-            return href ? <a key={p.id} className={cls} href={href} {...out} tabIndex={-1}>{body}<p className="pj-repo" dir="ltr">{href.replace(/^https:\/\//, '')}</p></a> : <div key={p.id} className={cls}>{body}</div>;
-          })}
+          {t.list.map((p, i) => (
+            <div key={p.id} className={`pj-card${i ? '' : ' on'}`}>
+              <Art id={p.id} />
+              <p className="pj-title">{p.name}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

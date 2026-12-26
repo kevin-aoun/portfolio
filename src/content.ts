@@ -4,7 +4,6 @@
 
 export type Lang = 'en' | 'ar';
 export type OfferId = 'bill' | 'plan' | 'build';
-type Step = { title: string; text: string };
 
 const email = 'business@kevinaoun.dev'; // Cloudflare Email Routing forwards it to Kevin's Gmail
 export const person = {
@@ -13,15 +12,15 @@ export const person = {
   // The cal.com event behind the calendar on the page (src/lib/cal.ts).
   eventTypeId: 2393901,
   links: [
+    { label: 'Email', href: `mailto:${email}` },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kevin-w-aoun/' },
     { label: 'GitHub', href: 'https://github.com/kevin-aoun' },
-    { label: 'Email', href: `mailto:${email}` },
     { label: 'Blog', href: 'https://blog.kevinaoun.dev/' },
     { label: 'X', href: 'https://x.com/kevin_aoun1' },
   ],
 };
 
-// Where Kevin has worked, for the ribbon. Each mark is drawn in one colour, the palette's ink; `ratio` is width
+// Where Kevin has worked, for the results. Each mark is drawn in one colour, the palette's ink; `ratio` is width
 // over height, and `size` enlarges a mark with small print in it. Never call these clients.
 export const places: { name: string; logo: string; ratio: number; size?: number }[] = [
   { name: 'Gaya', logo: 'logos/gaya.webp', ratio: 1.96 },
@@ -30,29 +29,15 @@ export const places: { name: string; logo: string; ratio: number; size?: number 
   { name: 'Lebanese American University', logo: 'logos/lau.webp', ratio: 2.4, size: 1.5 },
 ];
 
-// What people there said about working with Kevin, word for word and with their yes to print it. Until a place has a
-// quote, the local site shows a marked placeholder in its card and the live site shows the card without one (and no
-// card at all where there is no result either). Never fill these with invented words.
-export const quotes: Record<string, { en: string; ar: string; who: { en: string; ar: string } } | null> = {
-  Gaya: null,
-  'BMW Group': null,
-  'Lebanese American University': null,
-  'inmind.ai': null,
-};
-
-// Certifications, each with its badge (in public/badges). `href` is a page that verifies it.
-export const certifications: { name: string; issuer: string; href?: string; badge: string }[] = [
-  { name: 'Claude Certified Architect, Foundations', issuer: 'Anthropic', href: 'https://www.credly.com/badges/4b4f319c-b6b1-4b11-b2dd-4ebf30155af0', badge: 'badges/claude-certified-architect.png' },
+// Certifications, each with its badge in public/badges.
+export const certifications = [
+  { name: 'Claude Certified Architect, Foundations', issuer: 'Anthropic', badge: 'badges/claude-certified-architect.png' },
   { name: 'Certified Professional, Agentic AI', issuer: 'NVIDIA', badge: 'badges/nvidia-agentic-ai.png' },
   { name: 'Azure AI Engineer Associate', issuer: 'Microsoft', badge: 'badges/microsoft-azure-ai-engineer.svg' },
 ];
 
 // `id` picks the project's drawing (src/sections/Projects.tsx, ART).
 export type ProjectId = 'avatar' | 'helin' | 'quantum';
-export const projectLinks: Partial<Record<ProjectId, string>> = {
-  helin: 'https://github.com/kevin-aoun/helin-eeg',
-  quantum: 'https://arxiv.org/abs/2605.31006',
-};
 
 const en = {
   dir: 'ltr' as 'ltr' | 'rtl',
@@ -61,89 +46,83 @@ const en = {
     title: 'Kevin Aoun, AI consultant and engineer in Beirut',
     description: 'Kevin Aoun is an AI engineer in Beirut. He helps companies cut their AI bill, decide where AI is worth it, and build it. The first 30-minute call is free.',
   },
-  nav: { label: 'Sections', offer: 'What I do', work: 'Work', faq: 'FAQ', call: 'Book a call', top: 'back to the top', skip: 'Skip the story', toLight: 'Switch to light theme', toDark: 'Switch to dark theme', pause: 'Pause the motion', play: 'Play the motion' },
-  // Every button leads to the calendar; each one's words follow from what was said just before it.
-  cta: { open: 'Book a free 30-minute call', offer: 'Tell me about it', time: 'Let’s sort it out', process: 'Start with the free call', faq: 'Ask me on a call' },
+  nav: { label: 'Sections', offer: 'What I do', work: 'Work', faq: 'FAQ', call: 'Book a call', top: 'back to the top', skip: 'Skip the story', toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
+  // The offer selects a path. The other calls to action open the calendar.
+  cta: { open: "Say Less. Let's meet", offer: 'That’s us', process: 'Start with the free call', faq: 'Ask me on a call' },
 
   open: {
+    credentials: 'Certified by Anthropic, NVIDIA & Microsoft',
     title: 'AI doesn’t belong everywhere.',
-    text: 'A bad AI decision without a clear ROI costs you time and money. I help you save both.',
-    calm: 'If AI is the wrong answer, I’ll tell you on the call.',
-    ribbon: 'Where I’ve worked',
-    certified: 'Certifications',
+    text: 'A bad AI decision costs you time and money. I help you save both.',
   },
 
   offer: {
-    title: 'Which one are you?',
+    intro: 'Here’s how I can help.',
+    previous: 'Previous question', next: 'Next question',
     options: [
-      { id: 'bill' as OfferId, icon: 'bill', you: 'Our AI bill jumped and nobody can say why.', me: 'I find what’s eating the money and what you can cut without making the product worse.' },
-      { id: 'plan' as OfferId, icon: 'route', you: 'We want to use AI but don’t know where to start.', me: 'You get a written plan: what to build first, what it costs, and what to leave alone.' },
-      { id: 'build' as OfferId, icon: 'hammer', you: 'We know what we want automated. Nobody here has time to build it.', me: 'I check that it’s the right thing to build, then I build it with your team.' },
+      {
+        id: 'bill' as OfferId, topic: 'AI costs', question: 'Why did our AI bill jump?',
+        you: 'Our AI bill jumped and nobody can say why.',
+        me: 'I find what’s eating the money and what you can cut without making the product worse.',
+      },
+      {
+        id: 'plan' as OfferId, topic: 'First steps', question: 'Where would AI help us?',
+        you: 'We want to use AI but don’t know where to start.',
+        me: 'You get a written plan: what to build first, what it costs, and what to leave alone.',
+      },
+      {
+        id: 'build' as OfferId, topic: 'Automation', question: 'Who has time to build it?',
+        you: 'We know what we want automated. Nobody here has time to build it.',
+        me: 'You know what to automate. I check that it’s worth doing, then build it with your team.',
+      },
     ],
-    ask: 'Sound like you?',
-    yes: 'Yes, that’s us.',
-    no: 'Not really.',
-    noText: 'We want AI everywhere.',
-    noThen: 'Don’t book a call. But keep scrolling, you’ll enjoy the animations.',
   },
 
   work: {
     title: 'Talk is cheap',
-    // The title once there are quotes in the band (below), and what stands in for one on the local site.
-    said: 'Don’t take my word for it',
-    slot: { quote: (place: string) => `[Placeholder: one sentence from someone at ${place}]`, who: '[Name, role]' },
+    subtitle: 'Here are the results I achieved at companies I worked with.',
     results: [
-      { place: 'Gaya', stat: '23× faster, 98% cheaper', text: 'At Gaya, a script I wrote fills in systems like AMS360 and HawkSoft, and beats AI agents at it. AI only when it’s needed. Here it wasn’t.' },
-      { place: 'inmind.ai', stat: '37% off', text: 'At inmind.ai, that’s what came off the bill clients were paying to host their AI.' },
-      { place: 'BMW Group', stat: '25,000+ a day', text: 'At BMW Group, that’s how many queries go through a pipeline I built on a local language model.' },
+      { place: 'Gaya', stat: '23× faster, 98% cheaper', text: 'I used a script instead of an AI agent to fill out forms in AMS360 and HawkSoft.' },
+      { place: 'BMW Group', stat: '25,000+ queries a day', text: 'I built the pipeline using a local language model.' },
+      { place: 'inmind.ai', stat: '37% lower hosting costs', text: 'I cut what clients paid to host their AI.' },
     ],
-    note: 'Most of it is under NDA, so there are no screenshots. Ask me how I decided things, that part I can talk about.',
   },
 
   time: {
-    title: 'What’s the task everyone hates?',
-    text: 'Think of yours. Tap who’s stuck with it, drag how long it takes them, and see what it costs you.',
-    people: 'Who’s stuck with it?',
-    hours: 'How much of their week?',
-    each: (h: number) => (h === 1 ? '1 hour each' : `${h} hours each`),
-    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-    short: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    // Four work weeks to a month, so a number of weeks is a place in the year. Over a year, it is people instead.
-    gone: (weeks: number): string => {
-      const year = Math.round(weeks / 24) / 2, m = Math.floor(weeks / 4), q = weeks % 4, { months } = en.time;
-      if (weeks >= 48) return year > 1 ? `It’s like ${String(year).replace(/^(\d)\.5$/, '$1½')} people doing nothing else, all year.` : 'It’s like someone doing nothing else, all year.';
-      return `It’s like someone doing nothing else until ${q ? ['', 'early ', 'mid-', 'late '][q] + months[m] : `the end of ${months[m - 1]}`}.`;
+    intro: 'Let’s see what this is costing you.',
+    example: 'Example. Change either number.',
+    change: 'Change topic',
+    less: 'Decrease', more: 'Increase',
+    bill: {
+      first: 'Monthly increase ($)', second: 'Months',
+      unit: (_n: number) => '', context: 'in extra AI spend if the increase sticks.',
+      action: 'Review my AI bill',
+      note: (a: number, b: number) => `My AI bill went up by $${a} a month. I’m looking at the next ${b} ${b === 1 ? 'month' : 'months'}.`,
     },
-    again: 'Every single year.',
-    note: (weeks: number) => `${weeks} full work ${weeks === 1 ? 'week' : 'weeks'}.`,
+    plan: {
+      first: 'Engineers', second: 'Weeks to build',
+      unit: (n: number): string => n === 1 ? 'workweek' : 'workweeks', context: 'of engineering time at stake if you build the wrong thing.',
+      action: 'Check my idea',
+      note: (a: number, b: number) => `I’m considering a ${b}-week build with ${a} ${a === 1 ? 'engineer' : 'engineers'}.`,
+    },
+    build: {
+      first: 'People', second: 'Hours each / week',
+      unit: (n: number): string => n === 1 ? 'hour' : 'hours', context: 'a year on one task, counting 48 working weeks.',
+      action: 'Talk through my task',
+      note: (a: number, b: number) => `${a === 1 ? 'One person spends' : `${a} people each spend`} about ${b} ${b === 1 ? 'hour' : 'hours'} a week on the same task.`,
+    },
   },
 
   process: {
     title: 'How a project usually goes',
-    pick: 'Your situation',
-    tabs: { bill: 'The bill', plan: 'The plan', build: 'The build' } as Record<OfferId, string>,
-    paths: {
-      bill: [
-        { title: 'We talk for 30 minutes', text: 'It’s free. You tell me what changed and when the bill moved.' },
-        { title: 'You send me the evidence', text: 'Usually last month’s invoice and the usage logs.' },
-        { title: 'I follow the money', text: 'I try cheaper options on your own examples, so you can see if quality holds.' },
-        { title: 'You choose what to cut', text: 'Your team makes the changes, or I do.' },
-      ],
-      plan: [
-        { title: 'We talk for 30 minutes', text: 'It’s free. You tell me what’s eating your week.' },
-        { title: 'I sit with your team', text: 'With the people who do the work. We time it, so there’s a before.' },
-        { title: 'You get two lists', text: 'Where AI belongs, and where it doesn’t.' },
-        { title: 'Your team takes it from there', text: 'Or you ask me to build the first one.' },
-      ],
-      build: [
-        { title: 'We talk for 30 minutes', text: 'It’s free. You tell me what’s eating your week.' },
-        { title: 'I sit with your team', text: 'We time the work, and rule out where AI doesn’t belong.' },
-        { title: 'I build a rough version', text: 'On your real examples, while it’s still small. Then we decide if it’s worth going on.' },
-        { title: 'I build the real one in pieces', text: 'Each is priced before I start. The aim is that your team runs it without me.' },
-      ],
-    } as Record<OfferId, Step[]>,
+    intro: 'Here’s what working with me actually looks like.',
+    steps: [
+      { title: 'We talk for 30 minutes', text: 'The call is free. Tell me what’s taking too long or costing too much.' },
+      { title: 'I sit with your team', text: 'We walk through a real example and measure what it costs today.' },
+      { title: 'We test the simplest fix', text: 'I try it on your examples. We compare the results and decide if it’s worth going further.' },
+      { title: 'You decide what to build', text: 'You can take the plan to your team or have me build it. We agree on a price before each step.' },
+    ],
     note: 'Every project is different. What counts is the agreement we both sign.',
-    plan: 'See a sample plan',
   },
 
   projects: {
@@ -154,11 +133,11 @@ const en = {
       { id: 'quantum' as ProjectId, name: 'Quantum state preparation', kind: 'Research, with BMW Group', text: 'A neural network that predicts the circuit for loading data into a quantum state in one go.' },
     ],
     show: 'Show',
-    where: { github: 'on GitHub', arxiv: 'the paper on arXiv', other: 'opens the project' },
   },
 
   faq: {
-    title: 'Before you ask.',
+    intro: 'Still have some questions?',
+    title: 'FAQs',
     list: [
       { q: 'What does it cost?', a: 'The call is free. After that it depends on the job, and any number I put here would be wrong for you. You see a price in writing before each step, and you decide then.' },
       { q: 'Do we need to know what we want built?', a: 'No. Start with what’s slow, expensive or annoying. Working out what to build, or whether to build anything, is part of the job.' },
@@ -173,22 +152,16 @@ const en = {
   contact: {
     title: 'Pick a time',
     text: 'Thirty minutes on Google Meet, with me. No slides, and nothing to prepare.',
-    mail: 'Or, write to me',
-    mailText: 'Two lines are enough.', mailTokens: 'You’ll see your message the way a model reads it.',
-    label: 'Your message',
-    send: 'Send by email',
-    unsent: 'Didn’t open?', copy: 'Copy the message', copied: 'Copied', selected: 'Selected in the box above', sendTo: 'and send it to',
-    tokens: 'Tokens', chars: 'Characters', view: 'Show tokens as', asText: 'Text', asIds: 'Token IDs',
-    idNote: 'IDs from OpenAI’s o200k_base (GPT-4o).',
-    noTokenizer: 'The tokenizer did not load. Your message will still send.',
-    sample: [{ id: 0, t: '' }],
+    times: 'Choose a time zone',
+    cities: { 'Asia/Beirut': 'Beirut', 'Europe/Berlin': 'Munich', 'Asia/Dubai': 'Dubai' },
+    local: 'Use my time zone',
   },
 
   booking: {
     loading: 'Loading my calendar…',
     failed: 'My calendar didn’t load.',
     onCal: 'Book on cal.com instead',
-    zone: 'Times are in your time zone:',
+    zone: 'Times shown in',
     none: 'Nothing free that day.',
     name: 'Your name', email: 'Your email', notes: 'What’s it about? (optional)',
     back: 'Pick another time',
@@ -196,10 +169,12 @@ const en = {
     unsure: 'I couldn’t confirm that booking. Check your email before trying again, or use cal.com.',
     taken: 'That time was just taken. Pick another one.',
     done: 'You’re booked.', doneText: 'The invitation is on its way to',
-    task: (p: number, h: number) => `${p === 1 ? 'One person spends' : `${p} people each spend`} about ${h} ${h === 1 ? 'hour' : 'hours'} a week on a task everyone hates.`,
   },
 
-  footer: { line: 'Kevin Aoun, AI engineer in Beirut', note: 'I can’t help engineering everything around me, even the colour spaces on this website.' },
+  footer: {
+    line: 'Kevin Aoun, AI engineer in Beirut', note: 'I can’t help engineering everything around me, even the colour spaces on this website.',
+    profiles: 'Contact and links',
+  },
 };
 
 export type Copy = typeof en;
@@ -212,87 +187,82 @@ const ar: Copy = {
     title: 'كيفن عون، مهندس AI ببيروت',
     description: 'أنا كيفن عون، مهندس AI ببيروت. بساعدك توفّر بفاتورة الـ AI، تعرف وين بيفيدك، وتعمله. أول مكالمة 30 دقيقة، ببلاش.',
   },
-  nav: { label: 'الأقسام', offer: 'شو بعمل', work: 'شغلي', faq: 'أسئلة', call: 'احجز مكالمة', top: 'رجاع لفوق', skip: 'تخطّى القصة', toLight: 'الوضع الفاتح', toDark: 'الوضع الغامق', pause: 'وقّف الحركة', play: 'شغّل الحركة' },
-  cta: { open: 'احجز مكالمة ببلاش، 30 دقيقة', offer: 'خبّرني عنها', time: 'يلا نحلّها', process: 'منبلّش بمكالمة ببلاش', faq: 'اسألني بمكالمة' },
+  nav: { label: 'الأقسام', offer: 'شو بعمل', work: 'شغلي', faq: 'أسئلة', call: 'احجز مكالمة', top: 'رجاع لفوق', skip: 'تخطّى القصة', toLight: 'الوضع الفاتح', toDark: 'الوضع الغامق' },
+  cta: { open: 'وصلت. خلّينا نلتقي', offer: 'هيدي حالتنا', process: 'منبلّش بمكالمة ببلاش', faq: 'اسألني بمكالمة' },
 
   open: {
+    credentials: 'شهادات من Anthropic وNVIDIA وMicrosoft',
     title: 'مش كل شي بدّو AI.',
-    text: 'قرار AI غلط، بلا ROI واضح، بيكلّفك وقت ومصاري. أنا بساعدك توفّر التنين.',
-    calm: 'وإذا الـ AI مش الحل، بقلّك ياها بالمكالمة.',
-    ribbon: 'وين اشتغلت',
-    certified: 'الشهادات',
+    text: 'قرار AI غلط بيكلّفك وقت ومصاري. أنا بساعدك توفّر التنين.',
   },
 
   offer: {
-    title: 'أيّ وحدة إنت؟',
+    intro: 'هيك فيّي ساعدك.',
+    previous: 'السؤال السابق', next: 'السؤال التالي',
     options: [
-      { id: 'bill', icon: 'bill', you: 'فاتورة الـ AI نطّت وما حدا عارف ليش.', me: 'بلاقي شو عم ياكل المصاري، وشو فيك توفّر من دون ما يتراجع المنتج.' },
-      { id: 'plan', icon: 'route', you: 'بدّي إستعمل AI بس مش عارف من وين بلّش.', me: 'بتوصلك خطة مكتوبة: شو منعمل بالأول، قدّيش بيكلّف، وشو منتركه متل ما هو.' },
-      { id: 'build', icon: 'hammer', you: 'عارف شو بدّي يصير أوتوماتيك، بس ما حدا عنّا فاضي يعمله.', me: 'بتأكّد بالأول إنو هيدا الشي الصح، وبعدين بعمله مع فريقك.' },
+      {
+        id: 'bill', topic: 'الكلفة', question: 'ليش زادت فاتورة الـ AI؟',
+        you: 'فاتورة الـ AI نطّت وما حدا عارف ليش.',
+        me: 'بلاقي شو عم ياكل المصاري، وشو فيك توفّر من دون ما يتراجع المنتج.',
+      },
+      {
+        id: 'plan', topic: 'أول خطوة', question: 'وين بيفيدنا الـ AI؟',
+        you: 'بدّي إستعمل AI بس مش عارف من وين بلّش.',
+        me: 'بتوصلك خطة مكتوبة: شو منعمل بالأول، قدّيش بيكلّف، وشو منتركه متل ما هو.',
+      },
+      {
+        id: 'build', topic: 'الأتمتة', question: 'مين عنده وقت يبنيها؟',
+        you: 'عارف شو بدّي يصير أوتوماتيك، بس ما حدا عنّا فاضي يعمله.',
+        me: 'بتعرفوا شو بدكن يصير أوتوماتيك. بتأكّد إنّه بيستاهل، وبعدين ببنيه مع فريقكن.',
+      },
     ],
-    ask: 'شايف حالك بوحدة منّن؟',
-    yes: 'إي، هيدا أنا.',
-    no: 'مش كتير.',
-    noText: 'بدّي AI بكل شي.',
-    noThen: 'ما تحجز مكالمة. بس كمّل نزول، رح تعجبك الرسوم.',
   },
 
   work: {
     title: 'الحكي ببلاش',
-    said: 'مش أنا اللي عم قول',
-    slot: { quote: (place) => `[مكان محجوز: جملة من حدا من ${place}]`, who: '[الاسم، الوظيفة]' },
+    subtitle: 'هيدي نتايج حقّقتها بشركات اشتغلت معها.',
     results: [
-      { place: 'Gaya', stat: 'أسرع 23 مرة، وأرخص 98%', text: 'بـ Gaya، كتبت سكريبت بيعبّي أنظمة متل AMS360 وHawkSoft، وبيغلب الـ AI agents فيها. الـ AI بس وقت اللزوم، وهون ما كان في لزوم.' },
-      { place: 'inmind.ai', stat: '37% أقل', text: 'بـ inmind.ai، هيدا اللي نزل من الفاتورة اللي كانوا العملاء عم يدفعوها ليستضيفوا الـ AI تبعهم.' },
-      { place: 'BMW Group', stat: '+25,000 بالنهار', text: 'بـ BMW Group، هيدا عدد الطلبات اللي بتمرق بنظام عملته على language model محلّي.' },
+      { place: 'Gaya', stat: 'أسرع 23 مرّة، وأرخص 98%', text: 'استعملت سكريبت بدل AI agent لتعبئة الاستمارات بـ AMS360 وHawkSoft.' },
+      { place: 'BMW Group', stat: 'أكتر من 25,000 طلب بالنهار', text: 'بنيت النظام على نموذج لغوي محلّي.' },
+      { place: 'inmind.ai', stat: 'كلفة الاستضافة أقلّ بـ 37%', text: 'خفّضت فاتورة استضافة الـ AI عند العملاء.' },
     ],
-    note: 'أغلب الشغل تحت NDA، فما في صور. اسألني كيف أخدت القرارات، هيدا فيّي إحكي عنه.',
   },
 
   time: {
-    title: 'شو الشغلة اللي الكل بيكرهها؟',
-    text: 'فكّر بشغلتك. دقّ على اللي علقانين فيها، اسحب قدّيش بتاخد وقت، وشوف شو عم تكلّفك.',
-    people: 'مين علقان فيها؟',
-    hours: 'قدّيش بتاكل من أسبوعه؟',
-    each: (h) => `${h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h < 11 ? `${h} ساعات` : `${h} ساعة`} كل واحد`,
-    months: ['كانون التاني', 'شباط', 'آذار', 'نيسان', 'أيّار', 'حزيران', 'تمّوز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين التاني', 'كانون الأول'],
-    short: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-    gone: (weeks) => {
-      const year = Math.round(weeks / 24) / 2, m = Math.floor(weeks / 4), q = weeks % 4, { months } = ar.time;
-      const crew: Record<string, string> = { 1.5: 'شخص ونص', 2: 'شخصين', 2.5: 'شخصين ونص', 3: '3 أشخاص', 3.5: '3 أشخاص ونص', 4: '4 أشخاص' };
-      if (weeks >= 48) return year > 1 ? `كأنّو ${crew[year]} ما عم يعملوا شي غيرها، كل السنة.` : 'كأنّو في حدا ما عم يعمل شي غيرها، كل السنة.';
-      return `كأنّو في حدا ما عم يعمل شي غيرها ${q ? ['', 'لأوّل ', 'لنصّ ', 'لأواخر '][q] + months[m] : `لآخر ${months[m - 1]}`}.`;
+    intro: 'خلّينا نشوف قدّيش عم تكلّفك.',
+    example: 'هيدا مثال. فيك تغيّر الرقمين.',
+    change: 'غيّر الموضوع',
+    less: 'نقّص', more: 'زيد',
+    bill: {
+      first: 'الزيادة بالشهر ($)', second: 'عدد الأشهر',
+      unit: () => '', context: 'زيادة عَ فاتورة الـ AI إذا ضلّت عَ هالمعدّل.',
+      action: 'نراجع الفاتورة',
+      note: (a, b) => `زادت فاتورة الـ AI عندي $${a} بالشهر. عدد الأشهر اللي عم إحسُبها: ${b}.`,
     },
-    again: 'كل سنة، من جديد.',
-    note: (weeks) => `${weeks === 1 ? 'أسبوع' : weeks === 2 ? 'أسبوعين' : weeks < 11 ? `${weeks} أسابيع` : `${weeks} أسبوع`} شغل كاملين.`,
+    plan: {
+      first: 'عدد المهندسين', second: 'أسابيع التنفيذ',
+      unit: (n) => n >= 3 && n <= 10 ? 'أسابيع' : 'أسبوع', context: 'من وقت المهندسين بتروح إذا بنيتوا شي ما بتحتاجوه.',
+      action: 'نراجع الفكرة',
+      note: (a, b) => `عم فكّر بمشروع. عدد المهندسين: ${a}. عدد الأسابيع: ${b}.`,
+    },
+    build: {
+      first: 'عدد الأشخاص', second: 'ساعات كل واحد بالأسبوع',
+      unit: () => 'ساعة', context: 'بالسنة عَ شغلة وحدة، عَ أساس 48 أسبوع شغل.',
+      action: 'نحكي عن هالشغلة',
+      note: (a, b) => `في شغلة عم تتكرّر. عدد اللي عم يعملوها: ${a}. ساعات كل واحد بالأسبوع: ${b}.`,
+    },
   },
 
   process: {
     title: 'كيف بيمشي المشروع عادةً',
-    pick: 'وضعك',
-    tabs: { bill: 'الفاتورة', plan: 'الخطة', build: 'التنفيذ' },
-    paths: {
-      bill: [
-        { title: 'منحكي 30 دقيقة', text: 'ببلاش. بتخبّرني شو تغيّر وإيمتى طلعت الفاتورة.' },
-        { title: 'بتبعتلي الإثباتات', text: 'عادةً فاتورة الشهر الماضي وسجلّات الاستعمال.' },
-        { title: 'بلحق المصاري', text: 'بجرّب خيارات أرخص على أمثلتك، لتشوف إذا الجودة بتضلّ متل ما هي.' },
-        { title: 'بتختار شو بتوفّر', text: 'فريقك بيعمل التغييرات، أو أنا بعملها.' },
-      ],
-      plan: [
-        { title: 'منحكي 30 دقيقة', text: 'ببلاش. بتخبّرني شو عم ياكل أسبوعك.' },
-        { title: 'بقعد مع فريقك', text: 'مع اللي عم يعملوا الشغل. ومنقيس الوقت، ليكون عنّا رقم نقارن فيه.' },
-        { title: 'بتوصلك ليستتين', text: 'وين الـ AI بيفيد، ووين لأ.' },
-        { title: 'فريقك بيكمّل من هون', text: 'أو بتطلب منّي إعمل أول واحد.' },
-      ],
-      build: [
-        { title: 'منحكي 30 دقيقة', text: 'ببلاش. بتخبّرني شو عم ياكل أسبوعك.' },
-        { title: 'بقعد مع فريقك', text: 'منقيس وقت الشغل، ومنشيل اللي ما بدّو AI.' },
-        { title: 'بعمل نسخة أولى', text: 'على أمثلتك الحقيقية، وهي بعدها زغيرة. وبعدين منقرّر إذا بتحرز نكمّل.' },
-        { title: 'بعمل النسخة الحقيقية شقفة شقفة', text: 'كل شقفة منتفق على سعرها قبل ما بلّش. والهدف إنو فريقك يشغّلها بلايي.' },
-      ],
-    },
+    intro: 'هيك بيكون الشغل معي عَ أرض الواقع.',
+    steps: [
+      { title: 'منحكي 30 دقيقة', text: 'المكالمة ببلاش. بتخبّرني شو عم ياخد وقت أو يكلّف أكتر من اللزوم.' },
+      { title: 'بقعد مع فريقك', text: 'منمشي بمثال حقيقي ومنقيس قدّيش عم يكلّفكن اليوم.' },
+      { title: 'منجرّب أبسط حلّ', text: 'بجرّبه عَ أمثلتكن. منقارن النتيجة ومنقرّر إذا بتحرز نكمّل.' },
+      { title: 'بتقرّر شو بدّك تنفّذ', text: 'فريقك فيو ينفّذ الخطّة، أو بنفّذها أنا. منتّفق عَ السعر قبل كل خطوة.' },
+    ],
     note: 'كل مشروع غير. واللي بيلزمنا هو الاتفاق اللي منمضيه سوا.',
-    plan: 'شوف خطة نموذجية (بالإنكليزي)',
   },
 
   projects: {
@@ -303,11 +273,11 @@ const ar: Copy = {
       { id: 'quantum', name: 'تحضير حالات كمّية', kind: 'بحث مع BMW Group', text: 'شبكة عصبية بتتوقّع بمرّة وحدة الـ circuit اللي بتحمّل الداتا بحالة كمّية.' },
     ],
     show: 'فرجيني',
-    where: { github: 'على GitHub', arxiv: 'الورقة على arXiv', other: 'بيفتح المشروع' },
   },
 
   faq: {
-    title: 'قبل ما تسأل.',
+    intro: 'بعد عندك أسئلة؟',
+    title: 'أسئلة شائعة',
     list: [
       { q: 'قدّيش بيكلّف؟', a: 'المكالمة ببلاش. بعدها بحسب الشغل، وأي رقم بحطّه هون رح يكون غلط لإلك. بتشوف السعر مكتوب قبل كل خطوة، وساعتها بتقرّر.' },
       { q: 'لازم كون عارف شو بدّي؟', a: 'لأ. بلّش بالشي البطيء أو الغالي أو اللي بينرفز. إنو نعرف شو لازم نعمل، أو إذا لازم نعمل شي أصلاً، هيدا جزء من الشغل.' },
@@ -322,22 +292,16 @@ const ar: Copy = {
   contact: {
     title: 'نقّي وقت',
     text: 'تلاتين دقيقة على Google Meet، معي أنا. بلا سلايدات، وما في شي تحضّره.',
-    mail: 'أو كتبلي',
-    mailText: 'سطرين بيكفّوا.', mailTokens: 'ورح تشوف رسالتك متل ما الموديل بيقراها.',
-    label: 'رسالتك',
-    send: 'ابعتها بالإيميل',
-    unsent: 'ما فتح الإيميل؟', copy: 'انسخ الرسالة', copied: 'انتسخت', selected: 'النص محدّد فوق', sendTo: 'وابعتها على',
-    tokens: 'Tokens', chars: 'أحرف', view: 'كيف تبيّن الـ tokens', asText: 'نص', asIds: 'أرقام',
-    idNote: 'الأرقام من o200k_base تبع OpenAI (GPT-4o).',
-    noTokenizer: 'الـ tokenizer ما حمّل. رسالتك بتنبعت عادي.',
-    sample: [{ id: 0, t: '' }],
+    times: 'نقّي التوقيت',
+    cities: { 'Asia/Beirut': 'بيروت', 'Europe/Berlin': 'ميونخ', 'Asia/Dubai': 'دبي' },
+    local: 'رجّع توقيتي',
   },
 
   booking: {
     loading: 'عم حمّل مواعيدي…',
     failed: 'مواعيدي ما حمّلت.',
     onCal: 'احجز من cal.com',
-    zone: 'المواعيد بتوقيتك:',
+    zone: 'المواعيد بتوقيت',
     none: 'ما في شي فاضي بهالنهار.',
     name: 'اسمك', email: 'إيميلك', notes: 'عن شو؟ (إذا بدّك)',
     back: 'نقّي وقت تاني',
@@ -345,16 +309,13 @@ const ar: Copy = {
     unsure: 'ما قدرت إتأكّد من الحجز. شوف إيميلك قبل ما تجرّب مرّة تانية، أو احجز من cal.com.',
     taken: 'هالوقت راح هلّق. نقّي وقت تاني.',
     done: 'تمّ الحجز.', doneText: 'الدعوة واصلة على',
-    task: (p, h) => `في شغلة الكل بيكرهها. عدد اللي عم يعملوها: ${p}. ساعات كل واحد بالأسبوع: ${h}.`,
   },
 
-  footer: { line: 'كيفن عون، مهندس AI ببيروت', note: 'ما فيّي وقّف هندس كل شي حواليّي، حتى ألوان هالموقع.' },
+  footer: {
+    line: 'كيفن عون، مهندس AI ببيروت', note: 'ما فيّي وقّف هندس كل شي حواليّي، حتى ألوان هالموقع.',
+    profiles: 'التواصل والروابط',
+  },
 };
-
-// Before anyone types, the message box shows its placeholder's tokens, faded. These are the texts' real
-// o200k_base tokens (js-tiktoken, the tokenizer contact.ts loads); re-run it if a text changes.
-en.contact.sample = [{ id: 12194, t: 'Hi' }, { id: 29729, t: ' Kevin' }, { id: 11, t: ',' }, { id: 290, t: ' the' }, { id: 5296, t: ' task' }, { id: 6524, t: ' everyone' }, { id: 103797, t: ' hates' }, { id: 2105, t: ' here' }, { id: 382, t: ' is' }, { id: 1131, t: '…' }];
-ar.contact.sample = [{ id: 158894, t: 'مرح' }, { id: 26537, t: 'با' }, { id: 37940, t: ' كيف' }, { id: 426, t: 'ن' }, { id: 1368, t: '،' }, { id: 18572, t: ' أك' }, { id: 5979, t: 'تر' }, { id: 2399, t: ' ش' }, { id: 2634, t: 'غ' }, { id: 8343, t: 'لة' }, { id: 7596, t: ' الك' }, { id: 374, t: 'ل' }, { id: 20363, t: ' بي' }, { id: 196884, t: 'كره' }, { id: 2525, t: 'ها' }, { id: 6747, t: ' عن' }, { id: 114700, t: 'ّا' }, { id: 16871, t: ' هي' }, { id: 1131, t: '…' }];
 
 export const copy: Record<Lang, Copy> = { en, ar };
 
