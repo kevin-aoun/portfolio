@@ -73,7 +73,7 @@ function Story({ lang }: { lang: Lang }) {
         <div className="panels">
           <article className="panel open-panel live" id="open" data-side="wide">
             <div className="open-words">
-              <h1 className="open-title">{t.open.title}</h1>
+              <h1 className="open-title"><span className="open-setup">{t.open.setup}</span> {t.open.title}</h1>
               <div className="open-support">
                 <p className="open-text">{t.open.text}</p>
                 <div className="open-credentials" role="group" aria-label={t.open.credentials}>

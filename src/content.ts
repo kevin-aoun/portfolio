@@ -48,12 +48,13 @@ const en = {
   },
   nav: { label: 'Sections', offer: 'What I do', work: 'Work', faq: 'FAQ', call: 'Book a call', top: 'back to the top', skip: 'Skip the story', toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
   // The offer selects a path. The other calls to action open the calendar.
-  cta: { open: "Say Less. Let's meet", offer: 'That’s us', process: 'Start with the free call', faq: 'Ask me on a call' },
+  cta: { open: "Say less. Let's meet", offer: 'That’s us', process: 'Start with the free call', faq: 'Ask me on a call' },
 
   open: {
     credentials: 'Certified by Anthropic, NVIDIA & Microsoft',
-    title: 'AI doesn’t belong everywhere.',
-    text: 'A bad AI decision costs you time and money. I help you save both.',
+    setup: 'Apparently, AI can do your job.',
+    title: 'Which part do you wish it would?',
+    text: "I help businesses figure out what to automate, what it'll cost, and whether it's worth it. Then I build it.",
   },
 
   offer: {
@@ -213,8 +214,9 @@ const ar: Copy = {
 
   open: {
     credentials: 'شهادات من Anthropic وNVIDIA وMicrosoft',
-    title: 'مش كل شي بدّو AI.',
-    text: 'قرار AI غلط بيكلّفك وقت ومصاري. أنا بساعدك توفّر التنين.',
+    setup: 'بيقولوا الـ AI بيقدر يعمل شغلك.',
+    title: 'أيّ جزء بتتمنّى يعملو عنّك؟',
+    text: 'بساعد الشركات تحدّد شو تخلّيه يصير أوتوماتيك، قدّيش بيكلّف، وإذا بيستاهل. وبعدين بنفّذه.',
   },
 
   offer: {

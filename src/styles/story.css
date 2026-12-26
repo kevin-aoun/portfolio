@@ -37,9 +37,10 @@
 .open-credentials { display: flex; width: fit-content; margin: clamp(14px, 3svh, 30px) auto 0; align-items: center; gap: clamp(14px, 2vw, 24px); }
 .open-credentials img { width: clamp(48px, 8.8svh, 76px); height: auto; aspect-ratio: 1; object-fit: contain; }
 .open-credentials + .open-call { margin-top: clamp(28px, 5svh, 48px); }
-.open-title { max-width: 9.9em; margin-inline: auto; font: var(--title-weight) min(8.95vw, 14svh, 7.5rem) / 0.97 var(--title-face); letter-spacing: -0.025em; text-wrap: balance; }
-:lang(ar).open-title { line-height: var(--title-leading); letter-spacing: 0; }
-.open-text { margin: clamp(20px, 3.5svh, 36px) auto 0; max-width: 40ch; font-size: var(--step-lead); line-height: 1.45; text-wrap: balance; }
+.open-title { max-width: 10.4em; margin-inline: auto; font: var(--title-weight) min(8.5vw, 12.5svh, 7.5rem) / 0.99 var(--title-face); letter-spacing: -0.025em; text-wrap: balance; }
+:lang(ar).open-title { line-height: 1.14; letter-spacing: 0; }
+.open-setup { display: block; margin-bottom: clamp(14px, 2.5svh, 24px); font: var(--strong) clamp(1.125rem, 2.2vw, 2rem)/1.35 var(--text-face); letter-spacing: normal; }
+.open-text { margin: clamp(20px, 3.5svh, 36px) auto 0; max-width: 47ch; font-size: var(--step-lead); line-height: 1.45; text-wrap: balance; }
 .open-call { width: fit-content; max-width: 100%; margin: clamp(24px, 4svh, 40px) auto 0; }
 .open-call .btn-cta { box-shadow: none; background: var(--cta-fill); animation: none !important; padding-inline: 30px; gap: 14px; }
 
@@ -234,8 +235,9 @@ html:not(.js) :is(.cost-change, .cost-inputs) { display: none; }
   .process .btn-cta { margin-top: 12px; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  .open-title { font-size: min(14.1vw, 11svh); }
-  .open-title:lang(ar) { font-size: min(13vw, 10svh); }
+  .open-title { font-size: min(13.4vw, 9svh); }
+  .open-title:lang(ar) { font-size: min(13vw, 9svh); }
+  .open-setup { font-size: clamp(1.125rem, 5.2vw, 1.5rem); }
 }
 @media (max-width: 360px) {
   .cost-inputs { gap: 8px; }
@@ -245,6 +247,8 @@ html:not(.js) :is(.cost-change, .cost-inputs) { display: none; }
 /* The smallest phones. */
 @media (max-width: 900px) and (max-height: 620px) {
   .panel { padding: 14px 16px; }
+  .open-text { font-size: 1.0625rem; margin-top: 14px; }
+  .open-credentials + .open-call { margin-top: 20px; }
   .results { --mark: 56px; }
   .results li { padding-block: 18px; }
   .results p { font-size: 0.9375rem; }
@@ -262,8 +266,9 @@ html:not(.js) :is(.cost-change, .cost-inputs) { display: none; }
   .open-credentials { margin-top: 8px; }
   .open-credentials + .open-call { margin-top: 18px; }
   .open-credentials img { width: 40px; }
-  .open-title { font-size: min(8.95vw, 12svh); }
-  .open-text, .open-call { margin-top: 14px; }
+  .open-title { font-size: min(5vw, 10svh); max-width: none; }
+  .open-setup { margin-bottom: 6px; }
+  .open-text { max-width: 66ch; margin-top: 8px; font-size: 1rem; }
   .btn-cta { width: auto; }
 }
 /* Less motion: everything is there at once. */

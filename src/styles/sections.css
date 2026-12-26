@@ -73,13 +73,27 @@
 #contact-title a:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .split-head, .book, .cal, .cal .rdp-day button, .pj-main { min-width: 0; }
 .zones { width: min(100%, 21rem); margin-top: var(--s3); min-width: 0; }
-.zone-select { display: block; width: 100%; min-height: 48px; margin-top: var(--s1); padding-inline: 12px; border-radius: 12px; background: var(--bg-2); color: var(--ink); cursor: pointer; font: var(--strong) 1rem/1.4 var(--text-face); }
-.zone-select optgroup, .zone-select option { color: var(--ink); background: var(--bg); }
+.zone-select { width: 100%; min-height: 48px; margin-top: var(--s1); padding-inline: 14px; border: 0; border-radius: 12px; background: var(--bg-2); color: var(--ink); cursor: pointer; font: var(--strong) 1rem/1.4 var(--text-face); }
+.zone-select[data-state='open'] { background: var(--bg-3); }
+.zone-select:not([data-placeholder]) { background: var(--ink); color: var(--bg); }
+.zone-select[data-state='open'] svg { transform: rotate(180deg); }
+/* The menu is portalled outside the ice section. */
+.zone-menu {
+  width: var(--radix-select-trigger-width); max-height: min(24rem, var(--radix-select-content-available-height));
+  border: 0; border-radius: var(--radius-panel); background: var(--bg-2); color: var(--ink);
+  box-shadow: 0 12px 32px -10px color-mix(in oklab, var(--bg) 72%, transparent);
+}
+.zone-menu [data-radix-select-viewport] { overscroll-behavior: contain; }
+.zone-region { padding: 12px 10px 4px; color: var(--muted); font: var(--strong) var(--step-small)/1.4 var(--text-face); }
+.zone-menu [data-slot='select-item'] { min-height: 44px; padding-inline-start: 10px; border-radius: 9px; font: 500 1rem/1.4 var(--text-face); scroll-margin: 0; }
+.zone-menu [data-slot='select-item'][data-state='checked'] { font-weight: var(--strong); }
+.zone-menu [data-slot='select-item'][data-highlighted] { background: var(--bg-3); }
+.zone-menu [data-slot='select-item']:focus-visible { outline-offset: -2px; }
 .zones > p { color: var(--muted); font-size: var(--step-small); margin-bottom: 8px; }
 .city-clocks { display: grid; gap: 4px; }
 .city-clocks button { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; min-height: 52px; gap: 6px; font-size: 1.0625rem; border-radius: 12px; cursor: pointer; touch-action: manipulation; background: var(--bg-2); }
 .city-clocks time { font: 500 1.625rem/1 'Title', monospace; }
-@media (hover: hover) { .city-clocks button:hover { background: var(--bg-3); } }
+@media (hover: hover) { .city-clocks button:hover, .zone-select[data-placeholder]:hover { background: var(--bg-3); } }
 .city-clocks button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 .zone-reset { color: var(--muted); font-size: var(--step-small); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; cursor: pointer; }
 .book { min-height: 420px; padding: var(--s4); border-radius: 20px; background: var(--bg-2); }

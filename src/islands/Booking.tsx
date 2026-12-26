@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 
 // Lebanese month names, as on the rest of the page: the calendar library only has the Saudi ones.
@@ -58,14 +59,19 @@ function Clocks({ lang, timeZone, select }: { lang: Lang; timeZone: string; sele
           </button>
         ))}
       </div>
-      <select className="zone-select" aria-label={t.more} value={extraCity(lang, timeZone) ? timeZone : ''} onChange={(e) => select(e.target.value)}>
-        <option value="" disabled>{t.more}</option>
-        {t.regions.map(({ name, cities }) => (
-          <optgroup key={name} label={name}>
-            {Object.entries(cities).map(([id, city]) => <option key={id} value={id}>{city}</option>)}
-          </optgroup>
-        ))}
-      </select>
+      <Select dir={copy[lang].dir} value={extraCity(lang, timeZone) ? timeZone : ''} onValueChange={select}>
+        <SelectTrigger className="zone-select" aria-label={t.more}>
+          <SelectValue placeholder={t.more} />
+        </SelectTrigger>
+        <SelectContent className="zone-menu" data-pal="ice" sideOffset={6} collisionPadding={{ top: 72, bottom: 12 }}>
+          {t.regions.map(({ name, cities }) => (
+            <SelectGroup key={name}>
+              <SelectLabel className="zone-region">{name}</SelectLabel>
+              {Object.entries(cities).map(([id, city]) => <SelectItem key={id} value={id}>{city}</SelectItem>)}
+            </SelectGroup>
+          ))}
+        </SelectContent>
+      </Select>
       {timeZone !== zone() && <button className="zone-reset" type="button" onClick={() => select(zone())}>{t.local}</button>}
     </div>
   );

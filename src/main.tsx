@@ -115,6 +115,10 @@ function keepPlace() {
   };
   addEventListener('scroll', note, { passive: true });
   note();
+  // An explicit jump during rotation takes precedence over the old reading position.
+  document.addEventListener('click', (event) => {
+    if (held && (event.target as Element).closest('a[href^="#"]')) held = false;
+  });
   addEventListener('resize', () => {
     if (frac !== null && track.offsetHeight !== h) held = true;
     clearTimeout(t);

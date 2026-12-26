@@ -12,11 +12,12 @@ for (const [path, file] of [['/', 'og.jpg'], ['/ar/', 'og-ar.jpg']]) {
     .bar, .open-credentials, .open-call, .gl { display: none !important }
     .open-panel.panel { padding: 0 44px !important }
     .signature { display: flex; align-items: center; justify-content: center; gap: 14px;
-      margin-bottom: 40px; font: 500 32px/1.2 var(--text-face); }
+      margin-bottom: 36px; font: 500 32px/1.2 var(--text-face); }
     .signature svg { width: 46px; height: 46px; fill: currentColor }
-    .open-title { font-size: 100px }
-    .open-title:lang(ar) { font-size: 126px }
-    .open-text { margin-top: 32px; font-size: 31px }
+    .open-setup { font-size: 34px; margin-bottom: 20px }
+    .open-title { font-size: 104px }
+    .open-title:lang(ar) { font-size: 112px }
+    .open-text { margin-top: 26px; font-size: 30px; max-width: 52ch }
   ` });
   await page.evaluate(async () => {
     const signature = document.createElement('div');
@@ -25,7 +26,7 @@ for (const [path, file] of [['/', 'og.jpg'], ['/ar/', 'og-ar.jpg']]) {
     document.querySelector('.open-words').prepend(signature);
     await document.fonts.ready;
   });
-  await page.screenshot({ path: `public/${file}`, type: 'jpeg', quality: 94, animations: 'disabled' });
+  await page.screenshot({ path: `public/${file}`, type: 'jpeg', quality: 94, animations: 'disabled', caret: 'initial' });
   await page.close();
 }
 await browser.close();
