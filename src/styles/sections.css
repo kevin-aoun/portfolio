@@ -112,11 +112,24 @@
 .cal .rdp-day button { border-radius: 12px; font: var(--strong) 1.0625rem / 1 var(--text-face); cursor: pointer; }
 .cal .rdp-day.rdp-disabled button { font-weight: 400; cursor: default; }
 .cal .rdp-today:not([data-selected='true']) { background: none; }
-.times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 10px; max-height: 372px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
-/* Room inside the scrolling box for the focus line. */
-.times { margin: -6px; padding: 6px; max-height: 384px; }
+.times {
+  --slot-height: 48px;
+  --slot-gap: 10px;
+  --row-step: calc(var(--slot-height) + var(--slot-gap));
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: var(--slot-gap);
+  overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--faint) transparent;
+  /* Keep the focus outline inside the scroller. */
+  margin: -6px; padding: 6px; scroll-padding-block: 6px;
+}
+@media (min-width: 901px) {
+  .times {
+    /* Let the calendar size the grid row, then fit whole slots plus the focus padding. */
+    contain: size;
+    height: calc(round(down, 100% + var(--slot-gap), var(--row-step)) - var(--slot-gap) + 12px);
+  }
+}
 .times > p { grid-column: 1 / -1; }
-.time { min-height: 48px; border-radius: 12px; border: 0; background: var(--bg-3); color: var(--ink); font: var(--strong) 1.0625rem / 1 var(--text-face); font-variant-numeric: tabular-nums; box-shadow: none; cursor: pointer; }
+.time { min-height: var(--slot-height); border-radius: 12px; border: 0; background: var(--bg-3); color: var(--ink); font: var(--strong) 1.0625rem / 1 var(--text-face); font-variant-numeric: tabular-nums; box-shadow: none; cursor: pointer; }
 .time:hover { background: var(--ink); color: var(--bg); }
 .book-zone { margin-top: var(--s3); font-size: var(--step-small); color: var(--muted); }
 .book-form { display: grid; justify-items: start; gap: var(--s3); }
@@ -188,7 +201,6 @@
   .lead { max-width: none; }
   .book { min-height: 0; }
   .book-pick { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
-  .times { max-height: 292px; }
   .book-two { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -232,7 +244,7 @@
   .cal .rdp-day { aspect-ratio: auto; height: 42px; }
   .cal .rdp-day button { height: 40px; aspect-ratio: auto; }
   .cal .rdp-week { margin-top: 2px; }
-  .times { max-height: 248px; gap: 8px; }
+  .times { --slot-gap: 8px; max-height: calc(4 * var(--row-step) - var(--slot-gap) + 12px); }
   .book-zone { margin-top: 14px; font-size: 0.8125rem; }
   .book-form { gap: 16px; }
   .book-big { font-size: 1.375rem; }
