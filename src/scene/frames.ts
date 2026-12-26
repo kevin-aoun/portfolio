@@ -9,15 +9,15 @@ export function robotFrames(container: HTMLElement, keys: string[], reduced: boo
   el.className = 'robot-frames';
   el.setAttribute('aria-hidden', 'true');
   container.prepend(el);
-  const first = keys.indexOf('wristA'), arm = keys.indexOf('armA');
+  const first = keys.indexOf('wristA'), arm = keys.indexOf('armA'), end = keys.indexOf('bodyB');
   let current = -1, last = -1, dx = 0, dy = 0, shrink = 0;
   function seek(k: number) {
     last = k;
-    if (k < first - 0.25) {
+    if (k < first - 0.25 || k >= end + 1) {
       if (current !== -1) { el.style.opacity = '0'; current = -1; }
       return;
     }
-    const at = Math.max(first, reduced ? Math.round(k) : k);
+    const at = Math.min(end, Math.max(first, reduced ? Math.round(k) : k));
     const i = Math.floor(at), a = poses[keys[i]], b = poses[keys[Math.ceil(at)]];
     const frame = Math.round(a + (b - a) * (at - i));
     if (frame !== current) {
@@ -25,7 +25,7 @@ export function robotFrames(container: HTMLElement, keys: string[], reduced: boo
       current = frame;
     }
     const pull = Math.min(1, Math.max(0, at - arm + 1));
-    el.style.opacity = String(Math.min(1, (k - first + 0.25) * 4));
+    el.style.opacity = String(Math.min(1, (k - first + 0.25) * 4, end + 1 - k));
     el.style.transform = `translate(-50%, -50%) translate(${pull * dx}px, ${pull * dy}px) scale(${1 - pull * shrink})`;
   }
   function fit(panel: HTMLElement, bar: HTMLElement) {

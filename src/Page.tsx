@@ -85,7 +85,6 @@ function Story({ lang }: { lang: Lang }) {
             <h2 className="offer-intro" id="offer-title"><span>{t.offer.intro}</span></h2>
             <Island name="offers" lang={lang} />
           </article>
-          <Results lang={lang} />
           <article className="panel time-panel" id="time" data-side="wide">
             <p className="cost-intro" aria-hidden="true"><span>{t.time.intro}</span></p>
             <Island name="time" lang={lang} />
@@ -96,6 +95,7 @@ function Story({ lang }: { lang: Lang }) {
             <p className="process-note">{t.process.note}</p>
             <Island name="process" lang={lang} />
           </article>
+          <Results lang={lang} />
         </div>
       </div>
       <div className="track" aria-hidden="true" />

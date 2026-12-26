@@ -16,11 +16,13 @@ export function initResults(panel: HTMLElement, rtl: boolean, reduced: boolean) 
   const carousel = EmblaCarousel(viewport, {
     direction: rtl ? 'rtl' : 'ltr', loop: true, align: 'center', duration: reduced ? 0 : 22,
   }, [scroll]);
-  let visible = false, dragging = false;
+  let visible = false, inView = false, dragging = false;
   const sync = () => {
-    if (visible && !dragging && !isStill()) scroll.play();
+    if (visible && inView && !dragging && !isStill()) scroll.play();
     else scroll.stop();
   };
+  // Results remain the last active story panel while the reader moves on to Projects.
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(viewport);
   onStill(sync);
   carousel.on('reInit', sync);
   carousel.on('pointerDown', () => { dragging = true; sync(); });

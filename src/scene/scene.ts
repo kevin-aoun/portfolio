@@ -47,7 +47,7 @@ const hold = (name: string, k: Key, orbit = 0.12): Record<string, Key> => ({ [`$
 const ROB = { power: 1 };
 const field: Key = { t: [0, 1, 0], dir: [0.5, 0.62, 0.6], d: 160, f: [0.5, 0.5], pf: [0.5, 0.5], p: { dim: 1.25 } };
 const KEYS: Record<string, Key> = {
-  open: field, offer: field, work: field, time: field,
+  open: field, offer: field, time: field,
   // Begin on a closed wrist. Pull the joints apart before backing out to the exploded arm.
   wristA: { t: [215, -530, 105], dir: [0.55, 0.28, 1], d: 640, f: [0.5, 0.54], pf: [0.5, 0.54], pz: 1.28,
     p: { ...ROB, robIn: 1, chipUp: 1, detail: 1, arm: 1 }, win: { cam: [0, 0.72], dim: [0.68, 1], robIn: [0, 0.65], arm: [0, 0.65], detail: [0, 0.65] } },
@@ -62,6 +62,8 @@ const KEYS: Record<string, Key> = {
   // The light-up fires most of the way out, with the whole body coming into view.
   ...hold('body', { t: [0, -575, 0], dir: [0.3, 0.1, 0.95], d: 2650, f: [0.8, 0.54], pf: [0.5, 0.42], pz: 1.45, lf: [0.76, 0.56], lz: 1, tall: 1.35, p: { ...ROB, robIn: 1, chipUp: 1, arm: 1, torso: 1, legs: 1, head: 1, glow: 1 }, win: { glow: [0.75, 0.8] } }, 0.16),
 };
+// Fade in place after assembly. Returning to the opening camera would zoom back through the robot.
+KEYS.work = { ...KEYS.bodyB, p: { ...KEYS.bodyB.p, dim: 1.25 }, win: { dim: [0, 1, 'lin'] } };
 const PARAMS = ['power', 'dim', 'robIn', 'arm', 'torso', 'legs', 'head', 'chipUp', 'glow', 'detail'] as const;
 const EASE: Record<EaseName, (t: number) => number> = { lin: (t) => t, in: (t) => t * t * t, out: (t) => 1 - Math.pow(1 - t, 3), inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) };
 
@@ -217,7 +219,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     // Phone zooms were set for a 390 x 844 screen; wider portrait screens (tablets) need less pull-back,
     // and a phone on its side, with a third of the height to give the subject, needs a little more.
     const shape = phone ? (land ? 1.15 : Math.min(1, Math.max(0.5, 0.46 / (W / H)))) : 1;
-    const topOf = (k: WorldKey) => bands[k.id.replace(/[AB]$/, '')]; // where the card starts; 0 or none when it fills the screen or there is none
+    const topOf = (k: WorldKey) => bands[k.id === 'work' ? 'body' : k.id.replace(/[AB]$/, '')];
     const tight = (k: WorldKey) => (!land && topOf(k) > barBottom ? Math.max(1, k.tall * W / (topOf(k) - barBottom)) : 1);
     const zOf = (k: WorldKey) => (phone ? Math.max(1, land && k.lz ? k.lz : k.pz * shape * tight(k)) : 1);
     const zA = zOf(a), zB = zOf(b);

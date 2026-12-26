@@ -20,17 +20,17 @@ type Panel = {
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const inOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
-// Scroll distances in svh. The ASCII field carries the first four panels; the camera opens on the wrist.
+// Scroll distances in svh. The camera opens on the wrist and clears after the full robot reveal.
 function schedule(): Beat[] {
   const s: Partial<Beat>[] = [{ kind: 'hold', key: 'open', len: 16, single: true, panel: '#open', first: true }];
   s.push({ kind: 'move', len: 22 }, { kind: 'hold', key: 'offer', len: 152, single: true, panel: '#offer' });
-  s.push({ kind: 'hold', key: 'work', len: 84, single: true, panel: '#work' });
-  s.push({ kind: 'move', len: 60 }, { kind: 'hold', key: 'time', len: 154, single: true, panel: '#time' });
+  s.push({ kind: 'move', len: 14 }, { kind: 'hold', key: 'time', len: 154, single: true, panel: '#time' });
   // The robot assembles around the chip (arms, torso, legs, then the chip into its head) and lights up on the last
   // stage, while the process beside it is told one step at a time. One panel stays up for all of it.
   s.push({ kind: 'move', len: 42 }, { kind: 'hold', key: 'wrist', len: 78 });
-  s.push({ kind: 'move', len: 44 }, { kind: 'hold', key: 'arm', len: 36, panel: '#process', final: true });
+  s.push({ kind: 'move', len: 44 }, { kind: 'hold', key: 'arm', len: 36, panel: '#process' });
   for (const [key, move, len] of [['torso', 20, 26], ['legs', 20, 26], ['brain', 26, 30], ['body', 30, 46]] as [string, number, number][]) s.push({ kind: 'move', len: move }, { kind: 'hold', key, len, on: '#process' });
+  s.push({ kind: 'move', len: 26 }, { kind: 'hold', key: 'work', len: 64, single: true, panel: '#work', final: true });
   return s as Beat[];
 }
 
@@ -59,6 +59,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     u += g.len;
   }
   const total = u;
+  const body = segs.find((g) => g.key === 'body')!;
   stage?.setKeys(keys);
 
   function keyAt(x: number) {
@@ -130,9 +131,8 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     if (g.key === 'work') {
       const tl = createTimeline({ autoplay: false });
       tl.add(el, { opacity: [0, 1], y: reduced ? 0 : [32, 0], duration: 1000, ease: 'outQuad' }, 0);
-      tl.add(el, { opacity: [1, 0], y: reduced ? 0 : [0, -32], duration: 1000, ease: 'inOutSine' }, 1000);
-      // Begin the results just before the questions finish fading; no empty scroll between them.
-      panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 8, in1: g.h0 + 18, out0: g.h1 - 26, out1: g.h1 });
+      // The final panel leaves with the sticky stage instead of fading out to an empty screen.
+      panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 8, in1: g.h0 + 18, out0: g.h1, out1: g.h1 });
       continue;
     }
     const side = el.dataset.side;
@@ -142,22 +142,15 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     const pw = text ? splitText(text, { words: { wrap: 'clip' } }).words : [];
     const rest = [...el.children].filter((c) => c !== title && c !== text);
     const dx = (side === 'start' ? -28 : side === 'end' ? 28 : 0) * (rtl ? -1 : 1);
-    if (reduced) {
-      tl.add(el, { opacity: [0, 1], duration: 1000, ease: 'linear' }, 0);
-      if (!g.final) tl.add(el, { opacity: [1, 0], duration: 1000, ease: 'linear' }, 1000);
-    } else {
+    tl.add(el, { opacity: [0, 1], duration: reduced ? 1000 : 260, ease: 'linear' }, 0);
+    if (!reduced) {
       if (tw.length) { utils.set(tw, { y: '110%' }); tl.add(tw, { y: ['110%', '0%'], duration: 760, delay: stagger(55) }, 0); }
       if (pw.length) { utils.set(pw, { y: '110%' }); tl.add(pw, { y: ['110%', '0%'], duration: 640, delay: stagger(9) }, 160); }
       if (rest.length) { utils.set(rest, { opacity: 0, x: dx }); tl.add(rest, { opacity: [0, 1], x: [dx, 0], duration: 700, delay: stagger(70) }, 260); }
-      if (!g.final) {
-        if (tw.length) tl.add(tw, { y: ['0%', '-110%'], duration: 520, delay: stagger(30), ease: 'inQuad' }, 1050);
-        if (pw.length) tl.add(pw, { y: ['0%', '-110%'], duration: 460, delay: stagger(4), ease: 'inQuad' }, 1080);
-        if (rest.length) tl.add(rest, { opacity: [1, 0], x: [0, -dx * 0.5], duration: 420, ease: 'inQuad' }, 1100);
-      }
-      tl.add({}, { duration: 1 }, 2000); // pin the timeline's length so seeks map 1:1
     }
-    // The panel arrives as the subject settles and leaves before the camera moves on.
-    panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 22, in1: g.h0 + 20, out0: g.h1 - 22, out1: g.h1 + 10 });
+    // Keep all four steps on screen until the robot is complete, then fade both out together.
+    tl.add(el, { opacity: [1, 0], duration: 1000, ease: 'inOutSine' }, 1000);
+    panels.push({ el, tl, g, t: -1, live: false, in0: g.h0 - 22, in1: g.h0 + 20, out0: body.h1, out1: body.h1 + 26 });
   }
   // Around each panel's words the story slows down: a short band as they settle and another as they start to
   // leave, where the scroll moves the story at half its pace, so a scroll that overshoots has room to come
@@ -177,7 +170,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   };
   const length = toScroll(total);
   track.style.setProperty('--track', `${length + 100}svh`);
-  const [opening, offer, work, time, process] = panels;
+  const [opening, offer, time, process, work] = panels;
   const bridge = story.querySelector<HTMLElement>('.process-intro')!;
   const bridgeStart = time.out0 + 12;
   const wrist = segs.find((g) => g.key === 'wrist')!;
@@ -259,7 +252,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   if (location.hash) show(location.hash, 'instant');
 
   // One process step at a time, from the arms through the final robot reveal.
-  const from = process.g.h0, to = segs.find((g) => g.key === 'body')!.h0 + 6;
+  const from = process.g.h0, to = body.h0 + 6;
   let through = -1;
   function apply(p: number, handoff?: number) {
     const x = fromScroll(p * length);
@@ -315,16 +308,18 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   function palette(x: number, handoff?: number) {
     let pal: PaletteName = palettes.story[opening.g.key];
     for (const c of cuts) if (x >= c.at) pal = c.to;
-    const toWork = handoff === undefined && x >= offer.out0 && x < work.in1;
+    const toTime = handoff !== undefined || (x >= offer.out0 && x < time.g.h0);
+    const toWork = x >= process.out0 && x < work.in1;
     const f = inOutSine(clamp(handoff !== undefined ? handoff / 0.42
-      : toWork ? (x - offer.out0) / (work.in1 - offer.out0) : x / blendEnd));
-    const light = document.documentElement.dataset.theme === 'light', key = `${light}|${pal}|${f}|${handoff !== undefined}|${toWork}`;
+      : toTime ? (x - offer.out0) / (time.g.h0 - offer.out0)
+      : toWork ? (x - process.out0) / (work.in1 - process.out0) : x / blendEnd));
+    const light = document.documentElement.dataset.theme === 'light', key = `${light}|${pal}|${f}|${toTime}|${toWork}`;
     if (key === lastDuo) return;
     lastDuo = key;
     let [ground, ink] = palettes.colours(pal);
     if (f > 0 && f < 1) {
-      const a = palettes.colours(palettes.story[handoff !== undefined || toWork ? offer.g.key : opening.g.key]);
-      const b = palettes.colours(palettes.story[handoff !== undefined ? time.g.key : toWork ? work.g.key : offer.g.key]);
+      const a = palettes.colours(palettes.story[toTime ? offer.g.key : toWork ? process.g.key : opening.g.key]);
+      const b = palettes.colours(palettes.story[toTime ? time.g.key : toWork ? work.g.key : offer.g.key]);
       ground = blend(a[0], b[0], f);
       ink = blend(a[1], b[1], f);
       story.style.color = ink;
@@ -343,9 +338,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   const EASE = 65; // ms to cover about two thirds of what is left
   const scrolled = () => clamp(-story.getBoundingClientRect().top / Math.max(1, story.offsetHeight - innerHeight));
   let p = scrolled(), raf = 0, last = 0;
-  // An explicit selection skips the results and goes straight to the estimate.
-  // Skip the intervening track when the words are out of view. Scrolling through it on every
-  // frame makes the sticky canvas lag behind on phones and strands interrupted trips in Work.
+  // A selection advances from the question to the estimate, even if the visitor stops scrolling.
   let travelling = false;
   function shortcut(dest: Panel, x: number) {
     cancelAnimationFrame(raf);
