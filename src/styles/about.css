@@ -1,8 +1,15 @@
-/* The about page and the 404: the sample plan's column (plan.css), with lists of facts. */
-.plan :is(p:not(.plan-back), li) a:not(.btn) { text-decoration: underline; }
+/* The about page and the 404 share a single column. */
+body { background: var(--bg); min-height: 100svh; }
+.article { max-width: 40rem; margin: 0 auto; padding: clamp(32px, 6vw, 72px) var(--margin) clamp(64px, 8vw, 112px); }
+.article-back { font-weight: var(--strong); }
+.article-back a { text-decoration: none; }
+.article h1 { margin-top: var(--s5); font: var(--title-weight) calc(var(--step-head) * 0.8 * var(--title-scale)) / var(--title-leading) var(--title-face); letter-spacing: var(--title-tracking); text-wrap: balance; }
+.article h2 { margin-top: 48px; margin-bottom: 8px; font-size: var(--step-sub); font-weight: var(--strong); line-height: 1.25; }
+.article p, .article li { text-wrap: pretty; }
+.article-end { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 48px; }
+.article :is(p:not(.article-back), li) a:not(.btn) { text-decoration: underline; }
 .about-lead { margin-top: 20px; }
 .about-lead + .about-lead { margin-top: 12px; }
-.about-facts h2 { font-size: var(--step-sub); margin-top: 48px; }
 .about-list { display: grid; gap: 14px; }
 p + .about-list { margin-top: 14px; }
 .about-list strong { display: block; font-weight: var(--strong); }

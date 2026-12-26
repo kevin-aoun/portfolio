@@ -1,6 +1,6 @@
-"""The sample GPU business case: writes the workbook and the numbers the page's chip calculator shows.
+"""The sample GPU business case: writes the workbook and the numbers for the local preview.
 
-  python3 scripts/business-case.py            build public/gpu-business-case.xlsx and src/data/chips.json
+  python3 scripts/business-case.py            build public/gpu-business-case.xlsx and dev/gpu/chips.json
   python3 scripts/business-case.py --check    recalculate every toggle combination in LibreOffice and compare
 
 Needs xlsxwriter and openpyxl, and LibreOffice to fill in the stored results. solve() below works the
@@ -13,7 +13,7 @@ import openpyxl, xlsxwriter
 from xlsxwriter.utility import xl_col_to_name as L
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT, CHIPS = ROOT / 'public/gpu-business-case.xlsx', ROOT / 'src/data/chips.json'
+OUT, CHIPS = ROOT / 'public/gpu-business-case.xlsx', ROOT / 'dev/gpu/chips.json'
 NONE = 10**12  # stands for "this GPU cannot do it"
 SIZES = [1, 2, 4, 8]  # GPUs working together on one copy of the model
 

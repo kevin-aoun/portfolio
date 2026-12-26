@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kevin Aoun · What I do</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../src/styles/fonts.css">
-  <link rel="stylesheet" href="../src/styles/app.css">
+  <link rel="stylesheet" href="../../src/styles/fonts.css">
+  <link rel="stylesheet" href="../../src/styles/app.css">
   <style>
     /* Each concept already reserves space for the bar. */
     html { scroll-padding-top: 0; }
@@ -83,8 +83,8 @@
     </section>
   </main>
   <script type="module">
-    import { copy } from '../src/content.ts';
-    import { initTheme } from '../src/theme.ts';
+    import { copy } from '../../src/content.ts';
+    import { initTheme } from '../../src/theme.ts';
 
     const ar = new URLSearchParams(location.search).get('lang') === 'ar';
     const lang = ar ? 'ar' : 'en';

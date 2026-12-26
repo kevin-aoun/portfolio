@@ -22,9 +22,12 @@ function staticContent(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), staticContent()],
+  // A separate studio server must not replace the portfolio's optimized dependencies.
+  cacheDir: mode === 'posts' ? 'node_modules/.vite-posts' : 'node_modules/.vite',
+  optimizeDeps: { entries: ['index.html', 'brand/templates/index.html', 'dev/gpu/index.html'] },
   resolve: { alias },
-  // The page in both languages, and the sample plan its process links to.
-  build: { target: 'es2022', assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'ar/index.html', 'sample-plan/index.html', 'about/index.html', '404.html'] } },
-});
+  // Only public pages. Brand tools and dev previews stay local.
+  build: { target: 'es2022', assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'ar/index.html', 'about/index.html', '404.html'] } },
+}));

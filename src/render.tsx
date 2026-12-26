@@ -3,7 +3,6 @@ import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { about, certifications, copy, person, type Lang, type OfferId } from './content';
 import { About } from './about';
 import { Footer, Page } from './Page';
-import { GpuCalc } from './islands/GpuCalc';
 
 const SITE = 'https://kevinaoun.dev';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -54,5 +53,4 @@ export const slots: Record<string, (lang: Lang) => string> = {
   <meta name="twitter:card" content="summary_large_image">
   ${jsonLd(...profile())}`,
   about: () => renderToStaticMarkup(<About />),
-  gpu: () => `<div data-island="gpu">${renderToString(<GpuCalc />, { identifierPrefix: 'gpu' })}</div>`,
 };

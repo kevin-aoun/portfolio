@@ -13,7 +13,7 @@ An offer page told as a short scroll story in line art, in English (`/`) and Leb
 
 Anywhere on the 3D stage, dragging sideways turns the subject about the vertical; three seconds after you let go it eases back. On touch screens a sideways swipe turns it and an up-and-down one still scrolls.
 
-**Colours.** The page is blocks, the way a long website is, each in one of Kevin's own two-colour templates (`templates/`, kept out of the repo; sampled from the images, `PALETTES` in `src/palettes.ts`), chosen for what it says: yellow (rust and amber) for the opening, blue (azure) for the offer, green (forest and sage) for the calculator, pink (aubergine) for the process, red (wine) for the results, then blue for Projects, red for the questions and ice for the calendar and the end; each section carries its palette in its markup (`data-pal`). Each palette is a pair of colours with a side for each theme: on the dark theme a dark ground with a light ink, on paper the inverse. Where Kevin made both sides as templates (rust and amber, forest and sage, aubergine and pink), each theme takes its own; the others swap. The opening blends into blue as the claim gives way to the offer. Later sections change colour between beats. In a palette block everything is the ground, the ink or a tint of the ink: the 3D drawing is remapped in the edge shader (brightness sets each pixel's place between the pair's dark and light colour), the text, tokens and charts by CSS variables (`[data-pal]` in `base.css`, with each side's muted text set as light as it can go and still pass AA). The one exception is the footer's grove, whose puzzle needs five colours told apart: it keeps the token colours. Every block carries the templates' paper grain.
+**Colours.** The page is blocks, the way a long website is, each in one of Kevin's own two-colour templates (`PALETTES` in `src/palettes.ts`, shared with the LinkedIn editor), chosen for what it says: yellow (rust and amber) for the opening, blue (azure) for the offer, green (forest and sage) for the calculator, pink (aubergine) for the process, red (wine) for the results, then blue for Projects, red for the questions and ice for the calendar and the end; each section carries its palette in its markup (`data-pal`). Each palette is a pair of colours with a side for each theme: on the dark theme a dark ground with a light ink, on paper the inverse. Where Kevin made both sides as templates (rust and amber, forest and sage, aubergine and pink), each theme takes its own; the others swap. The opening blends into blue as the claim gives way to the offer. Later sections change colour between beats. In a palette block everything is the ground, the ink or a tint of the ink: the 3D drawing is remapped in the edge shader (brightness sets each pixel's place between the pair's dark and light colour), the text, tokens and charts by CSS variables (`[data-pal]` in `base.css`, with each side's muted text set as light as it can go and still pass AA). The one exception is the footer's grove, whose puzzle needs five colours told apart: it keeps the token colours. Every block carries the templates' paper grain.
 
 Under the palettes is the theme. Dark is the default: warm black. The five token colours come from the tokenizer's five token colours (purple, green, amber, red, blue): OpenAI's own on the dark page, pushed to fuller chroma at the same lightness, and deepened in OKLCH on paper so each passes AA as text in both themes (`--c0` to `--c4` in `base.css`, with the tokens' tints as `--tk0` to `--tk4`). Lists take them in order through `--hue`, the way a tokenizer colours consecutive tokens: each project and the 3D callouts' dots. Light is paper with the same colours.
 
@@ -26,12 +26,17 @@ Kevin’s Datum Diamond monogram appears in the floating glass bar, the footer g
 ```bash
 npm install
 npm run dev        # http://localhost:5173/
+npm run posts      # open the local LinkedIn editor
 npm run check      # types
 npm run build      # types, then the production build in dist/
 npm run preview    # serve dist/
 ```
 
 It deploys as static files (the calendar talks directly to cal.com's public API): Cloudflare Workers builds it from GitHub on every push to `main` (`npm run build`, then `npx wrangler deploy`, which serves `dist/` as static assets per `wrangler.jsonc`). `scripts/headers.mjs`, the last step of the build, writes `dist/_headers`: one rule for each hashed file, so browsers keep it for good and a missing file's 404 is not kept. It is meant for https://kevinaoun.dev (the canonical and link-preview tags in `index.html`; the preview images are `public/og.jpg` and `public/og-ar.jpg`), with the blog at https://blog.kevinaoun.dev.
+
+## LinkedIn covers
+
+With the dev server running, open `/brand/templates/`. Edit the headline, topic and byline, then choose a design, colour, typeface and size. Line breaks in the headline are preserved. Download the preview as a PNG. The editor stays out of the public site. The original JPEGs are local to `brand/templates/old/`.
 
 ## How it is built
 
@@ -46,13 +51,13 @@ TypeScript (strict), React and Vite. The page is rendered to static HTML at buil
 | The offer, the calculator, the process, the questions, the calendar | `src/islands/` (what the visitor picked is shared through `src/lib/choice.ts`) |
 | Which cal.com event is booked | `eventTypeId` and `call` in `src/content.ts`; the API calls are in `src/lib/cal.ts` |
 | The results’ logos | `places` in `src/content.ts` and `public/logos/`; drawn in one colour as masks. `size` enlarges one with small print. LAU's was cut from a 219 px file; replace it with a vector when there is one |
-| Fonts and type sizes, per language | `src/styles/fonts.css`; why these fonts: `.taste-skill/research/fonts.md` |
+| Fonts and type sizes, per language | `src/styles/fonts.css`; why these fonts: `docs/research/fonts.md` |
 | Colours and space | `src/styles/base.css` (`--margin` is every screen's outer margin, `--s1` to `--s6` the space inside them), `src/palettes.ts` |
 | Layout of the story, of the sections | `src/styles/story.css`, `src/styles/sections.css` |
 | Scroll choreography | `src/story.ts`: how long each beat holds, in screens; the slow bands around each panel's words (`RATE`); the palette cuts |
 | The 3D | `src/scene/scene.ts` (camera `KEYS`, the edge-drawing pass; Arabic mirrors where the subject sits), `models.ts`, `robot.ts`, `textures.ts`, `frames.ts`. `public/robot.bin` is built by `node scripts/robot.mjs <unitree_ros>/robots/g1_description` |
 | The dots behind the story | `src/brush.ts`; their strength at rest and inked is `mix(0.05, 0.9, m.r)` in `src/scene/scene.ts` |
-| The GPU workbook and the sample plan's numbers | `python3 scripts/business-case.py` writes `public/gpu-business-case.xlsx` and `src/data/chips.json` (needs LibreOffice, `openpyxl` and `xlsxwriter`). `--check` compares every combination of the workbook's toggles with a separate calculation. The page is `sample-plan/index.html`, its calculator `src/islands/GpuCalc.tsx` |
+| The GPU workbook | `python3 scripts/business-case.py` writes `public/gpu-business-case.xlsx` and `dev/gpu/chips.json` (needs LibreOffice, `openpyxl` and `xlsxwriter`). `--check` compares every combination of the workbook's toggles with a separate calculation. Preview the calculator locally at `/dev/gpu/`. |
 | The calendar and time zones | `src/islands/Booking.tsx`, `src/lib/cal.ts` |
 | The about page, the 404 page | the words in `about` in `src/content.ts`, `src/about.tsx`; `404.html`; both styled by `src/styles/about.css` |
 | Titles, descriptions, structured data | `meta` in `src/content.ts`, `src/render.tsx`; `public/robots.txt`, `public/sitemap.xml` |
@@ -66,9 +71,7 @@ TypeScript (strict), React and Vite. The page is rendered to static HTML at buil
 
 - **Accessibility.** Aimed at WCAG 2.2 AA: one focus outline in the block's ink, every endless motion can be paused, panels scroll inside when zoom or wide text spacing makes their words too tall. Not yet tried with a real screen reader.
 - **Phones.** A phone's browser bars leave about 660 px of a tall screen, so test at 390 × 664 and 375 × 548, not at the full 844. Everything pinned must fit there.
-- **Hardware numbers.** They are the NVIDIA H100 SXM's: 80 billion transistors, 814 mm², 132 SMs, 528 tensor cores, 50 MB L2, five live HBM3 stacks, 80 GB at 3.35 TB/s, up to 700 W.
-- **Scale.** Below the die the drawing is schematic. The scale bar shows the real width at each step; the fin pitch is about 28 nm.
-- **The calculator's numbers.** Speeds are modelled from each GPU's published memory bandwidth, not measured, and card prices are reseller quotes from December 2026. The workbook marks every fact, assumption and calculation by colour.
+- **The GPU workbook.** Speeds are modelled from each GPU's published memory bandwidth, not measured, and card prices are reseller quotes from December 2026. The workbook marks every fact, assumption and calculation by colour.
 - **`?shot`.** Turns off scroll smoothing, for screenshots.
 - **Performance.** Text-only sections stop the 3D loop. The live camera caps its render buffer at 1.5 million pixels and reduces resolution on slow frames. If performance stays below 20 fps at minimum resolution, scrolling continues with pre-rendered poses.
 - **No accelerated WebGL.** The wrist and robot use 64 pre-rendered poses tied to scroll. Open `/#wrist` to jump straight to the exploded hand. Regenerate the poses with `node scripts/robot-frames.mjs` (Chrome required).

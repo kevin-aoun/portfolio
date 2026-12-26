@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "vite",
+    "posts": "vite --mode posts --open /brand/templates/",
     "check": "tsc --noEmit",
     "build": "tsc --noEmit && vite build && node scripts/headers.mjs",
     "preview": "vite preview"

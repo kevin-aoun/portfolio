@@ -1,14 +1,18 @@
-// On the sample plan: the invented law firm's numbers, live. Every figure comes from src/data/chips.json, which
+// Local preview of the GPU workbook. Every figure comes from chips.json, which
 // scripts/business-case.py writes from the same model as the workbook, in this order: each model, then each number
 // of people.
 import { useState } from 'react';
-import chips from '../data/chips.json';
+import { createRoot } from 'react-dom/client';
+import chips from './chips.json';
+import '@/styles/fonts.css';
+import '@/styles/app.css';
+import './calculator.css';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 const MODELS = ['Small', 'Medium', 'Large'], PEOPLE = [...new Set(chips.map((c) => c.people))];
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-export function GpuCalc() {
+function GpuCalc() {
   const [m, setM] = useState(1), [p, setP] = useState(1); // the workbook opens on the same case
   const c = chips[m * PEOPLE.length + p];
   const row = (id: string, label: string, list: string[], at: number, set: (n: number) => void) => (
@@ -28,3 +32,5 @@ export function GpuCalc() {
     </div>
   );
 }
+
+createRoot(document.querySelector('main')!).render(<GpuCalc />);

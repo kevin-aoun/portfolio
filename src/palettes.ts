@@ -1,5 +1,5 @@
-// The page's colours: Kevin's own two-colour templates (templates/, kept out of the repo), a ground and an
-// ink each, sampled from the images. Every part of the page is a block in one of them, chosen for what it
+// The page and the LinkedIn covers share Kevin's colour pairs, sampled from the original artwork.
+// Every part of the page is a block in one of them, chosen for what it
 // says: yellow for the opening, blue for the offer and the projects (trust), red for the results and the questions,
 // green for the calculator (patience, a garden), pink for the way he works with people, and ice, the clearest of them,
 // for the calendar and the end.

@@ -87,13 +87,6 @@ html:not(.js) .offer-intro { margin-bottom: var(--s4); }
 .work-panel :is(h2, h3):lang(ar) { line-height: 1.25; letter-spacing: normal; }
 html:not(.js) .results-viewport { overflow-x: auto; touch-action: auto; cursor: auto; }
 
-/* The calculator (also on the sample plan). */
-.calc { display: grid; justify-items: start; }
-.pick { width: 100%; margin-bottom: var(--s3); }
-.pick > p { margin-bottom: var(--s1); font-weight: var(--strong); }
-.pick-row { display: flex; width: 100%; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-2); }
-.pick-item { flex: 1; min-height: 48px; border-radius: 10px !important; font: inherit; font-weight: var(--strong); font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ink); }
-.pick-item[data-state='on'] { background: var(--ink); color: var(--bg); }
 /* The consequence is the headline. The two figures underneath are directly editable. */
 .time-panel.panel { text-align: center; }
 .cost-intro { font: var(--title-weight) min(7vw, 10svh, 6rem)/1.06 var(--title-face); letter-spacing: -0.025em; text-wrap: balance; }
@@ -122,9 +115,6 @@ html:not(.js) .results-viewport { overflow-x: auto; touch-action: auto; cursor: 
 :lang(ar):is(.cost-intro, .cost-result) { letter-spacing: normal; line-height: 1.15; }
 .cost-result span:lang(ar) { font-family: var(--text-face); }
 html:not(.js) :is(.cost-change, .cost-inputs) { display: none; }
-.calc-answer { margin-top: var(--s2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: var(--step-lead); font-variant-numeric: tabular-nums; }
-.calc-answer strong { font: var(--display-weight) var(--step-hero) / 1.05 var(--display-face); letter-spacing: var(--display-tracking); }
-.calc-sum { margin-top: var(--s1); font-size: var(--step-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* The arrows show direction and progress. One list becomes a single sliding card on desktop. */
 .process-intro { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--bar-h) var(--margin) 0; opacity: 0; pointer-events: none; }
@@ -268,7 +258,7 @@ html:not(.js) :is(.cost-change, .cost-inputs) { display: none; }
   .logo, .pj-dots button[aria-current='true']::before { forced-color-adjust: none; background: CanvasText !important; }
   .quantity-controls { border: 1px solid CanvasText; }
   .offer-dots button::before { forced-color-adjust: none; background: ButtonText; }
-  .offer-dots button[aria-current='true'], .pick-item[data-state='on'], .cal .rdp-day[data-selected='true'] button, .city-clocks button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  .offer-dots button[aria-current='true'], .cal .rdp-day[data-selected='true'] button, .city-clocks button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
   .theme { color: ButtonText; }
 }
 

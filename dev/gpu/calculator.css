@@ -1,0 +1,14 @@
+body { background: var(--bg); margin: 8vh auto; padding-inline: var(--margin); max-width: 42rem; }
+h1 { font-size: var(--step-head); margin-bottom: var(--s3); }
+.calc { display: grid; justify-items: start; padding: var(--s3); border-radius: 16px; background: var(--bg-2); }
+.pick { width: 100%; margin-bottom: var(--s3); }
+.pick > p { margin-bottom: var(--s1); font-weight: var(--strong); }
+.pick-row { display: flex; width: 100%; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); flex-wrap: wrap; }
+.pick-item { flex: 1; min-height: 48px; border-radius: 10px; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--ink); }
+.pick-item[data-state='on'] { background: var(--ink); color: var(--bg); }
+.calc-answer { margin-top: var(--s2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: var(--step-lead); font-variant-numeric: tabular-nums; }
+.calc-answer strong { font: var(--display-weight) var(--step-hero) / 1.05 var(--display-face); letter-spacing: var(--display-tracking); }
+.calc-sum { margin-top: var(--s1); font-size: var(--step-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) {
+  .pick-item[data-state='on'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

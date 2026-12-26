@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vite, vanilla JS, anime.js v4, Three.js. No test framework: each task is checked by `npm run build` and headless screenshots (playwright-core, swiftshader, `?debug&shot`).
 
-**Spec:** `docs/superpowers/specs/2026-11-24-story-spine-design.md`
+**Spec:** `docs/archive/specs/2026-11-24-story-spine-design.md`
 
 ## Global Constraints
 

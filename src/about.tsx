@@ -7,8 +7,8 @@ const worked = ['Gaya', 'BMW Group', 'inmind.ai'].filter((n) => places.some((p) 
 export function About() {
   const helin = en.projects.list.find((p) => p.id === 'helin')!;
   return (
-    <main className="plan about-facts">
-      <p className="plan-back"><a href="/">{en.name}</a></p>
+    <main className="article">
+      <p className="article-back"><a href="/">{en.name}</a></p>
       <h1>{about.heading}</h1>
       <p className="about-lead">{about.intro}</p>
       <p className="about-lead">{about.background} {about.arabic} <bdi lang="ar">{about.arabicName}</bdi>.</p>
@@ -40,7 +40,7 @@ export function About() {
       <ul className="about-links">
         {person.links.filter((l) => l.href.startsWith('http')).map((l) => <li key={l.label}><a href={l.href} rel="me">{l.label}</a></li>)}
       </ul>
-      <p className="plan-end"><a className="btn btn-cta" href="/#contact">{en.nav.call}</a> <a className="btn" href="/">{about.reach.back}</a></p>
+      <p className="article-end"><a className="btn btn-cta" href="/#contact">{en.nav.call}</a> <a className="btn" href="/">{about.reach.back}</a></p>
     </main>
   );
 }
