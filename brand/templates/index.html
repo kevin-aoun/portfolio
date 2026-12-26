@@ -6,6 +6,11 @@
   <meta name="robots" content="noindex">
   <title>Post studio · Kevin Aoun</title>
   <link rel="icon" href="/favicon.svg">
+  <script>
+    let studioTheme;
+    try { studioTheme = localStorage.getItem('studio-theme'); } catch {}
+    document.documentElement.dataset.theme = studioTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
   <script type="module" src="./studio.tsx"></script>
 </head>
 <body><div id="studio"></div></body>

@@ -1,6 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowLeftRight, ArrowUpDown, Download } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpDown, Download, Moon, Sun } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Toggle } from '@/components/ui/toggle';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { MARK_PATH, MARK_VIEWBOX } from '@/footer/mark';
 import { colors, designs, draw, formats, type Cover } from './artwork';
 import '@/styles/fonts.css';
@@ -11,6 +18,10 @@ const initial: Cover = {
   palette: 'forest', tone: 'dark', face: 'Outfit', format: 'Landscape', design: 'Echo', flip: false,
 };
 const palettes = Object.keys(colors) as Cover['palette'][];
+function paletteName(key: Cover['palette']) {
+  const palette = colors[key];
+  return 'name' in palette ? palette.name : key;
+}
 const sizes = Object.keys(formats) as Cover['format'][];
 const fonts = ['500 48px Title', '500 48px Text', '500 48px "Text Arabic"'];
 
@@ -22,6 +33,19 @@ function Thumbnail({ cover }: { cover: Cover }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => { draw(ref.current!, cover, true); }, [cover]);
   return <canvas ref={ref} aria-hidden="true"/>;
+}
+
+function StudioTheme() {
+  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
+  return <Button variant="ghost" size="icon" className="studio-theme" aria-label={`Switch studio to ${dark ? 'light' : 'dark'} mode`}
+    onClick={() => {
+      const theme = dark ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('studio-theme', theme); } catch { /* Session only. */ }
+      setDark(!dark);
+    }}>
+    {dark ? <Sun/> : <Moon/>}
+  </Button>;
 }
 
 function Studio() {
@@ -45,63 +69,84 @@ function Studio() {
   }
 
   const field = (key: 'topic' | 'byline', label: string) => (
-    <label>{label}<input dir="auto" value={cover[key]} maxLength={key === 'topic' ? 28 : 48}
-      placeholder="Optional" onChange={e => update({ [key]: e.target.value })}/></label>
+    <div>
+      <Label htmlFor={key}>{label}</Label>
+      <Input id={key} dir="auto" value={cover[key]} maxLength={key === 'topic' ? 28 : 48}
+        placeholder="Optional" onChange={e => update({ [key]: e.target.value })}/>
+    </div>
   );
   return <>
     <header>
       <h1><Mark/>Post studio</h1>
-      <button className="download" onClick={download} disabled={!!notice}><Download size={17}/>Download PNG</button>
+      <StudioTheme/>
+      <Button className="download" onClick={download} disabled={!!notice}><Download/>Download PNG</Button>
     </header>
     <main>
       <div className="workspace">
         <div className="toolbar">
-          <label className="format">
-            <select aria-label="Format" value={cover.format} onChange={e => update({ format: e.target.value as Cover['format'] })}>
-              {sizes.map(s => <option key={s}>{s}</option>)}
-            </select>
+          <div className="format">
+            <Select value={cover.format} onValueChange={format => update({ format: format as Cover['format'] })}>
+              <SelectTrigger aria-label="Format"><SelectValue/></SelectTrigger>
+              <SelectContent>
+                {sizes.map(s => <SelectItem value={s} key={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
             <span>{w} × {h}</span>
-          </label>
-          <button className="flip" aria-pressed={cover.flip} onClick={() => update({ flip: !cover.flip })}><Flip size={16}/>Swap sides</button>
+          </div>
+          <Toggle className="flip" variant="outline" pressed={cover.flip} onPressedChange={flip => update({ flip })}><Flip/>Swap sides</Toggle>
         </div>
         <div className="proof" style={{ aspectRatio: `${w}/${h}` }}>
-          <canvas ref={preview} role="img" aria-label={`${cover.design}, ${cover.palette} ${cover.tone}: ${cover.headline}`}/>
+          <canvas ref={preview} role="img" aria-label={`${cover.design}, ${paletteName(cover.palette)} ${cover.tone}: ${cover.headline}`}/>
         </div>
         <fieldset className="picker">
           <legend>Design</legend>
-          <div className="designs">
-            {designs.map(design => <button key={design} aria-pressed={design === cover.design} onClick={() => update({ design })}>
+          <ToggleGroup type="single" aria-label="Design" className="designs" value={cover.design}
+            onValueChange={design => design && update({ design: design as Cover['design'] })}>
+            {designs.map(design => <ToggleGroupItem key={design} value={design}>
               <Thumbnail cover={{ ...cover, design }}/>{design}
-            </button>)}
-          </div>
+            </ToggleGroupItem>)}
+          </ToggleGroup>
         </fieldset>
       </div>
       <div className="controls">
         <fieldset className="copy">
           <legend>Post text</legend>
-          <label>Headline<textarea dir="auto" rows={3} value={cover.headline} onChange={e => update({ headline: e.target.value })} aria-describedby="notice"/></label>
+          <Label htmlFor="headline">Headline</Label>
+          <Textarea id="headline" dir="auto" rows={3} value={cover.headline} onChange={e => update({ headline: e.target.value })} aria-describedby="notice"/>
           <p id="notice" role="status">{notice}</p>
           {field('topic', 'Topic')}
           {field('byline', 'Byline')}
         </fieldset>
         <fieldset>
-          <legend>Palette <span>{cover.palette}</span></legend>
-          <div className="swatches">
+          <legend>Palette <span>{paletteName(cover.palette)}</span></legend>
+          <ToggleGroup type="single" aria-label="Palette" className="swatches" spacing={1} value={cover.palette}
+            onValueChange={palette => palette && update({ palette: palette as Cover['palette'] })}>
             {palettes.map(palette => {
-              const [background, color] = colors[palette][cover.tone];
-              return <button key={palette} title={palette} aria-label={palette} aria-pressed={palette === cover.palette}
-                style={{ background, color }} onClick={() => update({ palette })}><Mark/></button>;
+              const choice = colors[palette];
+              const [background, color] = choice[cover.tone];
+              const label = paletteName(palette);
+              return <ToggleGroupItem key={palette} value={palette} title={label} aria-label={label}
+                className={'glass' in choice ? 'prism-swatch' : undefined} style={{ background, color }}>
+                {'glass' in choice ? <>
+                  <svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
+                    {choice.glass[cover.tone].map(({ path, fill }) => <path key={path} d={path} fill={fill} stroke={fill} strokeWidth="2"/>)}
+                  </svg>
+                  {label}
+                </> : <Mark/>}
+              </ToggleGroupItem>;
             })}
-          </div>
-          <div className="options">
-            {(['dark', 'light'] as const).map(tone => <button key={tone} aria-pressed={tone === cover.tone} onClick={() => update({ tone })}>{tone}</button>)}
-          </div>
+          </ToggleGroup>
+          <ToggleGroup type="single" aria-label="Cover tone" className="options" value={cover.tone}
+            onValueChange={tone => tone && update({ tone: tone as Cover['tone'] })}>
+            {['dark', 'light'].map(tone => <ToggleGroupItem key={tone} value={tone}>{tone}</ToggleGroupItem>)}
+          </ToggleGroup>
         </fieldset>
         <fieldset>
           <legend>Headline type</legend>
-          <div className="options faces">
-            {(['Outfit', 'Bitcount'] as const).map(face => <button key={face} aria-pressed={face === cover.face} onClick={() => update({ face })}>{face}</button>)}
-          </div>
+          <ToggleGroup type="single" aria-label="Headline type" className="options faces" value={cover.face}
+            onValueChange={face => face && update({ face: face as Cover['face'] })}>
+            {['Outfit', 'Bitcount'].map(face => <ToggleGroupItem key={face} value={face}>{face}</ToggleGroupItem>)}
+          </ToggleGroup>
         </fieldset>
       </div>
     </main>

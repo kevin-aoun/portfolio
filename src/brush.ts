@@ -12,7 +12,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const quiet = () => {
   const boxes = [];
   for (const el of document.querySelectorAll(`
-    .live .open-words > *, .offer-panel.live[data-ready] :is(.offer-controls, .offer-slide[aria-hidden="false"] > *, .open-call),
+    .live :is(.open-title, .open-support > *), .offer-panel.live[data-ready] :is(.offer-controls, .offer-slide[aria-hidden="false"] > *, .open-call),
     .work-panel.live :is(h2, .logo, h3, p), .time-panel.live[data-ready] :is(.cost-result, .cost-context, .cost-crew, .cost-inputs, .cost-example, .open-call, .cost-change),
     .live:not([data-ready]) :is(.offer-intro, .cost-intro) span, .process-panel.live > *, .process-intro[data-active] p
   `)) {
@@ -23,16 +23,21 @@ const quiet = () => {
   return boxes;
 };
 
-function drawField(ctx: CanvasRenderingContext2D) {
+function drawField(ctx: CanvasRenderingContext2D, fall = 1) {
   const { cols, rows, v, dir } = brush;
   ctx.clearRect(0, 0, cols * CW, rows * CH);
+  let live = false;
   for (let i = 0; i < v.length; i++) {
-    if (v[i] < 0.02) continue; // CSS repeats the resting dots; only draw the stroke.
+    if (!v[i]) continue;
+    v[i] *= fall;
+    if (v[i] < 0.02) { v[i] = 0; continue; }
+    live = true;
     const k = Math.min(4, Math.floor(v[i] * 5));
     const g = k === 2 ? 2 + dir[i] : k > 2 ? k + 3 : k;
     ctx.globalAlpha = 0.05 + 0.85 * v[i];
     ctx.fillText(GLYPHS[g], (i % cols + 0.5) * CW, (Math.floor(i / cols) + 0.5) * CH);
   }
+  return live;
 }
 
 export function initBrush() {
@@ -40,7 +45,15 @@ export function initBrush() {
   const ctx = stage.querySelector<HTMLCanvasElement>('.ascii')!.getContext('2d')!;
   let last: [number, number, number] | null = null, raf = 0, prev = 0;
   let active = true;
-  new IntersectionObserver(([entry]) => { active = entry.isIntersecting; }).observe(stage);
+  new IntersectionObserver(([entry]) => {
+    active = entry.isIntersecting;
+    if (!active && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      brush.v.fill(0);
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    }
+  }).observe(stage);
 
   function syncInk() {
     ctx.fillStyle = getComputedStyle(ctx.canvas).color;
@@ -100,14 +113,7 @@ export function initBrush() {
   function frame(now: number) {
     const fall = Math.exp(-(now - prev) / FADE);
     prev = now;
-    let live = false;
-    for (let i = 0; i < brush.v.length; i++) {
-      if (!brush.v[i]) continue;
-      brush.v[i] *= fall;
-      if (brush.v[i] < 0.02) brush.v[i] = 0; else live = true;
-    }
-    drawField(ctx);
-    raf = live ? requestAnimationFrame(frame) : 0;
+    raf = drawField(ctx, fall) ? requestAnimationFrame(frame) : 0;
   }
 
   function move(x: number, y: number, t: number) {

@@ -7,9 +7,25 @@ const browser = await chromium.launch(executablePath ? { executablePath } : { ch
 for (const [path, file] of [['/', 'og.jpg'], ['/ar/', 'og-ar.jpg']]) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.goto(`${site}${path}?shot&theme=dark`);
-  await page.addStyleTag({ content: '.bar, .badges, .open-call, .open-calm { display: none !important } .open-panel.panel { padding-top: 0 !important } .ribbon-run { animation: none !important }' });
-  await page.waitForTimeout(4000); // the 3D and the fonts
-  await page.screenshot({ path: `public/${file}`, type: 'jpeg', quality: 88 });
+  // Use the actual poster, with the site's signature in place of interactive controls.
+  await page.addStyleTag({ content: `
+    .bar, .open-credentials, .open-call, .gl { display: none !important }
+    .open-panel.panel { padding: 0 44px !important }
+    .signature { display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin-bottom: 40px; font: 500 32px/1.2 var(--text-face); }
+    .signature svg { width: 46px; height: 46px; fill: currentColor }
+    .open-title { font-size: 100px }
+    .open-title:lang(ar) { font-size: 126px }
+    .open-text { margin-top: 32px; font-size: 31px }
+  ` });
+  await page.evaluate(async () => {
+    const signature = document.createElement('div');
+    signature.className = 'signature';
+    signature.append(document.querySelector('.wordmark svg').cloneNode(true), document.querySelector('meta[name=author]').content);
+    document.querySelector('.open-words').prepend(signature);
+    await document.fonts.ready;
+  });
+  await page.screenshot({ path: `public/${file}`, type: 'jpeg', quality: 94, animations: 'disabled' });
   await page.close();
 }
 await browser.close();

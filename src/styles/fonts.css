@@ -13,7 +13,7 @@
   --display-face: 'Text', system-ui, sans-serif;
   --text-face: 'Text', system-ui, sans-serif;
   --display-weight: 400;
-  --strong: 400; /* labels and buttons: Outfit is never bold */
+  --strong: 500;
   --display-tracking: -0.01em;
   --sub-tracking: 0; /* the smaller headlines */
   --display-leading: 1.1;

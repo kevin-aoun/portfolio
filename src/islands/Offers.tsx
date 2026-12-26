@@ -80,7 +80,7 @@ export function Offers({ lang }: { lang: Lang }) {
       <CarouselContent id="offer-slides" aria-live={playing ? 'off' : 'polite'}>
         {options.map(({ id, question, me }, i) => (
           <CarouselItem key={id} className="offer-slide" aria-hidden={api && shown !== i}>
-            <h3>{question}</h3>
+            <h3><q>{question}</q></h3>
             <p>{me}</p>
           </CarouselItem>
         ))}

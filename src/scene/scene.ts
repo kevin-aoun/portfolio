@@ -171,7 +171,8 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
   }
 
   // --- layout ---
-  let W = 1, H = 1, barBottom = 64, phone = false, land = false, bands: Record<string, number> = {}, quality = 1, slow = 0;
+  let W = 1, H = 1, barBottom = 64, phone = false, land = false, bands: Record<string, number> = {}, quality = 1;
+  let elapsed = 0, samples = 0;
   function resize() {
     const r = canvas.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
@@ -180,9 +181,11 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     // Cap total fragments across the three passes, including on high-DPI and ultrawide displays.
     const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(1_500_000 / (W * H))) * quality;
     const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
-    renderer.setSize(bw, bh, false);
-    colorRT.setSize(bw, bh);
-    normalRT.setSize(bw, bh);
+    if (colorRT.width !== bw || colorRT.height !== bh || canvas.width !== bw || canvas.height !== bh) {
+      renderer.setSize(bw, bh, false);
+      colorRT.setSize(bw, bh);
+      normalRT.setSize(bw, bh);
+    }
     U.texel.value.set(Math.max(1, dpr * 0.8) / bw, Math.max(1, dpr * 0.8) / bh);
     const bar = document.querySelector('.bar')?.getBoundingClientRect();
     barBottom = bar ? bar.bottom : 64;
@@ -333,19 +336,26 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     const hidden = params.dim >= 1.25;
     if (hidden !== (canvas.style.visibility === 'hidden')) canvas.style.visibility = hidden ? 'hidden' : '';
     if (hidden) {
-      last = 0;
+      last = elapsed = samples = 0;
       return; // No model, no render passes or idle RAF. A new camera key wakes us.
     }
-    last = now;
-    // Ignore background-tab throttling. If even the smallest buffer cannot sustain 20 fps,
-    // keep the scroll path and switch to baked poses rather than queuing more GPU work.
-    const atMinimum = quality <= 0.61;
-    slow = document.hidden ? 0 : dt > (atMinimum ? 50 : 26) ? slow + dt : Math.max(0, slow - dt);
-    if (running && slow > 500) {
-      slow = 0;
-      if (atMinimum && onSlow) { onSlow(); return; }
-      if (!atMinimum) { quality -= 0.2; resize(); }
+    // Adapt before the 24 fps floor. Measure real intervals (dt is capped for
+    // animation), excluding startup, background throttling and inactive poses.
+    if (last && running && !document.hidden) {
+      elapsed += now - last;
+      if (++samples >= 6) {
+        const average = elapsed / samples;
+        elapsed = samples = 0;
+        if (quality > 0.61 && average > 1000 / 36) {
+          quality = average > 1000 / 24 ? 0.6 : quality - 0.2;
+          resize();
+        } else if (quality <= 0.61 && average > 1000 / 28 && onSlow) {
+          onSlow();
+          return;
+        }
+      }
     }
+    last = document.hidden ? 0 : now;
     frameCamera();
     animateModels(now, dt);
     canvas.style.cursor = turn.drag ? 'grabbing' : 'grab';
@@ -365,7 +375,7 @@ export function createStage(canvas: HTMLCanvasElement, { reducedMotion = false, 
     requestFrame();
   }
   function start() { running = true; requestFrame(); }
-  function stop() { running = false; cancelAnimationFrame(raf); raf = last = 0; }
+  function stop() { running = false; cancelAnimationFrame(raf); raf = last = elapsed = samples = 0; }
 
   resize();
   applyTheme(theme);

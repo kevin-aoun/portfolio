@@ -24,6 +24,13 @@ const AR_WORDS = {
 
 const DAYS = 45; // how far ahead the calendar looks
 
+function extraCity(lang: Lang, timeZone: string) {
+  for (const region of copy[lang].contact.regions) {
+    const cities: Record<string, string | undefined> = region.cities;
+    if (cities[timeZone]) return cities[timeZone];
+  }
+}
+
 function Clocks({ lang, timeZone, select }: { lang: Lang; timeZone: string; select: (zone: string) => void }) {
   const t = copy[lang].contact;
   const [now, setNow] = useState<number>();
@@ -51,6 +58,14 @@ function Clocks({ lang, timeZone, select }: { lang: Lang; timeZone: string; sele
           </button>
         ))}
       </div>
+      <select className="zone-select" aria-label={t.more} value={extraCity(lang, timeZone) ? timeZone : ''} onChange={(e) => select(e.target.value)}>
+        <option value="" disabled>{t.more}</option>
+        {t.regions.map(({ name, cities }) => (
+          <optgroup key={name} label={name}>
+            {Object.entries(cities).map(([id, city]) => <option key={id} value={id}>{city}</option>)}
+          </optgroup>
+        ))}
+      </select>
       {timeZone !== zone() && <button className="zone-reset" type="button" onClick={() => select(zone())}>{t.local}</button>}
     </div>
   );
@@ -125,7 +140,7 @@ function Schedule({ lang, timeZone }: { lang: Lang; timeZone: string }) {
   const time = (iso: string) => clock.format(new Date(iso));
   const long = (iso: string) => new Date(iso).toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long' });
   const times = day ? slots[day] ?? [] : [];
-  const city = Object.entries(copy[lang].contact.cities).find(([id]) => id === timeZone)?.[1] ?? timeZone.replace(/_/g, ' ');
+  const city = Object.entries(copy[lang].contact.cities).find(([id]) => id === timeZone)?.[1] ?? extraCity(lang, timeZone) ?? timeZone.replace(/_/g, ' ');
   const today = calendarDay(date.format(new Date()));
 
   async function send(e: FormEvent<HTMLFormElement>) {

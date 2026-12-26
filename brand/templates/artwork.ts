@@ -1,10 +1,34 @@
 import { MARK_PATH } from '@/footer/mark';
 import { PALETTES } from '@/palettes';
 
-// The original black cover is the only one with more than two inks.
+// A shared 100 × 150 window. Swatches and exports use the same pane assignments.
+const panes = [
+  'M0 0H38L23 40 0 56Z',
+  'M38 0H100L64 30 23 40Z',
+  'M100 0V58L64 30Z',
+  'M0 56L23 40 53 76 0 96Z',
+  'M23 40L64 30 100 58 79 83 53 76Z',
+  'M53 76L79 83 43 116 0 96Z',
+  'M79 83L100 58V128L43 116Z',
+  'M0 96L43 116 28 150H0Z',
+  'M43 116L100 128V150H28Z',
+];
+
+type Inks = [string, string, string, string];
+function prismPalette(name: string, layout: number[], light: Inks, dark: Inks) {
+  const paint = (inks: Inks) => panes.map((path, i) => ({ path, fill: inks[layout[i]] }));
+  return {
+    name, dark: ['#101012', '#faf8ef'], light: ['#faf8ef', '#101012'],
+    glass: { light: paint(light), dark: paint(dark) },
+  };
+}
+
 export const colors = {
   ...PALETTES,
-  prism: { dark: ['#101012', '#faf8ef'], light: ['#faf8ef', '#101012'] },
+  'prism-iris': prismPalette('Prism Iris', [1, 2, 3, 0, 1, 2, 0, 3, 1],
+    ['#0B1D51', '#725CAD', '#8CCDEB', '#FFE3A9'], ['#5367A6', '#A498D1', '#8CCDEB', '#FFE3A9']),
+  'prism-crimson': prismPalette('Prism Crimson', [0, 3, 2, 1, 0, 3, 1, 2, 0],
+    ['#384B70', '#507687', '#FCFAEE', '#B8001F'], ['#61759B', '#8AACBC', '#FCFAEE', '#D85B67']),
 };
 
 export const formats = { Landscape: [1536, 1024], Square: [1200, 1200], Portrait: [1080, 1350] } as const;
@@ -140,25 +164,38 @@ function headline(g: Pen, text: string, face: Cover['face'], x: number, y: numbe
   return lo;
 }
 
-function prism(g: Pen, tone: Cover['tone'], unit: number) {
-  const inks = [PALETTES.rust, PALETTES.wine, PALETTES.aubergine, PALETTES.azure, PALETTES.forest];
-  const tile = document.createElement('canvas');
-  tile.width = Math.round(unit / 8) * inks.length;
-  tile.height = 1;
-  const pen = tile.getContext('2d')!;
-  inks.forEach((pair, i) => {
-    pen.fillStyle = pair[tone][1];
-    pen.fillRect(i * tile.width / inks.length, 0, tile.width / inks.length, 1);
-  });
-  const pattern = g.createPattern(tile, 'repeat')!;
-  pattern.setTransform(new DOMMatrix().rotate(35));
+type Glass = { path: string; fill: string }[];
+const patterns = new WeakMap<Glass, CanvasPattern>();
+function prism(g: Pen, glass: Glass, frame: DOMMatrix) {
+  const resolution = 9;
+  let pattern = patterns.get(glass);
+  if (!pattern) {
+    const tile = document.createElement('canvas');
+    tile.width = 100 * resolution;
+    tile.height = 150 * resolution;
+    const pen = tile.getContext('2d')!;
+    pen.scale(resolution, resolution);
+    // Overlap adjacent fills by one pixel so antialiasing can't expose the paper.
+    pen.lineWidth = 2 / resolution;
+    pen.lineJoin = 'round';
+    for (const { path, fill } of glass) {
+      const pane = new Path2D(path);
+      pen.strokeStyle = pen.fillStyle = fill;
+      pen.fill(pane);
+      pen.stroke(pane);
+    }
+    pattern = g.createPattern(tile, 'no-repeat')!;
+    patterns.set(glass, pattern);
+  }
+  pattern.setTransform(frame.translateSelf(-.5, -.5).scaleSelf(1 / (100 * resolution), 1 / (150 * resolution)));
   return pattern;
 }
 
 // The same drawing powers the design picker, live preview and full-size download.
 export function draw(canvas: HTMLCanvasElement, cover: Cover, thumbnail = false) {
   const [w, h] = formats[cover.format];
-  const [paper, ink] = colors[cover.palette][cover.tone];
+  const palette = colors[cover.palette];
+  const [paper, ink] = palette[cover.tone];
   const g = canvas.getContext('2d')!;
   const scale = thumbnail ? 216 / w : 1;
   canvas.width = Math.round(w * scale);
@@ -167,11 +204,18 @@ export function draw(canvas: HTMLCanvasElement, cover: Cover, thumbnail = false)
   g.fillStyle = paper;
   g.fillRect(0, 0, w, h);
   const unit = Math.min(w, h);
-  g.strokeStyle = g.fillStyle = cover.palette === 'prism' ? prism(g, cover.tone, unit) : ink;
   const solo = cover.design === 'Signature';
   const horizontal = w > h;
   const artW = solo ? 0 : horizontal ? w * .44 : w;
   const artH = solo ? 0 : horizontal ? h : h * .45;
+  g.strokeStyle = g.fillStyle = ink;
+  if ('glass' in palette) {
+    // Turn the whole window for wide panels. Other motifs use the mark's local coordinates.
+    const frame = new DOMMatrix();
+    if (cover.design === 'Split') frame.scaleSelf(artW, artH).rotateSelf(artW > artH ? 90 : 0);
+    else frame.translateSelf(16, 16.5).scaleSelf(36, 36);
+    g.strokeStyle = g.fillStyle = prism(g, palette.glass[cover.tone], frame);
+  }
   const textW = horizontal ? w - artW : w;
   const textH = horizontal ? h : h - artH;
   if (!solo) {

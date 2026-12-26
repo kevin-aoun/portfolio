@@ -80,7 +80,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     if (g.first) {
       const tl = createTimeline({ autoplay: false });
       // Clear the supporting copy first so the next heading can rise into the space below the claim.
-      tl.add(el.querySelectorAll('.open-text, .open-credentials, .open-call'), { opacity: [1, 0], duration: callFade, ease: 'inOutSine' }, 1000);
+      tl.add(el.querySelector('.open-support')!, { opacity: [1, 0], duration: callFade, ease: 'inOutSine' }, 1000);
       tl.add(el.querySelector('.open-title')!, {
         opacity: { from: 1, to: 0, duration: reduced ? 500 : 1000, ease: 'inQuad' },
         y: reduced ? 0 : ['0%', '-68%'], duration: 1000, ease: 'inOutSine',
@@ -175,6 +175,24 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   const bridgeStart = time.out0 + 12;
   const wrist = segs.find((g) => g.key === 'wrist')!;
   const bridgeEnd = wrist.h0;
+  // Only snap on fully readable frames. Use the same slow-band mapping as links,
+  // so resizing or reversing never changes the beat a snap point belongs to.
+  const from = process.g.h0, to = body.h0 + 6;
+  const steps = process.el.querySelectorAll('.steps li').length;
+  if (!exact) {
+    const stops = [
+      0, (offer.in0 + offer.in1) / 2, offer.in1 + 8, offer.out0 - 6,
+      (time.in0 + time.in1) / 2, time.in1 + 8, time.out0 - 6,
+      (bridgeStart + bridgeEnd) / 2, wrist.h0 + wrist.len * 0.75,
+      process.in1 + 8, ...Array.from({ length: steps - 1 }, (_, i) => from + (to - from) * (i + 1.5) / steps),
+      body.h0 + 12, work.in1 + 8, total,
+    ];
+    for (const x of stops) {
+      const point = document.createElement('i');
+      point.style.top = `${toScroll(x)}svh`;
+      track.append(point);
+    }
+  }
   const projectIntro = createTimeline({ autoplay: false })
     .add(bridge, { opacity: [0, 1], duration: 230, ease: 'inOutSine' }, 0)
     .add(bridge, { opacity: [1, 0], duration: 260, ease: 'inOutSine' }, 740);
@@ -217,7 +235,9 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   const sized = new ResizeObserver(fit);
   panels.forEach((pn) => [...pn.el.children].forEach((c) => sized.observe(c)));
   // Keyboard users: tabbing into a panel that is off stage brings the story to it.
-  const go = (x: number, behavior: ScrollBehavior) => scrollTo({ top: story.getBoundingClientRect().top + scrollY + (toScroll(x) / length) * (story.offsetHeight - innerHeight), behavior });
+  const viewport = story.querySelector<HTMLElement>('.stage')!;
+  const travel = () => Math.max(1, track.offsetHeight - viewport.offsetHeight);
+  const go = (x: number, behavior: ScrollBehavior) => scrollTo({ top: story.getBoundingClientRect().top + scrollY + (toScroll(x) / length) * travel(), behavior });
   let arriving = false; // a heading focused by a link on its way here, not by a hand
   panels.forEach((pn) => pn.el.addEventListener('focusin', () => {
     if (arriving) return;
@@ -252,7 +272,6 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   if (location.hash) show(location.hash, 'instant');
 
   // One process step at a time, from the arms through the final robot reveal.
-  const from = process.g.h0, to = body.h0 + 6;
   let through = -1;
   function apply(p: number, handoff?: number) {
     const x = fromScroll(p * length);
@@ -293,7 +312,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
     }
     const costing = time.t >= 840 && time.t <= 1200;
     if (time.el.hasAttribute('data-ready') !== costing) time.el.toggleAttribute('data-ready', costing);
-    const at = reduced ? 1 : Math.round(clamp((x - from) / (to - from)) * 60) / 60;
+    const at = reduced ? 1 : Math.floor(clamp((x - from) / (to - from)) * steps) / steps;
     if (at !== through) { through = at; choose({ stage: at }); }
     palette(x, handoff);
   }
@@ -336,7 +355,7 @@ export function initStory(stage: Stage | null, { reduced, rtl }: { reduced: bool
   // however slowly the machine draws. (anime.js's own scroll sync gives up half a second after the last scroll event,
   // which left slow machines between two screens, with no words.)
   const EASE = 65; // ms to cover about two thirds of what is left
-  const scrolled = () => clamp(-story.getBoundingClientRect().top / Math.max(1, story.offsetHeight - innerHeight));
+  const scrolled = () => clamp(-story.getBoundingClientRect().top / travel());
   let p = scrolled(), raf = 0, last = 0;
   // A selection advances from the question to the estimate, even if the visitor stops scrolling.
   let travelling = false;

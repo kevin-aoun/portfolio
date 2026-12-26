@@ -90,28 +90,58 @@
   color: var(--ink);
 }
 
+/* Keep the original pair, including its contrast. Only change lightness/chroma
+   for intermediate tones, never the hue of the surface or the lettering. */
+@supports (color: oklch(from red l c h)) {
+  [data-pal] {
+    --paper-tone: oklch(from var(--pb) l 0 none);
+    --ink-tone: oklch(from var(--pi) l 0 none);
+    --bg-2: color-mix(in oklch, var(--pb) 93%, var(--ink-tone));
+    --bg-3: color-mix(in oklch, var(--pb) 87%, var(--ink-tone));
+    --card: color-mix(in oklch, var(--pb) 95%, var(--ink-tone));
+    --muted: color-mix(in oklch, var(--pi) var(--pm), var(--paper-tone));
+    --faint: color-mix(in oklch, var(--pi) 38%, var(--paper-tone));
+    --unread: color-mix(in oklch, var(--pi) 45%, var(--paper-tone));
+    --tk0: color-mix(in oklch, var(--pb) 70%, var(--ink-tone));
+    --tk1: color-mix(in oklch, var(--pb) 76%, var(--ink-tone));
+    --tk2: color-mix(in oklch, var(--pb) 82%, var(--ink-tone));
+    --tk3: color-mix(in oklch, var(--pb) 88%, var(--ink-tone));
+    --tk4: var(--bg-2);
+  }
+}
+
 @media (max-width: 900px) { :root { --bar-top: 0px; --bar-h: 56px; } } /* the phone bar, at the end of this file */
 
 @layer base {
 *, *::before, *::after { box-sizing: border-box; }
-/* Proximity snapping on each section's heading (sections.css): a scroll that ends near one settles on it. */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-top) + var(--bar-h) + 24px); scroll-snap-type: y proximity; background-color: var(--bg); transition: background-color 400ms; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-top) + var(--bar-h) + 24px); overflow-x: clip; background-color: var(--bg); transition: background-color 400ms; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-snap-type: y proximity; }
+}
+@media (max-width: 900px) {
+  html { scroll-padding-top: 0; }
+  :is(a, button, input, textarea, select, [tabindex]) { scroll-margin-top: calc(var(--bar-h) + var(--s2)); }
+}
 body { margin: 0; color: var(--ink); font-family: var(--text-face); font-size: var(--step-body); line-height: var(--text-leading); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; transition: color 400ms; }
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
 h1, h2, h3, p, ol, ul, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
-:focus-visible { outline: 2px solid var(--c4); outline-offset: 3px; border-radius: 4px; }
+button, [role="button"] { white-space: nowrap; }
+code, kbd, samp, pre { font-family: var(--mono-face); font-variant-numeric: slashed-zero; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { color: inherit; background: var(--band-2); margin-inline: -0.18em; padding: 0.04em 0.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+blockquote { hanging-punctuation: first last; }
 ::selection { background: var(--tk0); color: var(--ink); } /* a selection reads as a token */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: var(--margin); top: -100px; z-index: 60; background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: var(--radius); text-decoration: none; font-weight: var(--strong); }
 .skip:focus { top: 12px; }
 }
 
-/* The keyboard's focus, the same everywhere: a line in the block's ink, a gap away. Outside the layers, so no
-   component's own shadow or reset can take it off. A heading or a message that is only handed the focus shows none. */
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; --tw-ring-shadow: 0 0 #0000; }
-[tabindex='-1']:not(a, button, input, textarea, [role]):focus { outline: none; }
+/* Above component resets, including when a keyboard link hands focus to a heading. */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+:is(.quantity-controls, .cal, .offer-controls) button:focus-visible, .quantity-controls input:focus-visible { outline-offset: -3px; }
+.cal button[data-selected-single]:focus-visible { outline-color: var(--bg); }
 
 @layer site {
 /* The bar: a small pane of glass floating over the stage. */
@@ -135,31 +165,32 @@ ol, ul { padding: 0; list-style: none; }
 /* Buttons wear the bar's glass (same tint, edge and blur); their colour only tints the edge on hover. */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; background: var(--glass); color: var(--ink); text-decoration: none; font-weight: var(--strong); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); cursor: pointer; border-radius: var(--radius); transition: transform 160ms var(--ease-out), background-color 200ms, border-color 200ms; white-space: nowrap; }
 .btn:active { transform: translateY(1px) scale(0.98); }
-/* The main call to action (Book a call), the one primary button: filled with the text colour, its label in
-   the ground's, and a light in Kevin's red that runs round its edge (a conic gradient on the border box,
-   turned by an animated angle; in a palette block the red is the ink, so the light is a deeper ink). Without
-   @property support the light just sits still. */
+/* A glint in the button's own hue, with eased shoulders on both sides. */
 @property --cta-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @property --cta-on { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 .btn-cta:is(:disabled, [aria-disabled='true']) { opacity: 0.6; }
 .btn-cta {
   --cta-fill: var(--ink);
-  --cta-light: color-mix(in oklab, color-mix(in oklab, var(--c3) 70%, var(--bg)) var(--cta-on), var(--cta-fill));
+  --cta-light: color-mix(in oklch, var(--paper-tone, var(--bg)) var(--cta-on), var(--cta-fill));
+  --cta-edge: color-mix(in oklab, var(--cta-light) 15%, var(--cta-fill));
+  --cta-core: color-mix(in oklab, var(--cta-light) 85%, var(--cta-fill));
+  white-space: nowrap;
+  max-width: 100%;
   color: var(--bg);
   text-decoration: none;
   cursor: pointer;
   border: 2px solid transparent;
   background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box,
-    conic-gradient(from var(--cta-a), var(--cta-fill) 0% 64%, var(--cta-light) 78%, var(--cta-fill) 92%) border-box;
-  box-shadow: 0 12px 32px -16px color-mix(in oklab, var(--ink) 60%, transparent);
+    conic-gradient(from var(--cta-a), var(--cta-fill) 0% 64%, var(--cta-edge) 67.5%, var(--cta-core) 74.5%, var(--cta-light) 78%, var(--cta-core) 81.5%, var(--cta-edge) 88.5%, var(--cta-fill) 92%) border-box;
+  box-shadow: 0 10px 24px -14px color-mix(in oklab, var(--ink) 38%, transparent);
 }
 /* Once round, when the button comes on, and the edge is plain again. */
 :is(.panel.live .btn-cta, .lit, .book-form .btn-cta, .plan .btn-cta) { animation: cta-light 4s linear; }
-@keyframes cta-light { 0% { --cta-a: 0deg; --cta-on: 0%; } 12%, 85% { --cta-on: 100%; } 100% { --cta-a: 360deg; --cta-on: 0%; } }
+@keyframes cta-light { 0% { --cta-a: 0deg; --cta-on: 0%; } 12%, 85% { --cta-on: 30%; } 100% { --cta-a: 360deg; --cta-on: 0%; } }
 @media (prefers-reduced-motion: reduce) { .btn-cta { animation: none !important; } }
 @media (hover: hover) and (pointer: fine) {
   .btn:not(.btn-cta, .btn-solid):hover { background: var(--glass-strong); border-color: color-mix(in oklab, var(--hue) 55%, var(--glass-edge)); }
-  .btn-cta:hover { --cta-fill: color-mix(in oklab, var(--ink) 86%, var(--bg)); }
+  .btn-cta:hover { --cta-fill: color-mix(in oklch, var(--ink) 86%, var(--paper-tone, var(--bg))); }
 }
 /* A quieter filled button, for a second action beside the main one. */
 .btn-solid { background: var(--ink); color: var(--bg); border-color: transparent; }
@@ -201,6 +232,7 @@ ol, ul { padding: 0; list-style: none; }
   .lang { padding-inline: 6px; min-height: 44px; }
 }
 @media (max-width: 360px) {
+  .btn-cta { padding-inline: var(--s2); font-size: 1rem; }
   .bar { gap: 0; }
   .bar .lang { padding-inline: 2px; min-width: 44px; }
   .bar:not([data-opening]) nav .bar-call { padding-inline: 8px; font-size: 0.875rem; }

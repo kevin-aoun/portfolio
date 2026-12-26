@@ -95,19 +95,19 @@ const en = {
     less: 'Decrease', more: 'Increase',
     bill: {
       first: 'Monthly increase ($)', second: 'Months',
-      unit: (_n: number) => '', context: 'in extra AI spend if the increase sticks.',
+      unit: (_n: number) => '', context: 'in extra AI spend at this rate.', urgency: 'Check before the next bill.',
       action: 'Review my AI bill',
       note: (a: number, b: number) => `My AI bill went up by $${a} a month. I’m looking at the next ${b} ${b === 1 ? 'month' : 'months'}.`,
     },
     plan: {
       first: 'Engineers', second: 'Weeks to build',
-      unit: (n: number): string => n === 1 ? 'workweek' : 'workweeks', context: 'of engineering time at stake if you build the wrong thing.',
+      unit: (n: number): string => n === 1 ? 'workweek' : 'workweeks', context: 'of engineering time at risk.', urgency: 'Test the idea before you build.',
       action: 'Check my idea',
       note: (a: number, b: number) => `I’m considering a ${b}-week build with ${a} ${a === 1 ? 'engineer' : 'engineers'}.`,
     },
     build: {
       first: 'People', second: 'Hours each / week',
-      unit: (n: number): string => n === 1 ? 'hour' : 'hours', context: 'a year on one task, counting 48 working weeks.',
+      unit: (n: number): string => n === 1 ? 'hour' : 'hours', context: 'a year on one task, over 48 working weeks.', urgency: 'Next week, it starts again.',
       action: 'Talk through my task',
       note: (a: number, b: number) => `${a === 1 ? 'One person spends' : `${a} people each spend`} about ${b} ${b === 1 ? 'hour' : 'hours'} a week on the same task.`,
     },
@@ -140,10 +140,10 @@ const en = {
     title: 'FAQs',
     list: [
       { q: 'What does it cost?', a: 'The call is free. After that it depends on the job, and any number I put here would be wrong for you. You see a price in writing before each step, and you decide then.' },
-      { q: 'Do we need to know what we want built?', a: 'No. Start with what’s slow, expensive or annoying. Working out what to build, or whether to build anything, is part of the job.' },
+      { q: 'Do we need a brief?', a: 'No. Start with what’s slow, expensive or annoying. Working out what to build, or whether to build anything, is part of the job.' },
       { q: 'Does every project need AI?', a: 'No. Sometimes a script or a better spreadsheet does it, and sometimes the right move is to leave it alone. I’d rather tell you that early.' },
-      { q: 'Can we hire you just for the plan?', a: 'Yes. Your developers can build from it, and I can answer their questions along the way if you want.' },
-      { q: 'How much of our team’s time will it take?', a: 'Most of it is at the start, usually about an hour with each person who does the work today. After that it’s short check-ins.' },
+      { q: 'Can we get just the plan?', a: 'Yes. Your developers can build from it, and I can answer their questions along the way if you want.' },
+      { q: 'How much time do you need?', a: 'Most of it is at the start, usually about an hour with each person who does the work today. After that it’s short check-ins.' },
       { q: 'What happens to our data?', a: 'We agree on that before I see any of it: what I can open, where it stays, and an NDA if you want one. If it can’t leave your machines, I’ve built with models that run locally.' },
       { q: 'What if it doesn’t work?', a: 'That’s what the rough version is for. We test it on your real examples while it’s still small, then decide whether it’s worth going on.' },
     ],
@@ -154,6 +154,23 @@ const en = {
     text: 'Thirty minutes on Google Meet, with me. No slides, and nothing to prepare.',
     times: 'Choose a time zone',
     cities: { 'Asia/Beirut': 'Beirut', 'Europe/Berlin': 'Munich', 'Asia/Dubai': 'Dubai' },
+    more: 'More time zones',
+    regions: [
+      { name: 'Europe', cities: {
+        'Europe/London': 'London', 'Europe/Dublin': 'Dublin', 'Europe/Lisbon': 'Lisbon', 'Europe/Paris': 'Paris',
+        'Europe/Amsterdam': 'Amsterdam', 'Europe/Zurich': 'Zurich', 'Europe/Madrid': 'Madrid', 'Europe/Rome': 'Rome',
+        'Europe/Stockholm': 'Stockholm', 'Europe/Warsaw': 'Warsaw', 'Europe/Athens': 'Athens', 'Europe/Helsinki': 'Helsinki',
+        'Europe/Istanbul': 'Istanbul',
+      } },
+      { name: 'Gulf (GCC)', cities: {
+        'Asia/Riyadh': 'Riyadh', 'Asia/Qatar': 'Doha', 'Asia/Kuwait': 'Kuwait City', 'Asia/Bahrain': 'Manama', 'Asia/Muscat': 'Muscat',
+      } },
+      { name: 'United States', cities: {
+        'America/New_York': 'New York · Eastern', 'America/Chicago': 'Chicago · Central', 'America/Denver': 'Denver · Mountain',
+        'America/Phoenix': 'Phoenix · Arizona', 'America/Los_Angeles': 'Los Angeles · Pacific',
+        'America/Anchorage': 'Anchorage · Alaska', 'Pacific/Honolulu': 'Honolulu · Hawaii',
+      } },
+    ],
     local: 'Use my time zone',
   },
 
@@ -235,19 +252,19 @@ const ar: Copy = {
     less: 'نقّص', more: 'زيد',
     bill: {
       first: 'الزيادة بالشهر ($)', second: 'عدد الأشهر',
-      unit: () => '', context: 'زيادة عَ فاتورة الـ AI إذا ضلّت عَ هالمعدّل.',
+      unit: () => '', context: 'زيادة عَ فاتورة الـ AI بهالمعدّل.', urgency: 'راجعها قبل الفاتورة الجايي.',
       action: 'نراجع الفاتورة',
       note: (a, b) => `زادت فاتورة الـ AI عندي $${a} بالشهر. عدد الأشهر اللي عم إحسُبها: ${b}.`,
     },
     plan: {
       first: 'عدد المهندسين', second: 'أسابيع التنفيذ',
-      unit: (n) => n >= 3 && n <= 10 ? 'أسابيع' : 'أسبوع', context: 'من وقت المهندسين بتروح إذا بنيتوا شي ما بتحتاجوه.',
+      unit: (n) => n >= 3 && n <= 10 ? 'أسابيع' : 'أسبوع', context: 'من وقت المهندسين ممكن تروح عالفاضي.', urgency: 'جرّب الفكرة قبل ما تبلّش.',
       action: 'نراجع الفكرة',
       note: (a, b) => `عم فكّر بمشروع. عدد المهندسين: ${a}. عدد الأسابيع: ${b}.`,
     },
     build: {
       first: 'عدد الأشخاص', second: 'ساعات كل واحد بالأسبوع',
-      unit: () => 'ساعة', context: 'بالسنة عَ شغلة وحدة، عَ أساس 48 أسبوع شغل.',
+      unit: () => 'ساعة', context: 'بالسنة عَ شغلة وحدة، عَ أساس 48 أسبوع شغل.', urgency: 'والأسبوع الجايي بتنعاد.',
       action: 'نحكي عن هالشغلة',
       note: (a, b) => `في شغلة عم تتكرّر. عدد اللي عم يعملوها: ${a}. ساعات كل واحد بالأسبوع: ${b}.`,
     },
@@ -294,6 +311,23 @@ const ar: Copy = {
     text: 'تلاتين دقيقة على Google Meet، معي أنا. بلا سلايدات، وما في شي تحضّره.',
     times: 'نقّي التوقيت',
     cities: { 'Asia/Beirut': 'بيروت', 'Europe/Berlin': 'ميونخ', 'Asia/Dubai': 'دبي' },
+    more: 'توقيت مدن تانية',
+    regions: [
+      { name: 'أوروبا', cities: {
+        'Europe/London': 'لندن', 'Europe/Dublin': 'دبلن', 'Europe/Lisbon': 'لشبونة', 'Europe/Paris': 'باريس',
+        'Europe/Amsterdam': 'أمستردام', 'Europe/Zurich': 'زيورخ', 'Europe/Madrid': 'مدريد', 'Europe/Rome': 'روما',
+        'Europe/Stockholm': 'ستوكهولم', 'Europe/Warsaw': 'وارسو', 'Europe/Athens': 'أثينا', 'Europe/Helsinki': 'هلسنكي',
+        'Europe/Istanbul': 'إسطنبول',
+      } },
+      { name: 'دول الخليج', cities: {
+        'Asia/Riyadh': 'الرياض', 'Asia/Qatar': 'الدوحة', 'Asia/Kuwait': 'مدينة الكويت', 'Asia/Bahrain': 'المنامة', 'Asia/Muscat': 'مسقط',
+      } },
+      { name: 'الولايات المتحدة', cities: {
+        'America/New_York': 'نيويورك · الشرقي', 'America/Chicago': 'شيكاغو · الوسط', 'America/Denver': 'دنفر · الجبلي',
+        'America/Phoenix': 'فينيكس · أريزونا', 'America/Los_Angeles': 'لوس أنجلوس · الهادئ',
+        'America/Anchorage': 'أنكوريج · ألاسكا', 'Pacific/Honolulu': 'هونولولو · هاواي',
+      } },
+    ],
     local: 'رجّع توقيتي',
   },
 

@@ -1,6 +1,6 @@
 .foot-links { margin-bottom: var(--s4); }
 .foot-links nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px clamp(20px, 3vw, 52px); }
-.foot-links a { display: flex; justify-content: right; align-items: center; gap: 6px; min-height: 32px; min-width: 44px; font-size: var(--step-small); text-decoration: none; overflow-wrap: anywhere; }
+.foot-links a { display: flex; align-items: center; gap: 6px; min-height: 32px; min-width: 44px; font-size: var(--step-small); font-weight: var(--strong); text-decoration: none; white-space: nowrap; }
 .foot-links a::after { font-size: 0.875em; }
 .foot-links a:hover, .foot-links a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
 @media (pointer: coarse) {
@@ -21,7 +21,11 @@
 /* --pitch is the cell, --mark the tree's height (pitch at least 1.6x the mark). */
 .grove { --pitch: 56px; --mark: 28px; --rows: 5; position: relative; width: 100%; }
 .tf-defs { position: absolute; overflow: hidden; }
-.grove-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--pitch), 1fr)); grid-auto-rows: var(--pitch); height: calc(var(--rows) * var(--pitch)); overflow: hidden; -webkit-mask-image: linear-gradient(to top, #000 20%, rgba(0, 0, 0, 0.45)); mask-image: linear-gradient(to top, #000 20%, rgba(0, 0, 0, 0.45)); touch-action: manipulation; }
+.grove-grid {
+  --fade: linear-gradient(to top, #000 20%, #000000fa 30%, #000000ea 40%, #000000d4 50%, #000000b9 60%, #0000009e 70%, #00000087 80%, #00000078 90%, #00000073);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--pitch), 1fr)); grid-auto-rows: var(--pitch);
+  height: calc(var(--rows) * var(--pitch)); overflow: hidden; -webkit-mask-image: var(--fade); mask-image: var(--fade); touch-action: manipulation;
+}
 .tc { display: grid; place-items: center; color: var(--ink); opacity: 0.14; transform-origin: 50% calc(50% + var(--mark) / 2); /* the trunk's foot */
   transform: rotate(calc(var(--lean, 0) * 1deg)) scale(calc(var(--in, 1) * var(--grow, 1))); }
 .tc svg { width: var(--mark); height: var(--mark); fill: currentColor; overflow: visible; }

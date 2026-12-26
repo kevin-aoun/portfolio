@@ -1,5 +1,5 @@
 // Entrances and small interactions for projects, contact and the footer.
-import { animate, stagger, utils } from 'animejs';
+import { animate, utils } from 'animejs';
 
 // Play once, the first time `el` scrolls into view.
 function once(el: Element, play: () => void) {
@@ -11,26 +11,18 @@ function once(el: Element, play: () => void) {
   io.observe(el);
 }
 
-// [a group, its parts]: each group comes in when it is first seen, its parts a beat apart.
-const GROUPS: [string, string][] = [
-  ['.sec h2', ''], ['.pj-list', '.pj-row'], ['.pj-stage', ''],
-];
-
 export function initSections({ reduced = false } = {}) {
-  projectCards(reduced);
+  projectCards();
   carousel(reduced);
   navCurrent();
   if (reduced) return;
   // The light runs round a button once, when it is first seen (base.css); the story's own start with their panel.
   document.querySelectorAll('.sec .btn-cta').forEach((b) => once(b, () => b.classList.add('lit')));
-  for (const [sel, partSel] of GROUPS) {
-    document.querySelectorAll(sel).forEach((g) => {
-      const parts = partSel ? [...g.querySelectorAll(partSel)] : [g];
-      // Faint, never invisible, so nothing reads as missing before it has been scrolled to.
-      utils.set(parts, { opacity: 0.25, translateY: 24 });
-      once(g, () => animate(parts, { opacity: 1, translateY: 0, duration: 700, delay: stagger(70), ease: 'outQuart' }));
-    });
-  }
+  // Composite each illustration as a whole. Fading individual strokes darkens overlaps.
+  document.querySelectorAll('.sec h2, .pj-list, .pj-stage').forEach((group) => {
+    utils.set(group, { opacity: 0.25, translateY: 24 });
+    once(group, () => animate(group, { opacity: 1, translateY: 0, duration: 560, ease: 'outQuart' }));
+  });
 }
 
 // The bar marks the section being read (aria-current, styled in base.css), and none while the story is on
@@ -59,7 +51,7 @@ function carousel(reduced: boolean) {
 }
 
 // Projects: point at a row or scroll it past the middle of the drawing to show its card.
-function projectCards(reduced: boolean) {
+function projectCards() {
   const rows = [...document.querySelectorAll('.pj-row')];
   const cards = [...document.querySelectorAll('.pj-card')];
   if (!cards.length) return;
@@ -69,8 +61,6 @@ function projectCards(reduced: boolean) {
     cur = i;
     rows.forEach((r, k) => r.classList.toggle('on', k === i));
     cards.forEach((c, k) => c.classList.toggle('on', k === i));
-    const lines = cards[i].querySelectorAll('.art > *'); // none on the orb, which draws itself
-    if (!reduced && lines.length) animate(lines, { opacity: [0.25, 1], duration: 420, delay: stagger(5), ease: 'outQuad' });
   };
   rows.forEach((r, i) => r.addEventListener('pointerenter', () => pick(i)));
   const list = rows[0].parentElement!, stage = document.querySelector('.pj-stage')!;

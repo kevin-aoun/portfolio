@@ -69,7 +69,7 @@ export function TimeCalc({ lang }: { lang: Lang }) {
     <div className="cost" data-path={path}>
       <div role="status" aria-atomic="true">
         <h2 className="cost-result"><bdi dir="ltr">{path === 'bill' && '$'}{format.format(total)}</bdi>{path !== 'bill' && <> <span>{topic.unit(total)}</span></>}</h2>
-        <p className="cost-context">{topic.context}</p>
+        <p className="cost-context">{topic.context} <mark>{topic.urgency}</mark></p>
       </div>
       {path === 'build' && <Crew people={first} />}
       <div className="cost-inputs" key={path}>

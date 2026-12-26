@@ -74,11 +74,13 @@ function Story({ lang }: { lang: Lang }) {
           <article className="panel open-panel live" id="open" data-side="wide">
             <div className="open-words">
               <h1 className="open-title">{t.open.title}</h1>
-              <p className="open-text">{t.open.text}</p>
-              <div className="open-credentials" role="group" aria-label={t.open.credentials}>
-                {certifications.map(({ badge, name }) => <img key={badge} src={`/${badge}`} width="72" height="72" alt={name} />)}
+              <div className="open-support">
+                <p className="open-text">{t.open.text}</p>
+                <div className="open-credentials" role="group" aria-label={t.open.credentials}>
+                  {certifications.map(({ badge, name }) => <img key={badge} src={`/${badge}`} width="72" height="72" alt={name} />)}
+                </div>
+                <p className="open-call"><Cta lang={lang} at="open" /></p>
               </div>
-              <p className="open-call"><Cta lang={lang} at="open" /></p>
             </div>
           </article>
           <article className="panel offer-panel" id="offer" data-side="wide">
