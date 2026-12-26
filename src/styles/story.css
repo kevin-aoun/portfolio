@@ -50,7 +50,8 @@
 .js .offer-panel:not([data-ready]) .offer-deck { pointer-events: none; }
 .offer-deck { text-align: center; max-width: 78rem; margin-inline: auto; }
 .offer-controls, .offer-dots { display: flex; align-items: center; justify-content: center; }
-.offer-controls { gap: 10px; margin-bottom: clamp(24px, 5svh, 52px); }
+.offer-controls { gap: min(10px, 2.5vw); margin-bottom: clamp(24px, 5svh, 52px); }
+.offer-deck .btn-cta:disabled { background: var(--bg-3); color: var(--ink); border-color: var(--glass-edge); cursor: not-allowed; }
 .offer-controls button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; touch-action: manipulation; }
 .offer-controls svg { width: 22px; height: 22px; stroke-width: 1.8; }
 .offer-controls:dir(rtl) svg { transform: scaleX(-1); }

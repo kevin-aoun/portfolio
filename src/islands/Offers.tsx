@@ -7,7 +7,8 @@ import { copy, type Lang } from '../content';
 import { choose, useChoice } from '../lib/choice';
 
 export function Offers({ lang }: { lang: Lang }) {
-  const { offer: { options, previous, next }, cta, dir } = copy[lang];
+  const { offer: { options, aside, previous, next }, cta, nav, dir } = copy[lang];
+  const slides = [...options, aside];
   const { offerPlaying, offer } = useChoice();
   const [plugins] = useState(() => [Autoplay({ delay: 6000, playOnInit: false })]);
   const [autoplay] = plugins;
@@ -52,7 +53,8 @@ export function Offers({ lang }: { lang: Lang }) {
     setManual(true);
     api?.scrollTo(i, instant);
   }
-  const adjacent = (step: number) => (shown + step + options.length) % options.length;
+  const adjacent = (step: number) => (shown + step + slides.length) % slides.length;
+  const selected = slides[shown].id;
 
   return (
     <Carousel className="offer-deck" aria-labelledby="offer-title" setApi={setApi} plugins={plugins}
@@ -70,26 +72,30 @@ export function Offers({ lang }: { lang: Lang }) {
         }}>
         <button type="button" aria-label={previous} onClick={(e) => pick(adjacent(-1), e.detail === 0)}><ArrowLeft /></button>
         <div ref={dots} className="offer-dots">
-          {options.map(({ id, topic }, i) => (
-            <button key={id} type="button" aria-label={topic} aria-current={shown === i} aria-controls="offer-slides"
+          {slides.map(({ topic }, i) => (
+            <button key={topic} type="button" aria-label={topic} aria-current={shown === i} aria-controls="offer-slides"
               onClick={(e) => pick(i, e.detail === 0)} />
           ))}
         </div>
         <button type="button" aria-label={next} onClick={(e) => pick(adjacent(1), e.detail === 0)}><ArrowRight /></button>
       </div>
       <CarouselContent id="offer-slides" aria-live={playing ? 'off' : 'polite'}>
-        {options.map(({ id, question, me }, i) => (
-          <CarouselItem key={id} className="offer-slide" aria-hidden={api && shown !== i}>
+        {slides.map(({ topic, question, me }, i) => (
+          <CarouselItem key={topic} className="offer-slide" aria-hidden={api && shown !== i}>
             <h3><q>{question}</q></h3>
             <p>{me}</p>
           </CarouselItem>
         ))}
       </CarouselContent>
       <div className="open-call">
-        <Button asChild variant="cta" size="cta"><a href="#time" onClick={() => {
-          autoplay.stop();
-          choose({ offer: options[shown].id });
-        }}>{cta.offer}</a></Button>
+        {selected === null ? (
+          <Button type="button" variant="cta" size="cta" disabled>{nav.call}</Button>
+        ) : (
+          <Button asChild variant="cta" size="cta"><a href="#time" onClick={() => {
+            autoplay.stop();
+            choose({ offer: selected });
+          }}>{cta.offer}</a></Button>
+        )}
       </div>
     </Carousel>
   );

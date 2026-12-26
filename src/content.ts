@@ -58,7 +58,7 @@ const en = {
 
   offer: {
     intro: 'Here’s how I can help.',
-    previous: 'Previous question', next: 'Next question',
+    previous: 'Previous slide', next: 'Next slide',
     options: [
       {
         id: 'bill' as OfferId, topic: 'AI costs', question: 'Why did our AI bill jump?',
@@ -76,6 +76,10 @@ const en = {
         me: 'You know what to automate. I check that it’s worth doing, then build it with your team.',
       },
     ],
+    aside: {
+      id: null, topic: 'AI everywhere', question: 'We want AI everywhere.',
+      me: 'Don’t book a call. But keep scrolling, you’ll enjoy the animations.',
+    },
   },
 
   work: {
@@ -215,7 +219,7 @@ const ar: Copy = {
 
   offer: {
     intro: 'هيك فيّي ساعدك.',
-    previous: 'السؤال السابق', next: 'السؤال التالي',
+    previous: 'الشريحة السابقة', next: 'الشريحة التالية',
     options: [
       {
         id: 'bill', topic: 'الكلفة', question: 'ليش زادت فاتورة الـ AI؟',
@@ -233,6 +237,10 @@ const ar: Copy = {
         me: 'بتعرفوا شو بدكن يصير أوتوماتيك. بتأكّد إنّه بيستاهل، وبعدين ببنيه مع فريقكن.',
       },
     ],
+    aside: {
+      id: null, topic: 'AI بكل شي', question: 'بدّي AI بكل شي.',
+      me: 'ما تحجز مكالمة. بس كمّل نزول، رح تعجبك الرسوم.',
+    },
   },
 
   work: {
