@@ -14,9 +14,8 @@ for (const [path, file] of [['/', 'og.jpg'], ['/ar/', 'og-ar.jpg']]) {
     .signature { display: flex; align-items: center; justify-content: center; gap: 14px;
       margin-bottom: 36px; font: 500 32px/1.2 var(--text-face); }
     .signature svg { width: 46px; height: 46px; fill: currentColor }
-    .open-setup { font-size: 34px; margin-bottom: 20px }
-    .open-title { font-size: 104px }
-    .open-title:lang(ar) { font-size: 112px }
+    .open-title { font-size: 94px }
+    .open-title:lang(ar) { font-size: 100px }
     .open-text { margin-top: 26px; font-size: 30px; max-width: 52ch }
   ` });
   await page.evaluate(async () => {

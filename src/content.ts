@@ -52,9 +52,8 @@ const en = {
 
   open: {
     credentials: 'Certified by Anthropic, NVIDIA & Microsoft',
-    setup: 'Apparently, AI can do your job.',
-    title: 'Which part do you wish it would?',
-    text: "I help businesses figure out what to automate, what it'll cost, and whether it's worth it. Then I build it.",
+    title: "You shouldn't have to guess whether AI is paying off.",
+    text: "I build AI systems with measurable outcomes, so you know what each task costs, how often it succeeds, and whether it's worth the investment.",
   },
 
   offer: {
@@ -214,9 +213,8 @@ const ar: Copy = {
 
   open: {
     credentials: 'شهادات من Anthropic وNVIDIA وMicrosoft',
-    setup: 'بيقولوا الـ AI بيقدر يعمل شغلك.',
-    title: 'أيّ جزء بتتمنّى يعملو عنّك؟',
-    text: 'بساعد الشركات تحدّد شو تخلّيه يصير أوتوماتيك، قدّيش بيكلّف، وإذا بيستاهل. وبعدين بنفّذه.',
+    title: 'مش لازم تحزّر إذا الـ AI عم يردّ كلفته.',
+    text: 'ببني أنظمة AI فيك تقيس نتايجها، لتعرف قدّيش بتكلّفك كلّ مهمّة، شو نسبة نجاحها، وإذا الاستثمار بيستاهل.',
   },
 
   offer: {

@@ -37,10 +37,9 @@
 .open-credentials { display: flex; width: fit-content; margin: clamp(14px, 3svh, 30px) auto 0; align-items: center; gap: clamp(14px, 2vw, 24px); }
 .open-credentials img { width: clamp(48px, 8.8svh, 76px); height: auto; aspect-ratio: 1; object-fit: contain; }
 .open-credentials + .open-call { margin-top: clamp(28px, 5svh, 48px); }
-.open-title { max-width: 10.4em; margin-inline: auto; font: var(--title-weight) min(8.5vw, 12.5svh, 7.5rem) / 0.99 var(--title-face); letter-spacing: -0.025em; text-wrap: balance; }
+.open-title { max-width: 11em; margin-inline: auto; font: var(--title-weight) min(7.8vw, 10.7svh, 7rem) / 1 var(--title-face); letter-spacing: -0.025em; text-wrap: balance; }
 :lang(ar).open-title { line-height: 1.14; letter-spacing: 0; }
-.open-setup { display: block; margin-bottom: clamp(14px, 2.5svh, 24px); font: var(--strong) clamp(1.125rem, 2.2vw, 2rem)/1.35 var(--text-face); letter-spacing: normal; }
-.open-text { margin: clamp(20px, 3.5svh, 36px) auto 0; max-width: 47ch; font-size: var(--step-lead); line-height: 1.45; text-wrap: balance; }
+.open-text { margin: clamp(20px, 3.5svh, 36px) auto 0; max-width: 51ch; font-size: var(--step-lead); line-height: 1.45; text-wrap: balance; }
 .open-call { width: fit-content; max-width: 100%; margin: clamp(24px, 4svh, 40px) auto 0; }
 .open-call .btn-cta { box-shadow: none; background: var(--cta-fill); animation: none !important; padding-inline: 30px; gap: 14px; }
 
@@ -235,9 +234,8 @@ html:not(.js) :is(.cost-change, .cost-inputs) { display: none; }
   .process .btn-cta { margin-top: 12px; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  .open-title { font-size: min(13.4vw, 9svh); }
-  .open-title:lang(ar) { font-size: min(13vw, 9svh); }
-  .open-setup { font-size: clamp(1.125rem, 5.2vw, 1.5rem); }
+  .open-title { font-size: min(10.8vw, 7.5svh); }
+  .open-title:lang(ar) { font-size: min(12vw, 8svh); }
 }
 @media (max-width: 360px) {
   .cost-inputs { gap: 8px; }
@@ -267,7 +265,6 @@ html:not(.js) :is(.cost-change, .cost-inputs) { display: none; }
   .open-credentials + .open-call { margin-top: 18px; }
   .open-credentials img { width: 40px; }
   .open-title { font-size: min(5vw, 10svh); max-width: none; }
-  .open-setup { margin-bottom: 6px; }
   .open-text { max-width: 66ch; margin-top: 8px; font-size: 1rem; }
   .btn-cta { width: auto; }
 }
